@@ -121,6 +121,8 @@ reorder = [r for r in shelf if r['ytd'] >= 2 and (r['oh'] <= 0 or (r['wl'] is no
 for r in reorder:
     r['qty'] = max(1, math.ceil(round(8 * r['pace'] - max(r['oh'], 0), 6)))
 reorder = [r for r in reorder if 8 * r['pace'] - max(r['oh'], 0) > 0 or r['oh'] <= 0]
+# Alexandra Nov 28 2026: Skinny Dip lip gloss is discontinued, sell what is left and never reorder it
+reorder = [r for r in reorder if not re.search(r'(?i)skinny ?dip', r['item'])]
 glance += [('Out of stock (and selling)', len(out_sell)), ('Low (< 4 weeks left)', len(low)), ('Reorder suggestions', len(reorder))]
 
 neg = sorted([r for r in shelf if r['oh'] < 0], key=lambda r: r['oh'])
