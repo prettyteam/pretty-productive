@@ -17,6 +17,15 @@
     Ethos:'https://www.ethosbeauty.com',CosmoProf:'https://www.cosmoprofbeauty.com/login','Biologique Recherche':'https://biologiquerechercheusa.b2bwave.com/',Jordane:'https://jordane.com'};
   /* not reordered (Alexandra, Nov 28 2026): Davines dry texture spray (not carried) and Skinny Dip lip gloss (discontinued, sell what is left) */
   const NO_REORDER=/davines.*dry textur|skinny ?dip/i;
+  /* Backbar Products (the Shampoo Sink list; index.html uses this too) */
+  const SINK=[
+    ['Rossano Ferretti',['Splendido Colour Protect Shampoo','Splendido Colour Protect Conditioner','Grandioso Extra Volume Shampoo','Grandioso Volumising Conditioner','Dolce Repair Nourish Shampoo','Dolce Nourishing Mask','Intenso Moist And Smoothing Mask (Tub)']],
+    ['Oribe',['Supershine Shampoo','Supershine Conditioner','Gold Lust Shampoo','Gold Lust Conditioner','Beautiful Color Shampoo','Beautiful Color Conditioner',
+      'Magnificent Volume Shampoo','Magnificent Volume Conditioner','Hair Alchemy Shampoo','Hair Alchemy Conditioner','Signature Shampoo','Signature Conditioner']],
+    ['K18',['Purple Foam']],
+    ['Aluram',['Moisture Shampoo','Moisture Conditioner','Daily Shampoo','Daily Conditioner']],
+    ['Davines',['NouNou Shampoo','NouNou Conditioner']],
+    ['Brazilian Blowout',['Smoothing Shampoo','Smoothing Conditioner','Step 1 Cleanse Shampoo']]];
   const ASK='Ask Alex Where To Order';
   const storeOf=t=>{const m=STORE_OF.find(([re])=>re.test(t));return m?m[1]:ASK};
   const n=x=>Number(x)||0;
@@ -41,7 +50,7 @@
     +'.wto .wcbtn{cursor:pointer;border:0;font-family:inherit;min-height:36px}.wto .wcin{display:flex;gap:6px;flex:none}.wto .wcin[hidden],.wto .cdone[hidden]{display:none}'
     +'.wto .wcin input{width:72px;font:inherit;font-size:18px;padding:6px 8px;border:1px solid var(--ink,#121212);border-radius:6px}.wto .wcsave{font:inherit;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;background:var(--ink,#121212);color:#fff;border:0;border-radius:6px;padding:0 12px;cursor:pointer}'
     +'.wto .cdone{color:#2f5d46!important;font-weight:600}.wto .wbr{margin:12px 0 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--green,#2f5d46)}.wto .wc.err .cdone{color:#8a2a22!important}'
-    +'.wto .wfr{display:grid;grid-template-columns:1fr 64px 46px 64px;gap:6px;align-items:center;padding:9px 0;border-top:1px solid var(--line,#e2ded5);font-size:14px}.wto .wfr>span:first-child{min-width:0}.wto .wfr small{display:block;color:var(--soft,#5f5b55);font-size:12px}.wto .wfr .wfv{text-align:center;font-family:var(--display,Georgia,serif);font-size:18px;line-height:1.1}.wto .wfr .wfv em{font-style:normal;font-family:inherit;font-size:13px;display:inline-block;min-width:30px;padding:3px 8px}.wto .wfhd{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft,#5f5b55);padding:6px 0;border-top:0}.wto .wfhd span:not(:first-child){text-align:center;white-space:nowrap}'+'.wto .wtot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 8px;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.04);font-size:14px;font-weight:600}.wto .wtot small{display:block;font-weight:400;font-size:12px;color:var(--soft,#5f5b55)}.wto .wtot b{font-family:var(--display,Georgia,serif);font-size:24px;font-weight:400}'+'.wto .wfe{cursor:pointer}.wto .wfe:focus-visible{outline:2px solid currentColor;outline-offset:2px}.wto .wfe[aria-expanded=true]{background:rgba(0,0,0,.03)}.wto .wfed{padding:10px 0 14px;font-size:14px}.wto .wfed p{margin:0 0 10px}.wto .wfed label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.wto .wfed input{width:120px;font:inherit;padding:8px 10px;border:1px solid var(--line,#e2ded5);border-radius:8px;background:#fff}.wto .wfk{display:flex;align-items:center;gap:12px;margin-bottom:12px}.wto .wfk span{flex:1}.wto .wfk b{font-family:var(--display,Georgia,serif);font-size:20px;min-width:28px;text-align:center}.wto .wfk button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#e2ded5);background:#fff;font-size:20px;line-height:1;color:inherit}.wto .wfb{display:flex;gap:10px}.wto .wfb button{flex:1;padding:10px;border-radius:8px;font:inherit;font-weight:600;border:1px solid var(--ink,#2b2722)}.wto .wfs{background:var(--ink,#2b2722);color:#fff}.wto .wfx{background:transparent;color:inherit}.wto .wfmsg{display:block;margin-top:8px;color:var(--soft,#5f5b55)}.wto .wfed.err .wfmsg{color:#8a2a22}'+'.wto .wfam>summary{gap:10px}.wto .wfam .wfn{margin-left:auto;font-size:10.5px;padding:3px 9px}.wto .wfam .wfn+*{margin-left:0}.wto .wfam>summary:has(.wfn):after{margin-left:0}.wto .wfo b{color:#8a2a22}.wto .wfh{margin-top:8px}'
+    +'.wto .wfr{display:grid;grid-template-columns:1fr 64px 46px 64px;gap:6px;align-items:center;padding:9px 0;border-top:1px solid var(--line,#e2ded5);font-size:14px}.wto .wfr>span:first-child{min-width:0}.wto .wfr small{display:block;color:var(--soft,#5f5b55);font-size:12px}.wto .wfr .wfv{text-align:center;font-family:var(--display,Georgia,serif);font-size:18px;line-height:1.1}.wto .wfr .wfv em{font-style:normal;font-family:inherit;font-size:13px;display:inline-block;min-width:30px;padding:3px 8px}.wto .wfhd{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft,#5f5b55);padding:6px 0;border-top:0}.wto .wfhd span:not(:first-child){text-align:center;white-space:nowrap}'+'.wto .wtot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 8px;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.04);font-size:14px;font-weight:600}.wto .wtot small{display:block;font-weight:400;font-size:12px;color:var(--soft,#5f5b55)}.wto .wtot b{font-family:var(--display,Georgia,serif);font-size:24px;font-weight:400}'+'.wto .wfe{cursor:pointer}.wto .wfe:focus-visible{outline:2px solid currentColor;outline-offset:2px}.wto .wfe[aria-expanded=true]{background:rgba(0,0,0,.03)}.wto .wfed{padding:10px 0 14px;font-size:14px}.wto .wfed p{margin:0 0 10px}.wto .wfed label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.wto .wfed input{width:120px;font:inherit;padding:8px 10px;border:1px solid var(--line,#e2ded5);border-radius:8px;background:#fff}.wto .wfk{display:flex;align-items:center;gap:12px;margin-bottom:12px}.wto .wfk span{flex:1}.wto .wfk b{font-family:var(--display,Georgia,serif);font-size:20px;min-width:28px;text-align:center}.wto .wfk button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#e2ded5);background:#fff;font-size:20px;line-height:1;color:inherit}.wto .wfb{display:flex;gap:10px}.wto .wfb button{flex:1;padding:10px;border-radius:8px;font:inherit;font-weight:600;border:1px solid var(--ink,#2b2722)}.wto .wfs{background:var(--ink,#2b2722);color:#fff}.wto .wfx{background:transparent;color:inherit}.wto .wfmsg{display:block;margin-top:8px;color:var(--soft,#5f5b55)}.wto .wfnote{display:block;margin-top:8px;font-size:12.5px;color:var(--soft,#5f5b55)}.wto .wfed.err .wfmsg{color:#8a2a22}'+'.wto .wfam>summary{gap:10px}.wto .wfam .wfn{margin-left:auto;font-size:10.5px;padding:3px 9px}.wto .wfam .wfn+*{margin-left:0}.wto .wfam>summary:has(.wfn):after{margin-left:0}.wto .wfo b{color:#8a2a22}.wto .wfh{margin-top:8px}'
     +'.wto .wpick button:focus-visible,.wto .wst a:focus-visible{outline:2px solid var(--gold,#4a3426);outline-offset:2px}</style>';
   /* not used at Taffeta, never on a list (Alexandra, Nov 2 2026) */
   const NOUSE=/color\s*renew|6n\s*@\s*gb/i;
@@ -211,7 +220,7 @@
           return '<div class="wfr'+(r.ord>0?' wfo':'')+(ed?' wfe':'')+'"'+(ed?' role="button" tabindex="0" aria-expanded="false" data-fid="'+esc(r.fid)+'" data-nm="'+esc(r.nm)+'" data-oh="'+r.oh+'" data-way="'+r.way+'" data-keep="'+(r.keep!=null?r.keep:'')+'"':'')+'><span><b>'+esc(r.nm)+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'
           +'<span class="wfv">'+fmt(r.oh)+'</span>'
           +'<span class="wfv">'+(r.keep!=null?fmt(r.keep):'–')+'</span>'
-          +'<span class="wfv">'+(r.ord<0?'<em class="q b">Count</em>':r.ord>0?'<em class="q r">'+r.ord+'</em>':'<em class="q g">0</em>')+'</span></div>'
+          +'<span class="wfv">'+(r.ord==null?'–':r.ord<0?'<em class="q b">Count</em>':r.ord>0?'<em class="q r">'+r.ord+'</em>':'<em class="q g">0</em>')+'</span></div>'
           +(ed?'<div class="wfed" hidden><p>In stock now: about <b>'+fmt(r.oh)+'</b>'+(r.cnt?' · last count '+esc(r.cnt.n)+(r.cnt.at?' on '+esc(r.cnt.at):''):'')+'</p>'
             +'<label>Shelf count<input type="number" inputmode="numeric" min="0" max="9999" placeholder="Count"></label>'
             +'<div class="wfk"><span>Keep</span><button type="button" class="wfm" aria-label="Keep one less">−</button><b>'+(r.keep!=null?r.keep:0)+'</b><button type="button" class="wfp" aria-label="Keep one more">+</button></div>'
@@ -219,6 +228,42 @@
         +'</div></details>'});
     const ohCard=famCards.length?'<h2 class="wfh">Full Color List</h2><p>Every shade we carry, by brand. Tap a brand to open it. Each shade shows 3 numbers: <b>In stock</b> is about how many we have right now. <b>Keep</b> is how many we always want on the shelf. <b>To order</b> is how many to buy to get back to that number.'+(o.canCount?' Tap a shade to change its shelf count or its Keep number.':'')+''
       +'</p>'+famCards.join(''):'';
+    /* Backbar Products + On Retail Shelf (Alexandra, Nov 28 2026: "we need the same type of list that has the three colums of counts"
+       for "backbar products" and "On Retail Shelf" products). Same rows and tap-to-edit box as the Full Color List.
+       Retail: In stock = Paired Plus count (a count typed in the app wins until the next daily Paired Plus report), Keep = 8 weeks
+       of sales (the same rule as the reorder list) unless a Keep was typed ('rk:Brand|Item'); counts save as 'r:Brand|Item' like
+       Retail counts. Backbar: the Shampoo Sink items; counts save as 'k:Brand|Item' like Shampoo Sink, Keep as 'kk:Brand|Item'. */
+    const xrow=r=>{const ed=o.canCount;
+      return '<div class="wfr'+(r.ord>0?' wfo':'')+(ed?' wfe':'')+'"'+(ed?' role="button" tabindex="0" aria-expanded="false" data-cid="'+esc(r.cid)+'" data-kid="'+esc(r.kid)+'" data-nm="'+esc(r.nm)+'" data-oh="'+r.oh+'" data-way="0" data-keep="'+(r.keep!=null?r.keep:'')+'"':'')+'><span><b>'+esc(r.nm)+'</b>'+(r.sub?'<small>'+esc(r.sub)+'</small>':'')+'</span>'
+        +'<span class="wfv">'+(r.oh==null?'–':fmt(r.oh))+'</span>'
+        +'<span class="wfv">'+(r.keep!=null?fmt(r.keep):'–')+'</span>'
+        +'<span class="wfv">'+(r.ord<0?'<em class="q b">Count</em>':r.way?'<em class="q g">On way</em>':r.ord>0?'<em class="q r">'+r.ord+'</em>':'<em class="q g">0</em>')+'</span></div>'
+        +(ed?'<div class="wfed" hidden><p>In stock now: <b>'+(r.oh==null?'not counted yet':fmt(r.oh))+'</b>'+(r.cnt?' · last count '+esc(r.cnt.n)+(r.cnt.at?' on '+esc(r.cnt.at):''):'')+'</p>'
+          +'<label>Shelf count<input type="number" inputmode="numeric" min="0" max="9999" placeholder="Count"></label>'
+          +'<div class="wfk"><span>Keep</span><button type="button" class="wfm" aria-label="Keep one less">−</button><b>'+(r.keep!=null?r.keep:0)+'</b><button type="button" class="wfp" aria-label="Keep one more">+</button></div>'
+          +'<div class="wfb"><button type="button" class="wfs">Save</button><button type="button" class="wfx">Cancel</button></div>'+(r.note?'<small class="wfnote">'+esc(r.note)+'</small>':'')+'<small class="wfmsg" hidden></small></div>':'')};
+    const xlist=(title,intro,groups,head)=>{const tot=groups.reduce((t,[,rs])=>{rs.forEach(r=>{if(r.ord>0){t.n+=r.ord;t.k++}});return t},{n:0,k:0});
+      return '<h2 class="wfh">'+title+'</h2><p>'+intro+(o.canCount?' Tap a row to change its count or its Keep number.':'')+'</p>'
+        +(tot.n?totRow(tot):'')
+        +groups.map(([g,rs])=>{const nOrd=rs.reduce((t,r)=>t+(r.ord>0?r.ord:0),0);
+          return '<details class="wmore wfam"><summary>'+esc(g)+' ('+rs.length+')'+(nOrd?'<span class="q wfn">'+nOrd+' to order</span>':'')+'</summary><div>'
+            +'<div class="wfr wfhd"><span>'+head+'</span><span>In stock</span><span>Keep</span><span>To order</span></div>'+rs.map(xrow).join('')+'</div></details>'}).join('')};
+    const made=+(D&&D.made)||0, typed=(id,since)=>{const x=C[id];return x&&(!since||+x.ts>since)?x:null};
+    const shelfG={};((D&&D.shelf)||[]).forEach(([br,it,oh,ytd,pace])=>{
+      if(/dry textur/i.test(it)&&/davines/i.test(br))return;
+      const id=br+'|'+it, c=typed('r:'+id,made), k=C['rk:'+id], no=NO_REORDER.test(br+' '+it);
+      const ohv=c?+c.n:+oh||0;
+      if(no&&ohv<=0)return;   /* Skinny Dip: on the list until it sells out */
+      const keep=k?+k.n:no?0:(+ytd>=2?Math.max(1,Math.ceil(Math.round(8*(+pace||0)*1e6)/1e6)):0), way=!!isOn(br+' '+it);
+      if(!(ohv>0)&&!keep&&!(+ytd>0))return;   /* nothing on the shelf, nothing to keep, never sold: not on the shelf */
+      const ord=ohv<0?-1:Math.max(0,keep-ohv);
+      (shelfG[br]||=[]).push({nm:it,sub:[storeOf(br+' '+it)===ASK?'':storeOf(br+' '+it),+ytd?ytd+' sold this year':''].filter(Boolean).join(' · '),
+        oh:ohv<0?null:ohv,keep,ord:way&&ord>0?0:ord,way:way&&ord>0,cid:'r:'+id,kid:'rk:'+id,cnt:c,note:'Fix the count in Paired Plus too, or it goes back with tomorrow’s report.'})});
+    const shelfList=Object.keys(shelfG).length?xlist('On Retail Shelf','Every product on the shelf, by brand. Tap a brand to open it. <b>In stock</b> is what Paired Plus shows right now. <b>Keep</b> is how many we want on the shelf (about 8 weeks of sales). <b>To order</b> is how many to buy to get back to that number.',
+      Object.keys(shelfG).sort((a,b)=>a.localeCompare(b)).map(b=>[b,shelfG[b].sort((x,y)=>x.nm.localeCompare(y.nm,'en',{sensitivity:'base'}))]),'Product'):'';
+    const backList=xlist('Backbar Products','The shampoo sink and backbar bottles, by brand. <b>In stock</b> is the last count. <b>Keep</b> is how many we always want. <b>To order</b> is how many to buy to get back to that number.',
+      SINK.map(([br,items])=>[br,items.map(i=>{const id=br+'|'+i,c=C['k:'+id],k=C['kk:'+id],oh=c?+c.n:null,keep=k?+k.n:null;
+        return {nm:i,sub:c&&c.at?'counted '+c.at:'not counted yet',oh,keep,ord:keep==null||oh==null?null:Math.max(0,keep-oh),cid:'k:'+id,kid:'kk:'+id,cnt:c}})]),'Product');
     /* Alexandra, Nov 28 2026: each store's color list starts closed, showing the store and its total; tap + to open it */
     const backCards=byStore(back).filter(([s])=>!(countFirst&&/recount/i.test(s))).map(([s,rs])=>'<details class="wmore wfam"><summary>'+esc(s)+(backTot[s]?'<span class="q wfn">'+backTot[s].n+' to order</span>':'')+'</summary><div>'+storeCard(s,(backTot[s]?[totRow(backTot[s])]:[]).concat(rs.map(r=>typeof r==='string'?r:crow(r.cnt,'Count the shelf and back room'))).concat(prices.filter(p=>String(p[1]).toLowerCase()===s.toLowerCase()).map(([i,,p])=>row(i,'Best price here',p,'g'))))+'</div></details>');
     /* On The Way: one card per order */
@@ -244,8 +289,8 @@
       +(R&&R.week?'Color from the week of '+esc(R.week)+'. ':'')+'A new report comes in every week, so Monday is the day to order.</p></div>'
       +'<div class="wpick" role="group" aria-label="Choose a list">'+btn('retail','Retail',ret.length+cnt.length,'for the shelf')
       +btn('back','Color & Backbar',backN,'color and supplies')+btn('way','On The Way',Object.keys(ords).length,Object.keys(ords).length===1?'order':'orders')+'</div>'
-      +v('retail',loading||(retailCards.length?'<p>Grouped by where we buy it. Open the store and order the amount shown.</p>'+retailCards.join(''):'<p>Nothing to reorder this week.</p>'))
-      +v('back',noColor||(upd+countFirst+(backCards.length?'<p>Suggested from this week’s color report. Check the shelf and back room first, and only order what we really don’t have.</p>'+backCards.join(''):'<p>Nothing on this week’s color order list.</p>')+ohCard))
+      +v('retail',loading||(retailCards.length?'<p>Grouped by where we buy it. Open the store and order the amount shown.</p>'+retailCards.join(''):'<p>Nothing to reorder this week.</p>')+(D?shelfList:''))
+      +v('back',noColor||(upd+countFirst+(backCards.length?'<p>Suggested from this week’s color report. Check the shelf and back room first, and only order what we really don’t have.</p>'+backCards.join(''):'<p>Nothing on this week’s color order list.</p>')+ohCard+backList))
       +v('way',(wayCards.length?'<p>From the order emails in info@. Don’t order these again. When a box comes in, tap Got It and receive it in Paired Plus. An order also leaves this list on its own once its normal delivery time has passed.</p>'+wayCards.join(''):'<p>Nothing on the way right now.</p>')+gotSec)
       +(o.countsHint?'<p>'+esc(o.countsHint)+'</p>':'');
     if(window.Ordering) h+='<details class="wmore"><summary>All Stores, Logins &amp; Amazon Lists</summary><div>'+Ordering.html(o.mode||'full',prices,o.logins).replace(/<h1>Ordering<\/h1>/,'')+'</div></details>';
@@ -272,15 +317,15 @@
     const ed=t.closest('.wfed'),row=ed.previousElementSibling,kb=ed.querySelector('.wfk b'),msg=ed.querySelector('.wfmsg'),inp=ed.querySelector('input');
     if(t.classList.contains('wfm')||t.classList.contains('wfp')){kb.textContent=String(Math.max(0,Math.min(99,(+kb.textContent||0)+(t.classList.contains('wfp')?1:-1))));return}
     if(t.classList.contains('wfx')){ed.hidden=true;row.setAttribute('aria-expanded','false');kb.textContent=row.dataset.keep||'0';inp.value='';msg.hidden=true;return}
-    const keep=+kb.textContent, keepCh=String(keep)!==String(row.dataset.keep), cnt=inp.value===''?null:Number(inp.value);
+    const keep=+kb.textContent, keepCh=String(keep)!==String(row.dataset.keep)&&!(row.dataset.keep===''&&keep===0), cnt=inp.value===''?null:Number(inp.value);
     if(cnt!=null&&!(cnt>=0&&cnt<=9999&&Math.floor(cnt)===cnt)){inp.focus();return}
     if(!keepCh&&cnt==null){ed.hidden=true;row.setAttribute('aria-expanded','false');return}
-    const save=window.WhatToOrder.saveCount, id=row.dataset.fid, nm=row.dataset.nm;
+    const save=window.WhatToOrder.saveCount, id=row.dataset.fid, cid=row.dataset.cid||('b:'+id), kid=row.dataset.kid||('k:'+id), nm=row.dataset.nm;
     if(!save) return;
     t.disabled=true;t.textContent='Saving';
-    Promise.all([cnt!=null?save('b:'+id,nm,cnt):null,keepCh?save('k:'+id,'Keep: '+nm,keep):null])
-      .then(()=>{const oh=cnt!=null?cnt:+row.dataset.oh,q=Math.max(0,Math.ceil(Math.round((keep-oh-(+row.dataset.way||0)-0.25)*100)/100)),v=row.querySelectorAll('.wfv');
-        row.dataset.keep=String(keep);row.dataset.oh=String(oh);v[0].textContent=String(oh);v[1].textContent=String(keep);
+    Promise.all([cnt!=null?save(cid,nm,cnt):null,keepCh?save(kid,'Keep: '+nm,keep):null])
+      .then(()=>{const noKeep=!keepCh&&row.dataset.keep==='',oh=cnt!=null?cnt:(+row.dataset.oh||0),q=noKeep?0:Math.max(0,Math.ceil(Math.round((keep-oh-(+row.dataset.way||0)-0.25)*100)/100)),v=row.querySelectorAll('.wfv');
+        if(!noKeep)row.dataset.keep=String(keep);row.dataset.oh=String(oh);v[0].textContent=String(oh);v[1].textContent=noKeep?'–':String(keep);
         v[2].innerHTML=q>0?'<em class="q r">'+q+'</em>':'<em class="q g">0</em>';row.classList.toggle('wfo',q>0);
         ed.classList.remove('err');inp.value='';ed.querySelector('p').innerHTML='In stock now: about <b>'+oh+'</b>'+(cnt!=null?' · counted '+cnt+' just now':'');
         msg.textContent='Saved. The order list catches up within the hour.';msg.hidden=false})
@@ -318,5 +363,5 @@
         b.textContent='Asked';m.textContent='Got it. The list is updating now with your counts. It can take up to an hour. Then close the app and open it again, and the time above changes.'})
       .catch(()=>{b.disabled=false;b.textContent='Update What To Order';m.textContent='Didn’t go through. Check the Wi-Fi and tap it again.'});
   });
-  window.WhatToOrder=Object.assign(window.WhatToOrder||{},{html,storeOf,arrives});
+  window.WhatToOrder=Object.assign(window.WhatToOrder||{},{html,storeOf,arrives,SINK});
 })();

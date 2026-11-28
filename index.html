@@ -643,7 +643,7 @@ details.days summary::-webkit-details-marker{display:none}
 <script src="g/bride-links.js?v=1"></script>
 <script src="g/tcal.js?v=2"></script>
 <script src="g/inventory.js?v=4"></script>
-<script src="g/whattoorder.js?v=34"></script>
+<script src="g/whattoorder.js?v=35"></script>
 <link rel="stylesheet" href="g/rx.css?v=9">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="briefing/icons/employee-experience-180.png">
@@ -2217,7 +2217,7 @@ function invMerch(R){
 }
 /* Shampoo Sink sub-tab (Nov 12 2026, Alexandra for Rose): backbar shampoo and conditioner at the sinks, grouped by brand.
    Rose types the starting counts by hand; they save to the Stock Counts tab like every other count (ids 'k:Brand|Item'). */
-const SINK=[
+const SINK=(window.WhatToOrder&&WhatToOrder.SINK)||[
   ['Rossano Ferretti',['Splendido Colour Protect Shampoo','Splendido Colour Protect Conditioner','Grandioso Extra Volume Shampoo','Grandioso Volumising Conditioner','Dolce Repair Nourish Shampoo','Dolce Nourishing Mask','Intenso Moist And Smoothing Mask (Tub)']],
   ['Oribe',['Supershine Shampoo','Supershine Conditioner','Gold Lust Shampoo','Gold Lust Conditioner','Beautiful Color Shampoo','Beautiful Color Conditioner',
     'Magnificent Volume Shampoo','Magnificent Volume Conditioner','Hair Alchemy Shampoo','Hair Alchemy Conditioner','Signature Shampoo','Signature Conditioner']],

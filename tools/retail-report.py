@@ -186,8 +186,8 @@ for r in sorted(ext, key=lambda r: r['item']): w.writerow([r['brand'], r['item']
 B(); w.writerow(['BRAND NEWS'])
 w.writerow(['Not re-run on the daily refresh. See the newest weekly report for brand news.'])
 B(); w.writerow(['FULL STOCK LIST (%d items; Bellami and non-products left out)' % len(rows)])
-w.writerow(['Brand', 'Product', 'SKU', 'Category', 'On Hand', 'Cost Each', 'Value at Cost', 'YTD Units', 'YTD Sales $', 'Last 30 Days Units', 'Status'])
+w.writerow(['Brand', 'Product', 'SKU', 'Category', 'On Hand', 'Cost Each', 'Value at Cost', 'YTD Units', 'YTD Sales $', 'Last 30 Days Units', 'Status', 'Weekly Pace'])
 for r in sorted(rows, key=lambda r: (r['brand'], r['item'].lower())):
-    w.writerow([r['brand'], r['item'], r['sku'], CATN.get(r['cat'], r['cat']), r['oh'], f2(r['cost']), f2(r['oh'] * r['cost']), r['ytd'], f2(r['ytd_d']), r['d30'], r['status']])
+    w.writerow([r['brand'], r['item'], r['sku'], CATN.get(r['cat'], r['cat']), r['oh'], f2(r['cost']), f2(r['oh'] * r['cost']), r['ytd'], f2(r['ytd_d']), r['d30'], r['status'], '%.2f' % r['pace']])
 open(A.out, 'w').write(buf.getvalue())
 print(json.dumps(dict(checks=checks, glance=glance, needs=needs, top3=[(r['item'], r['ytd']) for r in top[:3]], lines=buf.getvalue().count('\n')), indent=1))
