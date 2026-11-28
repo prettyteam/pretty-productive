@@ -81,7 +81,7 @@ sold_missing = [(k, v['item'], v['q']) for k, v in ytd.items() if k not in skus]
 rows = []
 for r in stock:
     # Alexandra Nov 28 2026: "remove the davines dry texture spray from app we dont carry that"
-    if re.search(r'(?i)dry texture', str(r.get('item', ''))) and re.search(r'(?i)davines', str(r.get('man', ''))):
+    if re.search(r'(?i)dry textur', str(r.get('item', ''))) and re.search(r'(?i)davines', str(r.get('man', '')) + ' ' + brand(r['man'])):
         continue
     if r['sku'] in NONPROD or r['man'] == 'GIFTCARD':
         continue
