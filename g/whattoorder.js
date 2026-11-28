@@ -10,9 +10,13 @@
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   /* where each retail brand is bought (Alexandra, Oct 28 2026; Hot Like Me from DePasquale, Nov 16). A brand not listed here shows under "Ask Alex Where To Order". */
   const STORE_OF=[[/k18/i,'SalonCentric'],[/davines/i,'Ethos'],[/igk/i,'DePasquale'],[/hot like me|\bhlm\b/i,'DePasquale'],[/goldwell|alter ego/i,'DePasquale'],[/brazilian blowout/i,'Paramount'],
-    [/blondor|wella/i,'CosmoProf'],[/rossano|ferretti/i,'Rossano Ferretti']];
+    [/blondor|wella/i,'CosmoProf'],[/rossano|ferretti/i,'Rossano Ferretti'],
+    /* Alexandra, Nov 28 2026: BR items come from BR; Cool As A Cucumber from its own website; brow pencils from Jordane (NOC Cosmetics, the shop Alyssa set up in March) */
+    [/biologique|recherche|biokiss/i,'Biologique Recherche'],[/cool (as a )?cucumber/i,'Cool As A Cucumber'],[/brow pencil|brown pencil/i,'Jordane']];
   const URL={DePasquale:'https://cl.depasqualesalonsystems.com',SalonCentric:'https://www.saloncentric.com',Paramount:'https://www.paramountbeauty.com',
-    Ethos:'https://www.ethosbeauty.com',CosmoProf:'https://www.cosmoprofbeauty.com/login'};
+    Ethos:'https://www.ethosbeauty.com',CosmoProf:'https://www.cosmoprofbeauty.com/login','Biologique Recherche':'https://biologiquerechercheusa.b2bwave.com/',Jordane:'https://jordane.com'};
+  /* not reordered (Alexandra, Nov 28 2026): Davines dry texture spray (not carried) and Skinny Dip lip gloss (discontinued, sell what is left) */
+  const NO_REORDER=/davines.*dry textur|skinny ?dip/i;
   const ASK='Ask Alex Where To Order';
   const storeOf=t=>{const m=STORE_OF.find(([re])=>re.test(t));return m?m[1]:ASK};
   const n=x=>Number(x)||0;
@@ -93,7 +97,7 @@
     o=o||{};
     let D=o.inv;const R=o.report, I=window.Inventory;
     /* Products we don't carry (Alexandra, Nov 28 2026: "remove the davines dry texture spray ... we dont carry that") */
-    if(D&&Array.isArray(D.reorder))D=Object.assign({},D,{reorder:D.reorder.filter(r=>!/davines.*dry textur/i.test(r.slice(0,2).join(' ')))});
+    if(D&&Array.isArray(D.reorder))D=Object.assign({},D,{reorder:D.reorder.filter(r=>!NO_REORDER.test(r.slice(0,2).join(' ')))});
     const oo=(D&&D.onOrder)||[], isOn=t=>I&&I.onOrder?I.onOrder(t,oo):null;
     /* Retail: the reorder list, minus anything on order; "count first" rows get their own card */
     const ret=[], cnt=[];
