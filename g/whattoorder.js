@@ -12,7 +12,9 @@
   const STORE_OF=[[/k18/i,'SalonCentric'],[/davines/i,'Ethos'],[/igk/i,'DePasquale'],[/hot like me|\bhlm\b/i,'DePasquale'],[/goldwell|alter ego/i,'DePasquale'],[/brazilian blowout/i,'Paramount'],
     [/blondor|wella/i,'CosmoProf'],[/rossano|ferretti/i,'Rossano Ferretti'],
     /* Alexandra, Nov 28 2026: BR items come from BR; Cool As A Cucumber from its own website; brow pencils from Jordane (NOC Cosmetics, the shop Alyssa set up in March) */
-    [/biologique|recherche|biokiss/i,'Biologique Recherche'],[/cool (as a )?cucumber/i,'Cool As A Cucumber'],[/brow pencil|brown pencil/i,'Jordane']];
+    [/biologique|recherche|biokiss/i,'Biologique Recherche'],[/cool (as a )?cucumber/i,'Cool As A Cucumber'],[/brow pencil|brown pencil/i,'Jordane'],
+    /* Alexandra, Nov 28 2026: Oribe from Salon Alliance; Aluram and Jolie from DePasquale; Kenra from SalonCentric */
+    [/oribe/i,'Salon Alliance'],[/aluram|jolie/i,'DePasquale'],[/kenra/i,'SalonCentric']];
   const URL={DePasquale:'https://cl.depasqualesalonsystems.com',SalonCentric:'https://www.saloncentric.com',Paramount:'https://www.paramountbeauty.com',
     Ethos:'https://www.ethosbeauty.com',CosmoProf:'https://www.cosmoprofbeauty.com/login','Biologique Recherche':'https://biologiquerechercheusa.b2bwave.com/',Jordane:'https://jordane.com'};
   /* not reordered (Alexandra, Nov 28 2026): Davines dry texture spray (not carried) and Skinny Dip lip gloss (discontinued, sell what is left) */
