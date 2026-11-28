@@ -27,6 +27,7 @@
     ['Davines',['NouNou Shampoo','NouNou Conditioner']],
     ['Brazilian Blowout',['Smoothing Shampoo','Smoothing Conditioner','Step 1 Cleanse Shampoo']]];
   const ASK='Ask Alex Where To Order';
+  const SHELF_KEEP=3, BACK_KEEP=3;   /* Alexandra, Nov 28 2026: "3 on retail shelf as desired amt to keep in stock and then we need 3 on backbar" */
   const storeOf=t=>{const m=STORE_OF.find(([re])=>re.test(t));return m?m[1]:ASK};
   const n=x=>Number(x)||0;
   const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -115,7 +116,7 @@
       const count=n(oh)<0||/count/i.test(note||'');
       const r=row(it,br+' · '+left(n(oh),n(w))+(ytd?' · '+ytd+' sold this year':''),count?'Count, then '+q:'Order '+q,count?'b':n(oh)<=0?'r':'');
       (count?cnt:ret).push([storeOf(br+' '+it),r]);});
-    const retailCards=byStore(ret).map(([s,rs])=>storeCard(s,rs,s===ASK?'No store saved for these yet.':''))
+    let retailCards=byStore(ret).map(([s,rs])=>storeCard(s,rs,s===ASK?'No store saved for these yet.':''))
       .concat(cnt.length?[storeCard('Count First',cnt.map(x=>x[1]),'Paired Plus shows a wrong count. Count the shelf, then order if it’s low.')]:[]);
     /* Color & Backbar: the color report's order list (store, what to order), minus stores already on order this week */
     const back=[];
@@ -254,15 +255,23 @@
       const id=br+'|'+it, c=typed('r:'+id,made), k=C['rk:'+id], no=NO_REORDER.test(br+' '+it);
       const ohv=c?+c.n:+oh||0;
       if(no&&ohv<=0)return;   /* Skinny Dip: on the list until it sells out */
-      const keep=k?+k.n:no?0:(+ytd>=2?Math.max(1,Math.ceil(Math.round(8*(+pace||0)*1e6)/1e6)):0), way=!!isOn(br+' '+it);
-      if(!(ohv>0)&&!keep&&!(+ytd>0))return;   /* nothing on the shelf, nothing to keep, never sold: not on the shelf */
+      const keep=k?+k.n:no?0:SHELF_KEEP, way=!!isOn(br+' '+it);   /* Alexandra, Nov 28 2026: keep 3 of every product on the retail shelf */
+      if(!(ohv>0)&&!(+ytd>0)&&!k)return;   /* none on the shelf and none sold this year: not carried any more (type a Keep to bring one back) */
       const ord=ohv<0?-1:Math.max(0,keep-ohv);
-      (shelfG[br]||=[]).push({nm:it,sub:[storeOf(br+' '+it)===ASK?'':storeOf(br+' '+it),+ytd?ytd+' sold this year':''].filter(Boolean).join(' · '),
+      (shelfG[br]||=[]).push({br,st:storeOf(br+' '+it),raw:ohv,nm:it,sub:[storeOf(br+' '+it)===ASK?'':storeOf(br+' '+it),+ytd?ytd+' sold this year':''].filter(Boolean).join(' · '),
         oh:ohv<0?null:ohv,keep,ord:way&&ord>0?0:ord,way:way&&ord>0,cid:'r:'+id,kid:'rk:'+id,cnt:c,note:'Fix the count in Paired Plus too, or it goes back with tomorrow’s report.'})});
-    const shelfList=Object.keys(shelfG).length?xlist('On Retail Shelf','Every product on the shelf, by brand. Tap a brand to open it. <b>In stock</b> is what Paired Plus shows right now. <b>Keep</b> is how many we want on the shelf (about 8 weeks of sales). <b>To order</b> is how many to buy to get back to that number.',
+    /* the store lists at the top follow the same Keep rule, so both always say the same number to order */
+    if(D&&Array.isArray(D.shelf)){const r2=[],c2=[];
+      Object.values(shelfG).flat().forEach(x=>{if(x.ord>0)r2.push([x.st,[x.ord,row(x.nm,x.br+' · '+(x.oh||0)+' on hand · keep '+x.keep,'Order '+x.ord,x.oh?'':'r')]]);
+        else if(x.ord<0)c2.push([x.st,[0,row(x.nm,x.br+' · Paired Plus shows '+x.raw+', count the shelf','Count','b')]]);});
+      ret.length=0;r2.sort((a,b)=>b[1][0]-a[1][0]).forEach(([st,[,r]])=>ret.push([st,r]));cnt.length=0;c2.forEach(([st,[,r]])=>cnt.push([st,r]));
+      const rt={};r2.forEach(([st,[q]])=>{const t=(rt[st]||={n:0,k:0});t.n+=q;t.k++});
+      retailCards=byStore(ret).map(([s,rs])=>'<details class="wmore wfam"><summary>'+esc(s)+'<span class="q wfn">'+rt[s].n+' to order</span></summary><div>'+storeCard(s,[totRow(rt[s])].concat(rs),s===ASK?'No store saved for these yet.':'')+'</div></details>')
+        .concat(cnt.length?[storeCard('Count First',cnt.map(x=>x[1]),'Paired Plus shows a wrong count. Count the shelf, then order if it’s low.')]:[]);}
+    const shelfList=Object.keys(shelfG).length?xlist('On Retail Shelf','Every product on the shelf, by brand. Tap a brand to open it. <b>In stock</b> is what Paired Plus shows right now. <b>Keep</b> is how many we want on the shelf (3 of each, unless you change it). <b>To order</b> is how many to buy to get back to that number.',
       Object.keys(shelfG).sort((a,b)=>a.localeCompare(b)).map(b=>[b,shelfG[b].sort((x,y)=>x.nm.localeCompare(y.nm,'en',{sensitivity:'base'}))]),'Product'):'';
-    const backList=xlist('Backbar Products','The shampoo sink and backbar bottles, by brand. <b>In stock</b> is the last count. <b>Keep</b> is how many we always want. <b>To order</b> is how many to buy to get back to that number.',
-      SINK.map(([br,items])=>[br,items.map(i=>{const id=br+'|'+i,c=C['k:'+id],k=C['kk:'+id],oh=c?+c.n:null,keep=k?+k.n:null;
+    const backList=xlist('Backbar Products','The shampoo sink and backbar bottles, by brand. <b>In stock</b> is the last count. <b>Keep</b> is how many we always want (3 of each, unless you change it). <b>To order</b> is how many to buy to get back to that number.',
+      SINK.map(([br,items])=>[br,items.map(i=>{const id=br+'|'+i,c=C['k:'+id],k=C['kk:'+id],oh=c?+c.n:null,keep=k?+k.n:BACK_KEEP;   /* Alexandra, Nov 28 2026: keep 3 of each on backbar */
         return {nm:i,sub:c&&c.at?'counted '+c.at:'not counted yet',oh,keep,ord:keep==null||oh==null?null:Math.max(0,keep-oh),cid:'k:'+id,kid:'kk:'+id,cnt:c}})]),'Product');
     /* Alexandra, Nov 28 2026: each store's color list starts closed, showing the store and its total; tap + to open it */
     const backCards=byStore(back).filter(([s])=>!(countFirst&&/recount/i.test(s))).map(([s,rs])=>'<details class="wmore wfam"><summary>'+esc(s)+(backTot[s]?'<span class="q wfn">'+backTot[s].n+' to order</span>':'')+'</summary><div>'+storeCard(s,(backTot[s]?[totRow(backTot[s])]:[]).concat(rs.map(r=>typeof r==='string'?r:crow(r.cnt,'Count the shelf and back room'))).concat(prices.filter(p=>String(p[1]).toLowerCase()===s.toLowerCase()).map(([i,,p])=>row(i,'Best price here',p,'g'))))+'</div></details>');
