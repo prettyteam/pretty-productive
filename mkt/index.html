@@ -118,6 +118,9 @@ function addSwap(){
   const posts=[...document.querySelectorAll('.post[id^="post-"]')];
   const pics=p=>[...p.querySelectorAll(p.classList.contains('story')?':scope > img':'.strip img')];
   const key=(p,i)=>'img:'+p.id.slice(5)+':'+i;
+  // Any post or Story can take a video now (Alexandra, Nov 29 2026). Emails can't play videos, so they stay photos only.
+  const canVid=p=>!!p&&!p.closest('#mk-fdx');
+  const isVidId=v=>!!v&&v.startsWith('d:')&&((MK._state||{}).photos||[]).some(x=>x.id===v.slice(2)&&x.video);
   const st=document.createElement('style');st.textContent=
     '.mk-chg{margin-top:-4px}.stories .mk-chg{align-self:center;margin:2px 0 0;font-size:12px;padding:5px 8px;min-height:0}'
     +'#mk-swp{border:0;padding:0;width:min(94vw,640px);max-height:88vh;background:var(--paper,#fff);color:var(--ink,#111);font-family:var(--body,inherit)}'
@@ -133,11 +136,12 @@ function addSwap(){
     +'#mk-swp .ph input{position:absolute;width:1px;height:1px;opacity:0}#mk-swp .sf{display:flex;flex-wrap:wrap;gap:10px}'
     +'#mk-swp .sf button{font:inherit;font-size:14px;padding:8px 14px;min-height:40px;border:1px solid var(--ink,#111);background:none;color:var(--ink,#111);cursor:pointer}'
     +'#mk-swp .sg button{position:relative}#mk-swp .vp{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;padding:2px 6px}'
+    +'.mk-vn{margin:4px 0 0;font-size:13px;color:var(--gold,#8b6b4c)}'
     +'#mk-swp .sm{margin:0;font-size:14px;color:var(--gold,#8b6b4c)}#mk-swp .sm:empty{display:none}#mk-swp .se{color:var(--soft,#5c5c5c);font-size:14px;margin:0;padding:12px 0}';
   document.head.append(st);
   const d=document.createElement('dialog');d.id='mk-swp';d.setAttribute('aria-labelledby','mk-swh');
   d.innerHTML='<div class="si"><h2 id="mk-swh">Change photo</h2>'
-    +'<div id="mk-sw1" hidden><p class="sp">Tap the photo you want to change.</p><div class="sg" id="mk-swc"></div></div>'
+    +'<div id="mk-sw1" hidden><p class="sp">Tap the one you want to change.</p><div class="sg" id="mk-swc"></div></div>'
     +'<div id="mk-sw2" hidden><p class="sp" id="mk-swp2">Pick the new photo.</p><label class="ph"><span id="mk-swfl">Use a photo from my phone</span><input type="file" id="mk-swf" accept="image/*"></label>'
     +'<p class="sp">Or pick one from an album:</p><div class="sr" id="mk-swa"></div><div class="sg" id="mk-swg"></div></div>'
     +'<p class="sm" id="mk-swm" role="status" aria-live="polite"></p>'
@@ -152,10 +156,15 @@ function addSwap(){
     if(!im.dataset.oe)im.dataset.oe=im.dataset.e||'';
     const want=v||(im.dataset.od?'d:'+im.dataset.od:'e:'+im.dataset.oe);if(im.dataset.sw===want)return;im.dataset.sw=want;
     if(want.startsWith('d:')){const id=want.slice(2);delete im.dataset.e;im.dataset.sd=id;const t=MK._thumbs.get(id);if(t)im.src=t;
-      MK.driveFull(id).then(u=>{if(u&&im.dataset.sw===want)im.src=u}).catch(()=>{})}
+      MK.driveFull(id).then(u=>u||MK.api('thumbs',{ids:[id]}).then(r=>{const t=r.photos[id];if(t)MK._thumbs.set(id,t);return t})).then(u=>{if(u&&im.dataset.sw===want)im.src=u}).catch(()=>{})}
     else{const p=want.slice(2);delete im.dataset.sd;im.dataset.e=p;MK.url(p).then(u=>{if(im.dataset.sw===want)im.src=u}).catch(()=>{})}
   }
-  MK.onState(s=>{cur=s.edits.text||{};posts.forEach(p=>pics(p).forEach((im,i)=>{const v=cur[key(p,i)];if(v||im.dataset.sw)show(im,v)}))});
+  // A swapped-in video shows its cover picture, with a line under the post saying which spot is a video.
+  function vidNote(p){const list=pics(p),vs=list.map((im,i)=>isVidId(im.dataset.sw)?i:-1).filter(i=>i>=0);
+    let n=p.querySelector(':scope .mk-vn');if(!vs.length){if(n)n.remove();return}
+    if(!n){n=document.createElement('p');n.className='mk-vn';const s=p.classList.contains('story')?null:p.querySelector('.strip');(s||list[list.length-1]).after(n)}
+    n.textContent='\u25B6 '+(p.classList.contains('story')?'This Story is now a video.':list.length<2?'This post is now a video. It will go up as a Reel.':(vs.length>1?'Spots '+vs.map(i=>i+1).join(' and ')+' are now videos.':'Spot '+(vs[0]+1)+' is now a video.'))}
+  MK.onState(s=>{cur=s.edits.text||{};posts.forEach(p=>{pics(p).forEach((im,i)=>{const v=cur[key(p,i)];if(v||im.dataset.sw)show(im,v)});vidNote(p)})});
 
   // the albums, the same ones as the Photos tab
   const BUILT=[{id:'branding',name:'Hi Pretty Branding Shoot'},{id:'bridal',name:'Taffeta Bridal'},{id:'salon',name:'Taffeta Salon & Spa'},{id:'team',name:'Employee Content'}];
@@ -167,7 +176,7 @@ function addSwap(){
   function parentOf(id){const a=((MK._state||{}).albums||[]).find(x=>x.id===id);return a?(a.parent||(a.model?'team':'')):''}
   // Reels (Alexandra, Nov 27 2026): a Reel post can take a video, from the phone or from an album's videos.
   const isReel=p=>!!p&&(/reel/i.test(p.dataset.fmt||'')||!!p.querySelector('.chip.reel'));
-  function items(id){const s=MK._state||{},hide={},rv=isReel(post);(s.hidden||[]).forEach(x=>hide[x]=1);
+  function items(id){const s=MK._state||{},hide={},rv=canVid(post);(s.hidden||[]).forEach(x=>hide[x]=1);
     const inA=a=>a===id||parentOf(a)===id;
     const out=(s.photos||[]).filter(p=>(rv||!p.video)&&!hide[p.id]&&inA(p.album)).map(p=>({at:p.addedAt||0,v:'d:'+p.id,d:p.id,vid:!!p.video}))
       .concat((MK.migrated||[]).filter(p=>!hide[p.id]&&inA(p.album)&&MK.files['alb/'+p.id+'.jpg']).map(p=>({at:p.addedAt||0,v:'e:alb/'+p.id+'.jpg',e:'alb/t/'+p.id+'.jpg'})))
@@ -187,8 +196,9 @@ function addSwap(){
     $('mk-sw1').hidden=false;const g=$('mk-swc');g.textContent='';
     list.forEach((im,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Photo '+(i+1));const t=document.createElement('img');t.alt='';if(im.src)t.src=im.src;b.append(t);b.onclick=()=>{idx=i;step2()};g.append(b)})}
   function step2(){$('mk-sw1').hidden=true;$('mk-sw2').hidden=false;const n=pics(post).length;
-    const rv=isReel(post);$('mk-swf').accept=rv?'image/*,video/*':'image/*';$('mk-swfl').textContent=rv?'Use a video or photo from my phone':'Use a photo from my phone';
-    $('mk-swb').hidden=n<2;$('mk-swp2').textContent=rv?'Pick the video (or a cover photo) for this Reel.':n<2?'Pick the new photo.':'Pick the new photo for photo '+(idx+1)+'.';
+    const rv=canVid(post);$('mk-swf').accept=rv?'image/*,video/*':'image/*';$('mk-swfl').textContent=rv?'Use a photo or video from my phone':'Use a photo from my phone';
+    $('mk-swh').textContent=rv?'Change photo or video':'Change photo';
+    $('mk-swb').hidden=n<2;$('mk-swp2').textContent=isReel(post)?'Pick the video (or a cover photo) for this Reel.':rv?(n<2?'Pick the new photo or video.':'Pick the new photo or video for spot '+(idx+1)+'.'):n<2?'Pick the new photo.':'Pick the new photo for photo '+(idx+1)+'.';
     $('mk-swr').hidden=!cur[key(post,idx)];renderAlbums();renderGrid()}
   async function use(v){if(!post||busy)return;const im=pics(post)[idx];if(!im)return;
     if(v==='e:'+im.dataset.oe||im.dataset.od&&v==='d:'+im.dataset.od)v='';
@@ -197,11 +207,11 @@ function addSwap(){
     if(v&&post.closest('#mk-fdx')){const w=v,o=[...document.querySelectorAll('#mk-fdx .post')].find(x=>x!==post&&pics(x).some(y=>y.dataset.sw===w));
       if(o){msg('That photo is already on \u201c'+o.querySelector('h4').textContent+'\u201d. Pick a different one.');return}}
     busy=true;msg('Saving…');
-    const isV=v&&v.startsWith('d:')&&((MK._state||{}).photos||[]).some(x=>x.id===v.slice(2)&&x.video);
-    try{const s=await MK.api('save',{text:{[key(post,idx)]:v},ok:{}});MK.applyState(s);msg(isV?'Done. Video added to this Reel and saved.':'Done. Photo changed and saved.');setTimeout(()=>d.close(),isV?1500:900)}
+    const isV=isVidId(v);
+    try{const s=await MK.api('save',{text:{[key(post,idx)]:v},ok:{}});MK.applyState(s);msg(isV?'Done. Video added and saved.':'Done. Photo changed and saved.');setTimeout(()=>d.close(),isV?1500:900)}
     catch(e){msg(e&&e.message==='offline'?'No connection. Try again in a moment.':'Could not save. Try again.')}
     busy=false}
-  function open(p){post=p;msg('');if(p.dataset.album&&albums().some(a=>a.id===p.dataset.album))album=p.dataset.album;d.showModal();step1()}
+  function open(p){post=p;msg('');$('mk-swh').textContent=canVid(p)?'Change photo or video':'Change photo';if(p.dataset.album&&albums().some(a=>a.id===p.dataset.album))album=p.dataset.album;d.showModal();step1()}
   $('mk-swb').onclick=step1;$('mk-swx').onclick=()=>d.close();$('mk-swr').onclick=()=>use('');
   d.addEventListener('click',e=>{if(e.target===d)d.close()});
 
@@ -243,7 +253,7 @@ function addSwap(){
     catch(e){busy=false;msg('That photo did not work. Try another one, or add it in the Photos tab first.')}
     URL.revokeObjectURL(u)});
 
-  function addBtn(p){if(!pics(p).length)return;const b=document.createElement('button');b.type='button';b.className='copy mk-chg';b.textContent='Change photo';b.onclick=()=>open(p);
+  function addBtn(p){if(!pics(p).length)return;const b=document.createElement('button');b.type='button';b.className='copy mk-chg';b.textContent=canVid(p)?'Change photo or video':'Change photo';b.onclick=()=>open(p);
     if(p.classList.contains('story'))p.append(b);else{const s=p.querySelector('.strip');(p.querySelector('.mk-save')||s).after(b)}}
   posts.forEach(addBtn);
   // Posts drawn after the page opens (the email main photos below) get the same button.
