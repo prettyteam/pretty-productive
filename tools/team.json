@@ -293,6 +293,32 @@
       "https://www.newbeauty.com/view/igk-paid-in-full-hair-gloss-review",
       "https://www.wallpaper.com/fashion-beauty/skincare/biologique-recherche-new-york-city-store",
       "https://www.whowhatwear.com/beauty/makeup/winter-makeup-trends-2026"
+    ],
+    "newProducts": [
+      {
+        "id": "bb-2026-11-29",
+        "brand": "Brazilian Blowout",
+        "added": "2026-11-29",
+        "items": [
+          {
+            "n": "Frizz Shield (6 oz)",
+            "p": "$45"
+          },
+          {
+            "n": "Flash Blowout (6 oz)",
+            "p": "$45"
+          },
+          {
+            "n": "Conceal & Tame Polishing Wand",
+            "p": "$21.99"
+          },
+          {
+            "n": "Glass Hair (3.4 oz)",
+            "p": "$49"
+          }
+        ],
+        "note": "All four fight frizz and add shine. Great to suggest after a Brazilian Blowout or any smoothing service."
+      }
     ]
   },
   "promo": {

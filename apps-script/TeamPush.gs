@@ -51,14 +51,14 @@ function teamPushSave_(d) {
 }
 
 /** Sends one alert to the phones in toks. Never throws. */
-function teamPushSend_(toks, title, body) {
+function teamPushSend_(toks, title, body, tab) {
   try {
     if (!toks.length) return 0;
     const url = 'https://fcm.googleapis.com/v1/projects/' + FCM_PROJECT + '/messages:send';
     const headers = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'x-goog-user-project': FCM_PROJECT };
     const res = UrlFetchApp.fetchAll(toks.map(t => ({ url: url, method: 'post', contentType: 'application/json', headers: headers, muteHttpExceptions: true,
       payload: JSON.stringify({ message: { token: t.token,
-        data: { title: String(title).slice(0, 100), body: String(body).slice(0, 180), tab: 'home' },
+        data: { title: String(title).slice(0, 100), body: String(body).slice(0, 180), tab: tab || 'home' },
         webpush: { headers: { Urgency: 'high', TTL: '3600' } } } }) })));
     const sh = teamPushSheet_(), now = new Date().toISOString(), gone = [];
     let sent = 0;
@@ -133,4 +133,89 @@ function teamPushReqs_(me) {
       .map(r => ({ at: r[0].getTime(), name: deskFirst_(r[1]), items: [r[2], r[3], r[4]].filter(String).join(', '), note: String(r[5] || ''),
         status: String(r[6] || 'New'), artist: String(r[col - 1] || '') })).reverse();
   } catch (e) { console.warn(e); return []; }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * New product alerts (Alexandra, Nov 29 2026: "if I add new products the team gets updated").
+ * Standing rule: every time new retail is added, the whole team gets a phone ping AND an email
+ * pointing them to PK Knowledge. No preview, no OK needed.
+ * Source: pk.newProducts in the public tools/team.json of the Employee Experience App:
+ *   [{ id: 'bb-2026-11-29', brand: 'Brazilian Blowout', added: '2026-11-29', items: [{ n: 'Frizz Shield', p: '$45' }], note: '...' }]
+ * Each id is announced once (Script Property PK_NEW_SENT). Only items added in the last 14 days are sent.
+ * Runs every 30 minutes (trigger made by pkNewEnsure_), or right away from ?pknew=1. Never shows sales totals.
+ * ------------------------------------------------------------------------------------------- */
+const PK_NEW_URL = 'https://prettyteam.taffetadesign.com/tools/team.json';
+const PK_NEW_APP = 'https://prettyteam.taffetadesign.com/';
+
+function pkNewEnsure_() {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    if (props.getProperty('PK_NEW_ON')) return;
+    if (!ScriptApp.getProjectTriggers().some(tr => tr.getHandlerFunction() === 'pkNewCheck'))
+      ScriptApp.newTrigger('pkNewCheck').timeBased().everyMinutes(30).create();
+    props.setProperty('PK_NEW_ON', String(Date.now()));
+  } catch (e) { console.warn(e); }
+}
+
+/** Trigger + ?pknew=1: announce any new products not sent yet. Returns what it did. Never throws. */
+function pkNewCheck() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok: false, error: 'busy' };
+  try {
+    const res = UrlFetchApp.fetch(PK_NEW_URL + '?t=' + Date.now(), { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) return { ok: false, error: 'fetch ' + res.getResponseCode() };
+    const pk = (JSON.parse(res.getContentText()) || {}).pk || {};
+    const props = PropertiesService.getScriptProperties();
+    let sent = [];
+    try { sent = JSON.parse(props.getProperty('PK_NEW_SENT') || '[]'); } catch (e) { sent = []; }
+    const cutoff = Date.now() - 14 * 864e5;
+    const fresh = (pk.newProducts || []).filter(x => x && x.id && (x.items || []).length && sent.indexOf(x.id) < 0 &&
+      (!x.added || new Date(x.added + 'T12:00:00').getTime() >= cutoff));
+    if (!fresh.length) return { ok: true, sent: 0 };
+    sent = sent.concat(fresh.map(x => x.id)).slice(-300);
+    props.setProperty('PK_NEW_SENT', JSON.stringify(sent));   // mark first, so a slow send is never sent twice
+    const out = fresh.map(x => ({ id: x.id, phones: pkNewPing_(x), emails: pkNewEmail_(x) }));
+    return { ok: true, sent: out.length, out: out };
+  } catch (e) { console.warn(e); return { ok: false, error: String(e).slice(0, 200) }; }
+  finally { lock.releaseLock(); }
+}
+
+function pkNewNames_(x) { return (x.items || []).map(i => String(i.n || '').trim()).filter(String); }
+
+/** Phone ping to every team phone with alerts on. */
+function pkNewPing_(x) {
+  const names = pkNewNames_(x);
+  const title = 'New products: ' + String(x.brand || 'Taffeta');
+  const body = names.join(', ') + '. Open PK Knowledge in your app to learn them.';
+  return teamPushSend_(teamPushRows_(), title, body, 'pk');
+}
+
+/** Email to every active team member with an email on her My info page (sent from info@, Bcc so nobody sees other emails). */
+function pkNewEmail_(x) {
+  try {
+    const active = {};
+    tvals_(TT.team).filter(r => r[1] && String(r[4]).toLowerCase() !== 'no').forEach(r => { active[String(r[1])] = true; });
+    const to = [];
+    tvals_(TT.info).forEach(r => {
+      const em = String(r[6] || '').trim().toLowerCase();
+      if (active[String(r[1])] && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) && to.indexOf(em) < 0) to.push(em);
+    });
+    if (!to.length) return 0;
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const brand = String(x.brand || 'Taffeta'), items = x.items || [];
+    const text = 'Hi team!\n\nWe just added new ' + brand + ' products:\n' +
+      items.map(i => '- ' + i.n + (i.p ? ' (' + i.p + ')' : '')).join('\n') +
+      (x.note ? '\n\n' + x.note : '') +
+      '\n\nOpen your Taffeta app and tap Salon & Spa > PK Knowledge to learn them, so you can tell your guests about them.\n\n' + PK_NEW_APP + '\n\nTaffeta';
+    const html = '<div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;padding:24px;background:#f8f6f0;color:#121212">' +
+      '<p style="letter-spacing:.16em;font-size:12px;text-transform:uppercase;color:#5f5b55;margin:0 0 8px">New products</p>' +
+      '<h2 style="font-weight:400;margin:0 0 14px">New ' + esc(brand) + ' Products</h2>' +
+      '<p style="margin:0 0 10px">Hi team! We just added these:</p><ul style="padding-left:20px;margin:0 0 14px">' +
+      items.map(i => '<li style="margin:4px 0">' + esc(i.n) + (i.p ? ' <span style="color:#5f5b55">' + esc(i.p) + '</span>' : '') + '</li>').join('') + '</ul>' +
+      (x.note ? '<p style="margin:0 0 14px">' + esc(x.note) + '</p>' : '') +
+      '<p style="margin:0 0 18px">Open your Taffeta app and tap <b>Salon &amp; Spa &gt; PK Knowledge</b> to learn them, so you can tell your guests about them.</p>' +
+      '<p style="margin:0"><a href="' + PK_NEW_APP + '" style="display:inline-block;background:#121212;color:#f8f6f0;text-decoration:none;padding:10px 18px;border-radius:999px">Open My App</a></p></div>';
+    MailApp.sendEmail({ to: OWNER_EMAIL, bcc: to.join(','), subject: 'New Products To Learn: ' + brand, body: text, htmlBody: html, name: 'Taffeta' });
+    return to.length;
+  } catch (e) { console.warn(e); return 0; }
 }
