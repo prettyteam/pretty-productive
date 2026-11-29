@@ -137,26 +137,39 @@ function addSwap(){
     +'#mk-swp .sf button{font:inherit;font-size:14px;padding:8px 14px;min-height:40px;border:1px solid var(--ink,#111);background:none;color:var(--ink,#111);cursor:pointer}'
     +'#mk-swp .sg button{position:relative}#mk-swp .vp{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;padding:2px 6px}'
     +'.mk-vn{margin:4px 0 0;font-size:13px;color:var(--gold,#8b6b4c)}'
-    +'#mk-swp .sm{margin:0;font-size:14px;color:var(--gold,#8b6b4c)}#mk-swp .sm:empty{display:none}#mk-swp .se{color:var(--soft,#5c5c5c);font-size:14px;margin:0;padding:12px 0}';
+    +'#mk-swp .sm{margin:0;font-size:16px;font-weight:600;padding:12px 14px;background:var(--ink,#111);color:var(--paper,#fff);position:sticky;top:0;z-index:2}#mk-swp .sm:empty{display:none}'
+    +'#mk-swp .sm.ok{background:#2e6b3a}#mk-swp .sm.err{background:#8b2f2f}#mk-swp.busy #mk-sw1,#mk-swp.busy #mk-sw2{opacity:.4;pointer-events:none}#mk-swp .se{color:var(--soft,#5c5c5c);font-size:14px;margin:0;padding:12px 0}';
   document.head.append(st);
   const d=document.createElement('dialog');d.id='mk-swp';d.setAttribute('aria-labelledby','mk-swh');
-  d.innerHTML='<div class="si"><h2 id="mk-swh">Change photo</h2>'
+  d.innerHTML='<div class="si"><h2 id="mk-swh">Change photo</h2><p class="sm" id="mk-swm" role="status" aria-live="polite"></p>'
     +'<div id="mk-sw1" hidden><p class="sp">Tap the one you want to change.</p><div class="sg" id="mk-swc"></div></div>'
     +'<div id="mk-sw2" hidden><p class="sp" id="mk-swp2">Pick the new photo.</p><label class="ph"><span id="mk-swfl">Use a photo from my phone</span><input type="file" id="mk-swf" accept="image/*"></label>'
     +'<p class="sp">Or pick one from an album:</p><div class="sr" id="mk-swa"></div><div class="sg" id="mk-swg"></div></div>'
-    +'<p class="sm" id="mk-swm" role="status" aria-live="polite"></p>'
     +'<div class="sf"><button type="button" id="mk-swb" hidden>Back</button><button type="button" id="mk-swr" hidden>Put the original back</button><button type="button" id="mk-swx">Close</button></div></div>';
   document.body.append(d);
-  const $=id=>document.getElementById(id),msg=t=>{$('mk-swm').textContent=t};
-  let post=null,idx=0,album='branding',busy=false,cur={};
+  // Nov 29 2026 (her "it just freezes and doesn't save"): the message now sits at the top in a big box, the photos dim while
+  // it works, a seconds counter shows it is still going, and every step has a time limit so it can never hang.
+  let tick=0,t0=0,base='';
+  const $=id=>document.getElementById(id);
+  function msg(t,kind){base=t;const m=$('mk-swm');m.className='sm'+(kind?' '+kind:'');m.textContent=t;
+    clearInterval(tick);if(kind==='busy'||kind==='wait'){t0=Date.now();tick=setInterval(()=>{const n=Math.round((Date.now()-t0)/1000);if(n>=3)m.textContent=base+' ('+n+'s)'},1000)}
+    d.classList.toggle('busy',kind==='busy')}
+  const limit=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('slow')),ms))]);
+  const sorry=e=>e&&e.message==='offline'?'No connection. Check your Wi-Fi and try again.':e&&e.message==='slow'?'That is taking too long. Check your Wi-Fi and try again.':'Could not save. Try again.';
+  let post=null,idx=0,album='branding',busy=false,cur={},picking=0;
   try{album=localStorage.getItem('mk-swalbum')||album}catch(e){}
 
+  function bigPic(im){const want=im._want;if(!want||im._big===want)return;im._big=want;const id=want.slice(2);
+    MK.driveFull(id).then(u=>u||MK.api('thumbs',{ids:[id]}).then(r=>{const t=r.photos[id];if(t)MK._thumbs.set(id,t);return t})).then(u=>{if(u&&im.dataset.sw===want)im.src=u}).catch(()=>{im._big=''})}
+  const fullIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){fullIO.unobserve(e.target);bigPic(e.target)}}),{rootMargin:'300px 0px'}):null;
   // show a saved swap (or the original) on the post
   function show(im,v){
     if(!im.dataset.oe)im.dataset.oe=im.dataset.e||'';
     const want=v||(im.dataset.od?'d:'+im.dataset.od:'e:'+im.dataset.oe);if(im.dataset.sw===want)return;im.dataset.sw=want;
+    // Nov 29 2026: the big picture loads only when the post scrolls into view (it used to load every swapped picture at
+    // once when the page opened, ~25 big downloads that made saving and the album photos crawl on a phone).
     if(want.startsWith('d:')){const id=want.slice(2);delete im.dataset.e;im.dataset.sd=id;const t=MK._thumbs.get(id);if(t)im.src=t;
-      MK.driveFull(id).then(u=>u||MK.api('thumbs',{ids:[id]}).then(r=>{const t=r.photos[id];if(t)MK._thumbs.set(id,t);return t})).then(u=>{if(u&&im.dataset.sw===want)im.src=u}).catch(()=>{})}
+      im._want=want;if(fullIO)fullIO.observe(im);else bigPic(im)}
     else{const p=want.slice(2);delete im.dataset.sd;im.dataset.e=p;MK.url(p).then(u=>{if(im.dataset.sw===want)im.src=u}).catch(()=>{})}
   }
   // A swapped-in video shows its cover picture, with a line under the post saying which spot is a video.
@@ -206,13 +219,15 @@ function addSwap(){
     // (Nov 3 2026: every photo in an email can be swapped, so check them all, not just the main one)
     if(v&&post.closest('#mk-fdx')){const w=v,o=[...document.querySelectorAll('#mk-fdx .post')].find(x=>x!==post&&pics(x).some(y=>y.dataset.sw===w));
       if(o){msg('That photo is already on \u201c'+o.querySelector('h4').textContent+'\u201d. Pick a different one.');return}}
-    busy=true;msg('Saving…');
+    busy=true;msg('Saving… please wait','busy');
     const isV=isVidId(v);
-    try{const s=await MK.api('save',{text:{[key(post,idx)]:v},ok:{}});MK.applyState(s);msg(isV?'Done. Video added and saved.':'Done. Photo changed and saved.');setTimeout(()=>d.close(),isV?1500:900)}
-    catch(e){msg(e&&e.message==='offline'?'No connection. Try again in a moment.':'Could not save. Try again.')}
+    try{let s;try{s=await limit(MK.api('save',{text:{[key(post,idx)]:v},ok:{}}),45000)}
+        catch(e){if(e&&e.message==='offline')throw e;msg('Still saving… one more try','busy');s=await limit(MK.api('save',{text:{[key(post,idx)]:v},ok:{}}),45000)}
+      MK.applyState(s);msg(isV?'\u2713 Done. Video added and saved.':'\u2713 Done. Photo changed and saved.','ok');setTimeout(()=>d.close(),1500)}
+    catch(e){msg(sorry(e),'err')}
     busy=false}
-  function open(p){post=p;msg('');$('mk-swh').textContent=canVid(p)?'Change photo or video':'Change photo';if(p.dataset.album&&albums().some(a=>a.id===p.dataset.album))album=p.dataset.album;d.showModal();step1()}
-  $('mk-swb').onclick=step1;$('mk-swx').onclick=()=>d.close();$('mk-swr').onclick=()=>use('');
+  function open(p){post=p;if(!busy)msg('');$('mk-swh').textContent=canVid(p)?'Change photo or video':'Change photo';if(p.dataset.album&&albums().some(a=>a.id===p.dataset.album))album=p.dataset.album;d.showModal();step1()}
+  $('mk-swb').onclick=step1;$('mk-swx').onclick=()=>{if(busy&&!confirm('It is still saving. Close anyway?'))return;d.close()};$('mk-swr').onclick=()=>use('');
   d.addEventListener('click',e=>{if(e.target===d)d.close()});
 
   // from the phone: also lands in the album that's open, like Add photos on the Photos tab
@@ -226,31 +241,39 @@ function addSwap(){
     v.onloadeddata=()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/2)}catch(e){fin(null)}};
     v.onseeked=()=>{try{const k=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
       c.getContext('2d').drawImage(v,0,0,c.width,c.height);fin({thumb:c.toDataURL('image/jpeg',.8).split(',')[1],w:v.videoWidth,h:v.videoHeight})}catch(e){fin(null)}};
-    v.onerror=()=>fin(null);setTimeout(()=>fin(null),8000);v.src=u})}
-  function vSend(url,file,pct){return new Promise(res=>{try{const x=new XMLHttpRequest();x.open('PUT',url);x.setRequestHeader('Content-Type',file.type||'video/mp4');
-    x.upload.onprogress=e=>{if(e.lengthComputable)pct(Math.floor(100*e.loaded/e.total))};x.onload=x.onerror=x.onabort=x.ontimeout=()=>res();x.send(file)}catch(e){res()}})}
+    v.onerror=()=>fin(null);setTimeout(()=>fin(null),5000);v.src=u;try{v.load()}catch(e){}})}
+  // If the straight send stops moving for 40 seconds, stop it; the pieces below then send the rest (with a percent).
+  function vSend(url,file,pct){return new Promise(res=>{try{const x=new XMLHttpRequest();let last=Date.now();x.open('PUT',url);x.setRequestHeader('Content-Type',file.type||'video/mp4');
+    const dog=setInterval(()=>{if(Date.now()-last>40000){clearInterval(dog);try{x.abort()}catch(e){}res()}},5000);
+    x.upload.onprogress=e=>{last=Date.now();if(e.lengthComputable)pct(Math.floor(100*e.loaded/e.total))};x.onload=x.onerror=x.onabort=x.ontimeout=()=>{clearInterval(dog);res()};x.send(file)}catch(e){res()}})}
   async function addVideo(f){
     if(f.size>1024*1048576){msg('That video is over 1 GB. Trim it on your phone first.');return}
-    busy=true;msg('Getting your video ready…');
+    busy=true;msg('Getting your video ready… please wait','busy');
     try{const c=await vCover(f)||{};const to=album==='branding'||album==='team'?'salon':album;
-      const st=await MK.api('vidStart',{album:to,by:MK.who||'',video:{name:f.name,type:f.type||'video/mp4',size:f.size,thumb:c.thumb||'',w:c.w||0,h:c.h||0}});
-      await vSend(st.url,f,p=>msg('Uploading your video: '+p+'%. Keep this page open.'));
-      let r=await MK.api('vidCheck',{token:st.token});
-      while(!r.done){const off=r.next||0;msg('Uploading your video: '+Math.round(100*off/f.size)+'%. Keep this page open.');
-        const d64=await b64(f.slice(off,Math.min(f.size,off+16*1048576)));r=await MK.api('vidChunk',{token:st.token,offset:off,data:d64})}
+      const st=await limit(MK.api('vidStart',{album:to,by:MK.who||'',video:{name:f.name,type:f.type||'video/mp4',size:f.size,thumb:c.thumb||'',w:c.w||0,h:c.h||0}}),45000);
+      await vSend(st.url,f,p=>msg('Uploading your video: '+p+'%. Keep this page open.','busy'));
+      msg('Almost done… please wait','busy');
+      let r=await limit(MK.api('vidCheck',{token:st.token}),45000);
+      while(!r.done){const off=r.next||0;msg('Uploading your video: '+Math.round(100*off/f.size)+'%. Keep this page open.','busy');
+        const d64=await b64(f.slice(off,Math.min(f.size,off+8*1048576)));r=await limit(MK.api('vidChunk',{token:st.token,offset:off,data:d64}),120000)}
       if(c.thumb)MK._thumbs.set(r.photo.id,'data:image/jpeg;base64,'+c.thumb);
       await MK.refresh();busy=false;await use('d:'+r.photo.id)}
-    catch(e){busy=false;msg('That video did not upload. Check your connection and try again.')}}
-  $('mk-swf').addEventListener('change',async function(){const f=this.files&&this.files[0];this.value='';if(!f||busy)return;
+    catch(e){busy=false;msg('That video did not upload. Check your Wi-Fi and try again.','err')}}
+  $('mk-swf').addEventListener('click',()=>{picking=Date.now()});
+  const back=()=>{if(picking&&!busy&&Date.now()-picking>800)setTimeout(()=>{if(picking&&!busy){msg('Your phone is getting it ready. Videos can take a minute…','wait');
+    const was=picking;setTimeout(()=>{if(picking===was&&!busy){picking=0;msg('')}},120000)}},600)};
+  addEventListener('focus',back);document.addEventListener('visibilitychange',()=>{if(!document.hidden)back()});
+  $('mk-swf').addEventListener('cancel',()=>{picking=0;if(!busy)msg('')});
+  $('mk-swf').addEventListener('change',async function(){picking=0;const f=this.files&&this.files[0];this.value='';if(!f){if(!busy)msg('');return}if(busy)return;
     if(/^video\//.test(f.type)||/\.(mov|mp4|m4v|hevc)$/i.test(f.name||''))return addVideo(f);
-    busy=true;msg('Adding your photo…');const u=URL.createObjectURL(f);
-    try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
+    busy=true;msg('Adding your photo… please wait','busy');const u=URL.createObjectURL(f);
+    try{const im=await limit(new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u}),20000);
       const [m,t]=await Promise.all([shrink(im,2048,.86),shrink(im,480,.82)]);
       const [dm,dt]=await Promise.all([b64(m.b),b64(t.b)]);
       const to=album==='branding'||album==='team'?'salon':album;
-      const r=await MK.api('addPhoto',{album:to,data:dm,thumb:dt,w:m.w,h:m.h,type:'image/jpeg'});
+      const r=await limit(MK.api('addPhoto',{album:to,data:dm,thumb:dt,w:m.w,h:m.h,type:'image/jpeg'}),90000);
       MK._thumbs.set(r.photo.id,'data:image/jpeg;base64,'+dt);busy=false;await use('d:'+r.photo.id);MK.refresh()}
-    catch(e){busy=false;msg('That photo did not work. Try another one, or add it in the Photos tab first.')}
+    catch(e){busy=false;msg(e&&(e.message==='slow'||e.message==='offline')?sorry(e):'That photo did not work. Try another one, or add it in the Photos tab first.','err')}
     URL.revokeObjectURL(u)});
 
   function addBtn(p){if(!pics(p).length)return;const b=document.createElement('button');b.type='button';b.className='copy mk-chg';b.textContent=canVid(p)?'Change photo or video':'Change photo';b.onclick=()=>open(p);
