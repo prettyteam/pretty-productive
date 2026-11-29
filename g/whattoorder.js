@@ -423,7 +423,8 @@
     card.querySelectorAll('.wr').forEach(r=>{const nm=r.querySelector('b'),q=r.querySelector('.qty,.q');if(!nm||!q)return;
       const k=(q.textContent.match(/^×\s*(\d+)/)||q.textContent.match(/^Order (\d+)/)||[])[1];if(k)items.push(nm.textContent.trim()+' x '+k)});
     const claude=b.classList.contains('wfcc');
-    const text=claude?'Please fill my '+st+' cart (stop before checkout, never place the order):\n'+items.join('\n'):items.join('\n');
+    /* Alexandra, Nov 28 2026: always check every earlier order (store order history + order emails) for things not here yet before filling a cart */
+    const text=claude?'Please fill my '+st+' cart (stop before checkout, never place the order). First check all my earlier orders from every store (order history + order emails) and leave out anything already ordered or not here yet:\n'+items.join('\n'):items.join('\n');
     const done=()=>{m.textContent=claude?'Copied. In the Claude chat that just opened, tap the message box, paste, and send. Claude fills the cart and tells you when it is ready to check.':'List copied ('+items.length+' items). Paste it into the store search or quick order box.';m.hidden=false};
     const go=claude?PROJ:b.dataset.url;
     if(go) window.open(go,'_blank','noopener');
