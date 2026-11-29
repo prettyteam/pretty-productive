@@ -218,11 +218,11 @@
           },
           {
             "name": "IGK",
-            "title": "Paid In Full, Reviewed",
-            "blurb": "A gloss and split-end repair treatment: what it does and who to suggest it to.",
-            "url": "https://www.newbeauty.com/view/igk-paid-in-full-hair-gloss-review",
+            "title": "New: Prep, Mask and Root Spray",
+            "blurb": "Antisocial Mask $16, 4-in-1 Prep $16, Root Touch Up $24. Balm now $35.",
+            "url": "https://www.igkhair.com/products/good-behavior-4-in-1-prep-spray",
             "cta": "Read",
-            "week": "Nov 28"
+            "week": "Nov 29"
           },
           {
             "name": "Hot Like Me",
@@ -231,6 +231,14 @@
             "url": "https://maneprint.com/products/hot-like-me-sheer-glass",
             "cta": "Read",
             "week": "Nov 17"
+          },
+          {
+            "name": "Aluram",
+            "title": "New: Curl Trio",
+            "blurb": "Curl Foam 7 oz $20.99, plus Curl Shampoo and Conditioner 2 oz minis $6.99.",
+            "url": "https://aluram.com/collections/curl-1",
+            "cta": "Read",
+            "week": "Nov 29"
           }
         ]
       },
@@ -292,7 +300,9 @@
       "https://www.salontoday.com/articles/community-center-with-artists-at-its-heart-davines-reinvents-its-pro-channel",
       "https://www.newbeauty.com/view/igk-paid-in-full-hair-gloss-review",
       "https://www.wallpaper.com/fashion-beauty/skincare/biologique-recherche-new-york-city-store",
-      "https://www.whowhatwear.com/beauty/makeup/winter-makeup-trends-2026"
+      "https://www.whowhatwear.com/beauty/makeup/winter-makeup-trends-2026",
+      "https://www.igkhair.com/products/good-behavior-4-in-1-prep-spray",
+      "https://aluram.com/collections/curl-1"
     ],
     "newProducts": [
       {
@@ -318,6 +328,46 @@
           }
         ],
         "note": "All four fight frizz and add shine. Great to suggest after a Brazilian Blowout or any smoothing service."
+      },
+      {
+        "id": "igk-2026-11-29",
+        "brand": "IGK",
+        "added": "2026-11-29",
+        "items": [
+          {
+            "n": "Antisocial Dry Mask (1.7 oz)",
+            "p": "$16"
+          },
+          {
+            "n": "Good Behavior 4-in-1 Prep Spray (1.7 oz)",
+            "p": "$16"
+          },
+          {
+            "n": "Never Miss Root Touch Up Spray, Black and Light Brown",
+            "p": "$24"
+          }
+        ],
+        "note": "New IGK minis and root spray are on the shelf; Good Behavior Balm is now $35 and Rich Kid Air Dry Cream is now $29."
+      },
+      {
+        "id": "aluram-2026-11-29",
+        "brand": "Aluram",
+        "added": "2026-11-29",
+        "items": [
+          {
+            "n": "Curl Foam (7 oz)",
+            "p": "$20.99"
+          },
+          {
+            "n": "Curl Shampoo (2 oz)",
+            "p": "$6.99"
+          },
+          {
+            "n": "Curl Conditioner (2 oz)",
+            "p": "$6.99"
+          }
+        ],
+        "note": "Aluram curl retail is new on the shelf, including travel-size shampoo and conditioner."
       }
     ]
   },
