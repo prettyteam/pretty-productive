@@ -123,6 +123,11 @@ for r in reorder:
 reorder = [r for r in reorder if 8 * r['pace'] - max(r['oh'], 0) > 0 or r['oh'] <= 0]
 # Alexandra Nov 28 2026: Skinny Dip lip gloss is discontinued, sell what is left and never reorder it
 reorder = [r for r in reorder if not re.search(r'(?i)skinny ?dip', r['item'])]
+# Alexandra Nov 28 2026 (later): all makeup except brow pencils, the Taffeta shine brush and the Taffeta hats are discontinued too
+def _no_reorder(r):
+    t = '%s %s' % (r['brand'], r['item'])
+    return bool(re.search(r'(?i)skinny ?dip|davines.*dry textur|^makeup (?!.*brow pencil)|^taffeta .*(eyeshadow|lip lock|shine brush|\bhat\b)', t))
+reorder = [r for r in reorder if not _no_reorder(r)]
 glance += [('Out of stock (and selling)', len(out_sell)), ('Low (< 4 weeks left)', len(low)), ('Reorder suggestions', len(reorder))]
 
 neg = sorted([r for r in shelf if r['oh'] < 0], key=lambda r: r['oh'])
