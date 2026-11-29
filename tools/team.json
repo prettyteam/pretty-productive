@@ -368,6 +368,86 @@
           }
         ],
         "note": "Aluram curl retail is new on the shelf, including travel-size shampoo and conditioner."
+      },
+      {
+        "id": "hipretty-shop-2026-11-29",
+        "brand": "Hi Pretty shop",
+        "added": "2026-11-29",
+        "items": [
+          {
+            "n": "Brazilian Blowout Anti-Frizz Shampoo",
+            "p": "$39"
+          },
+          {
+            "n": "Brazilian Blowout Anti-Frizz Conditioner",
+            "p": "$41"
+          },
+          {
+            "n": "Brazilian Blowout Ionic Bonding Spray",
+            "p": "$34"
+          },
+          {
+            "n": "Davines Medium Hold Pliable Paste (4.2 oz)",
+            "p": "$34"
+          },
+          {
+            "n": "Davines Invisible No Gas Spray (8.45 oz)",
+            "p": "$42"
+          },
+          {
+            "n": "Davines OI All In One Milk (4.56 oz)",
+            "p": "$46"
+          },
+          {
+            "n": "Hot Like Me Extreme Rescue Hair Mask",
+            "p": "$29.95"
+          },
+          {
+            "n": "Hot Like Me Sheer Glass Coat",
+            "p": "$24.95"
+          },
+          {
+            "n": "IGK Beach Club High-Shine Texture Foam",
+            "p": "$32"
+          },
+          {
+            "n": "IGK Big Time Volume Mousse",
+            "p": "$34"
+          },
+          {
+            "n": "IGK Disco Disco Shine Spray (travel)",
+            "p": "$16"
+          },
+          {
+            "n": "IGK Expensive High Shine Gloss Treatment",
+            "p": "$26"
+          },
+          {
+            "n": "IGK Beach Club Instant Texture Powder",
+            "p": "$26"
+          },
+          {
+            "n": "IGK Beach Club Texture Spray (travel)",
+            "p": "$16"
+          },
+          {
+            "n": "Kenra Dry Volume Burst 3 (7.5 oz)",
+            "p": "$21"
+          },
+          {
+            "n": "Rossano Ferretti Prodigio Hair Power Drops (0.68 oz)",
+            "p": "$55"
+          },
+          {
+            "n": "Olaplex No.4P Purple Toning Shampoo",
+            "p": "$34"
+          },
+          {
+            "n": "K18 Damage Shield Conditioner (8.5 oz)",
+            "p": "$39"
+          }
+        ],
+        "note": "These salon hair products are now on the Hi Pretty online shop too, so guests can order them online."
       }
     ]
   },
