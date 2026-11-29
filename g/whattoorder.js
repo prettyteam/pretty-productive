@@ -31,7 +31,7 @@
     ['Oribe',['Supershine Shampoo','Supershine Conditioner','Gold Lust Shampoo','Gold Lust Conditioner','Beautiful Color Shampoo','Beautiful Color Conditioner',
       'Magnificent Volume Shampoo','Magnificent Volume Conditioner','Hair Alchemy Shampoo','Hair Alchemy Conditioner','Signature Shampoo','Signature Conditioner']],
     ['K18',['Purple Foam']],
-    ['Aluram',['Moisture Shampoo','Moisture Conditioner','Daily Shampoo','Daily Conditioner']],
+    ['Aluram',['Moisture Shampoo','Moisture Conditioner','Daily Shampoo','Daily Conditioner','Curl Shampoo','Curl Conditioner']],
     ['Davines',['NouNou Shampoo','NouNou Conditioner']],
     ['Brazilian Blowout',['Smoothing Shampoo','Smoothing Conditioner','Step 1 Cleanse Shampoo',
       /* Alexandra, Nov 28 2026: Paramount order #408902 (Frizz Free Stylist Kit x4) = 3 of each on the retail shelf + 1 of each on backbar */
