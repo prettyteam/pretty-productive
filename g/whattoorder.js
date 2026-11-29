@@ -116,11 +116,30 @@
     let D=o.inv;const R=o.report, I=window.Inventory;
     /* Products we don't carry (Alexandra, Nov 28 2026: "remove the davines dry texture spray ... we dont carry that") */
     if(D&&Array.isArray(D.reorder))D=Object.assign({},D,{reorder:D.reorder.filter(r=>!NO_REORDER.test(r.slice(0,2).join(' ')))});
-    const oo=(D&&D.onOrder)||[], isOn=t=>I&&I.onOrder?I.onOrder(t,oo):null;
+    const oo=(D&&D.onOrder)||[];
+    /* RULE (Alexandra, Nov 28 2026: "set a rule so all that auto adjusts when something is on the way"): anything On The Way
+       comes off every To order number on its own: store lists, color, Full Color List, retail shelf and backbar.
+       wayQty(name) = how many of that product are on the way (0 if none). Names differ between the order email and Paired Plus
+       ("HeatBounce" vs "Heat Bounce", "AirWash" vs "AirWash Dry Shampoo 4oz"), so words are joined and split the same way on
+       both sides, and when both names have a size the sizes must be close (AirWash 2 oz is not AirWash 4 oz).
+       Color shades match by brand + shade code (Shades EQ 09NB = Redken Shades EQ Gloss 09NB). */
+    const WJOIN=t=>String(t||'').toLowerCase().replace(/heat\s+bounce/g,'heatbounce').replace(/air\s+wash/g,'airwash').replace(/astro\s*lift/g,'astrolift').replace(/shmapoo/g,'shampoo').replace(/\bcond\b/g,'conditioner').replace(/\bshampooing\b/g,'shampoo');
+    const WSTOP=new Set(['the','and','for','with','new','size','professional','biomimetic','hairscience','hair','second','redken','goldwell','wella','oz','fl','ml','ltr']);
+    const wwords=t=>WJOIN(t).replace(/\([^)]*\)/g,' ').replace(/[\d.]+\s*(oz|ml|fl|ltr|l|g)\b/g,' ').replace(/[^a-z0-9]+/g,' ').split(' ').filter(w=>w.length>2&&!WSTOP.has(w));
+    const wsize=t=>{const m=/(\d+(?:\.\d+)?)\s*(oz|fl|ml|ltr|l)\b/i.exec(String(t||''));if(!m)return 0;let v=+m[1];if(/ml/i.test(m[2]))v/=29.57;else if(/^l/i.test(m[2]))v*=33.8;return v};
+    const sizeOk=(a,b)=>{const x=wsize(a),y=wsize(b);return !x||!y||Math.abs(x-y)/Math.max(x,y)<0.3};
+    const ooUse=oo.filter(q=>!/not listed/i.test(q[3]));
+    const wayRows=name=>{const a=new Set(wwords(name));if(!a.size)return [];
+      return ooUse.filter(q=>{const b=new Set(wwords(q[3]));if(!b.size)return false;const [x,y]=a.size<=b.size?[a,b]:[b,a];
+        if(x.size<2&&[...x][0].length<6)return false;return [...x].every(w=>y.has(w))&&sizeOk(name,q[3])})};
+    const wayQty=name=>wayRows(name).reduce((t,q)=>t+(+q[4]||999),0);
+    const isOn=t=>wayRows(t)[0]||null;
+    const wayShade={};ooUse.forEach(q=>{const sh=shadeOf(q[3]);if(sh.code&&BRANDS.some(([re])=>re.test(q[3])))wayShade[sh.key]=(wayShade[sh.key]||0)+(+q[4]||999)});
+    const colorWay=nm=>{const sh=shadeOf(nm);return sh.code&&BRANDS.some(([re])=>re.test(nm))?(wayShade[sh.key]||0):wayQty(nm)};
     /* Retail: the reorder list, minus anything on order; "count first" rows get their own card */
     const ret=[], cnt=[];
     ((D&&D.reorder)||[]).slice().sort((a,b)=>n(b[6])-n(a[6])).forEach(([br,it,oh,ytd,d30,w,q,note])=>{
-      if(isOn(br+' '+it)) return;
+      if(wayQty(br+' '+it)>=n(q)) return; if(wayQty(br+' '+it)) q=n(q)-wayQty(br+' '+it);
       const count=n(oh)<0||/count/i.test(note||'');
       const r=row(it,br+' · '+left(n(oh),n(w))+(ytd?' · '+ytd+' sold this year':''),count?'Count, then '+q:'Order '+q,count?'b':n(oh)<=0?'r':'');
       (count?cnt:ret).push([storeOf(br+' '+it),r]);});
@@ -131,8 +150,11 @@
     /* Alexandra, Nov 28 2026: "a total number of bottles ... so i can tell if the cart is accurate": each store card starts with its total */
     const backTot={};
     let backN=0;
-    ((R&&R.order)||[]).forEach(([s,x])=>{const on=oo.filter(q=>String(q[1]).toLowerCase()===String(s).toLowerCase()),L=parseList(x);backN+=L.items.length||1;
-      if(on.length) back.push([String(s),note('Already ordered '+day(on[0][0])+': '+on.map(q=>q[3]).join(', ')+'. Check On The Way before ordering more.')]);
+    ((R&&R.order)||[]).forEach(([s,x])=>{const on=oo.filter(q=>String(q[1]).toLowerCase()===String(s).toLowerCase()),L=parseList(x);
+      /* on-the-way rule: take what is already ordered off each item; an item fully on the way leaves the list */
+      let gone=0;if(!/recount/i.test(s))L.items=L.items.filter(it=>{const w=colorWay(it.name);if(!w)return true;const q=n(it.qty)||1;if(w>=q){gone++;return false}it.qty=String(q-w);return true});
+      backN+=L.items.length||(gone?0:1);
+      if(on.length) back.push([String(s),note('Already ordered '+day(on[0][0])+(gone?': '+gone+(gone===1?' item is':' items are')+' on the way, so '+(gone===1?'it is':'they are')+' off this list.':'.')+' See On The Way.')]);
       L.notes.filter(t=>!DROPNOTE.test(t)).forEach(t=>back.push([String(s),note(t+'.')]));
       /* Recount first card: each shade gets its own Count button too (Alexandra, Nov 2 2026) */
       const inStore=[];
@@ -215,9 +237,11 @@
         sub2=sub.replace(/^Topchic\s+/i,'').replace(/^Tubes\b/i,'Tube').replace(/^Canister\s*/i,''),
         nm=/^system cream developer ?7 ?vol$/i.test(String(sh).trim())?'Colorance 7 Vol':(sub2&&!String(sh).toLowerCase().startsWith(sub2.toLowerCase())?sub2+' ':'')+sh,   /* Alexandra Nov 28 2026: "rename system cream developer to Colorance 7 Vol" */
         key=shadeOf((f==='Developers'?'':String(l).replace(/^(Redken|Goldwell|Wella)\s+/,'')+' ')+sh).key,
-        ord=q==null?(reQ.has(key)?-1:(ordQ[key]||0)):+q;
-      if(!(+pw>=0.05)&&!(+oh>0)&&!ord&&!(+way>0))return;   /* not on the shelf, not used, not ordered: not carried */
-      (fams[f]||=[]).push({nm,oh:Math.max(0,+oh||0),keep,way:+way||0,pw:+pw||0,ord,sh:shadeOf(f+' '+sh),fid:fid||'',cnt:fid?C['b:'+fid]:null})});
+        ord0=q==null?(reQ.has(key)?-1:(ordQ[key]||0)):+q,
+        w2=+way>0?0:(/\|\d/.test(key)?(wayShade[key]||0):wayQty(String(l)+' '+sh)),   /* on-the-way rule (Nov 28 2026) */
+        ord=ord0>0?Math.max(0,ord0-w2):ord0;
+      if(!(+pw>=0.05)&&!(+oh>0)&&!ord&&!(+way>0)&&!w2)return;   /* not on the shelf, not used, not ordered: not carried */
+      (fams[f]||=[]).push({nm,oh:Math.max(0,+oh||0),keep,way:(+way||0)+w2,pw:+pw||0,ord,sh:shadeOf(f+' '+sh),fid:fid||'',cnt:fid?C['b:'+fid]:null})});
     const famCards=Object.keys(fams).sort((a,b)=>((FAMS.indexOf(a)+1)||99)-((FAMS.indexOf(b)+1)||99)||a.localeCompare(b)).map(f=>{
       const rs=fams[f].sort((a,b)=>f==='Developers'?a.nm.localeCompare(b.nm):((a.sh.lvl?0:1)-(b.sh.lvl?0:1))||(SHADE_DIR(f)*(b.sh.lvl-a.sh.lvl))||a.sh.code.localeCompare(b.sh.code)||a.nm.localeCompare(b.nm));
       /* Nov 28 2026: the brand badge counts bottles (like the store totals), not shades */
@@ -265,14 +289,14 @@
       const id=br+'|'+it, c=typed('r:'+id,made), k=C['rk:'+id], no=NO_REORDER.test(br+' '+it);
       const ohv=c?+c.n:+oh||0;
       if(no&&ohv<=0)return;   /* Skinny Dip: on the list until it sells out */
-      const keep=k?+k.n:no?0:SHELF_KEEP, way=!!isOn(br+' '+it);   /* Alexandra, Nov 28 2026: keep 3 of every product on the retail shelf */
+      const keep=k?+k.n:no?0:SHELF_KEEP, wq=wayQty(br+' '+it);   /* Alexandra, Nov 28 2026: keep 3 of every product on the retail shelf */
       if(!(ohv>0)&&!(+ytd>0)&&!k)return;   /* none on the shelf and none sold this year: not carried any more (type a Keep to bring one back) */
-      const ord=ohv<0?-1:Math.max(0,keep-ohv);
-      (shelfG[br]||=[]).push({br,st:storeOf(br+' '+it),raw:ohv,nm:it,sub:[storeOf(br+' '+it)===ASK?'':storeOf(br+' '+it),+ytd?ytd+' sold this year':''].filter(Boolean).join(' · '),
-        oh:ohv<0?null:ohv,keep,ord:way&&ord>0?0:ord,way:way&&ord>0,cid:'r:'+id,kid:'rk:'+id,cnt:c,note:'Fix the count in Paired Plus too, or it goes back with tomorrow’s report.'})});
+      const ord0=ohv<0?-1:Math.max(0,keep-ohv), ord=ord0>0?Math.max(0,ord0-wq):ord0;   /* on-the-way rule (Nov 28 2026) */
+      (shelfG[br]||=[]).push({br,st:storeOf(br+' '+it),raw:ohv,nm:it,sub:[storeOf(br+' '+it)===ASK?'':storeOf(br+' '+it),wq&&ord0>0?Math.min(wq,ord0)+' on the way':'',+ytd?ytd+' sold this year':''].filter(Boolean).join(' · '),
+        oh:ohv<0?null:ohv,keep,ord,way:!!wq&&ord0>0&&ord===0,wq:ord0>0?Math.min(wq,ord0):0,cid:'r:'+id,kid:'rk:'+id,cnt:c,note:'Fix the count in Paired Plus too, or it goes back with tomorrow’s report.'})});
     /* the store lists at the top follow the same Keep rule, so both always say the same number to order */
     if(D&&Array.isArray(D.shelf)){const r2=[],c2=[];
-      Object.values(shelfG).flat().forEach(x=>{if(x.ord>0)r2.push([x.st,[x.ord,row(x.nm,x.br+' · '+(x.oh||0)+' on hand · keep '+x.keep,'Order '+x.ord,x.oh?'':'r')]]);
+      Object.values(shelfG).flat().forEach(x=>{if(x.ord>0)r2.push([x.st,[x.ord,row(x.nm,x.br+' · '+(x.oh||0)+' on hand · keep '+x.keep+(x.wq?' · '+x.wq+' on the way':''),'Order '+x.ord,x.oh?'':'r')]]);
         else if(x.ord<0)c2.push([x.st,[0,row(x.nm,x.br+' · Paired Plus shows '+x.raw+', count the shelf','Count','b')]]);});
       ret.length=0;r2.sort((a,b)=>b[1][0]-a[1][0]).forEach(([st,[,r]])=>ret.push([st,r]));cnt.length=0;c2.forEach(([st,[,r]])=>cnt.push([st,r]));
       const rt={};r2.forEach(([st,[q]])=>{const t=(rt[st]||={n:0,k:0});t.n+=q;t.k++});
@@ -282,7 +306,8 @@
       Object.keys(shelfG).sort((a,b)=>a.localeCompare(b)).map(b=>[b,shelfG[b].sort((x,y)=>x.nm.localeCompare(y.nm,'en',{sensitivity:'base'}))]),'Product'):'';
     const backList=xlist('Backbar Products','Products we use on guests, not sold on the shelf. <b>In stock</b> is the last count. <b>Keep</b> is how many we always want (3 of each, unless you change it). <b>To order</b> is how many to buy to get back to that number.',
       SINK.map(([br,items])=>[br,items.map(i=>{const id=br+'|'+i,c=C['k:'+id],k=C['kk:'+id],oh=c?+c.n:null,keep=k?+k.n:BACK_KEEP;   /* Alexandra, Nov 28 2026: keep 3 of each on backbar */
-        return {nm:i,sub:c&&c.at?'counted '+c.at:'not counted yet',oh,keep,ord:keep==null||oh==null?null:Math.max(0,keep-oh),cid:'k:'+id,kid:'kk:'+id,cnt:c}})]),'Product',
+        const wq=wayQty(br+' '+i),o0=keep==null||oh==null?null:Math.max(0,keep-oh),o1=o0>0?Math.max(0,o0-wq):o0;   /* on-the-way rule (Nov 28 2026) */
+        return {nm:i,sub:[c&&c.at?'counted '+c.at:'not counted yet',wq&&o0>0?Math.min(wq,o0)+' on the way':''].filter(Boolean).join(' · '),oh,keep,ord:o1,way:!!wq&&o0>0&&o1===0,cid:'k:'+id,kid:'kk:'+id,cnt:c}})]),'Product',
       ['Wash Station Backbar','The big backbar-size shampoos and conditioners we use at the wash station.']);   /* Alexandra, Nov 28 2026: "its own wash station backbar" */
     /* Alexandra, Nov 28 2026: each store's color list starts closed, showing the store and its total; tap + to open it */
     const backCards=byStore(back).filter(([s])=>!(countFirst&&/recount/i.test(s))).map(([s,rs])=>'<details class="wmore wfam"><summary>'+esc(s)+(backTot[s]?'<span class="q wfn">'+backTot[s].n+' to order</span>':'')+'</summary><div>'+storeCard(s,(backTot[s]?[totRow(backTot[s])]:[]).concat(rs.map(r=>typeof r==='string'?r:crow(r.cnt,'Count the shelf and back room'))).concat(prices.filter(p=>String(p[1]).toLowerCase()===s.toLowerCase()).map(([i,,p])=>row(i,'Best price here',p,'g'))))+'</div></details>');
