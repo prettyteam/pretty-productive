@@ -9,6 +9,7 @@
 (function(){
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   /* where each retail brand is bought (Alexandra, Oct 28 2026; Hot Like Me from DePasquale, Nov 16). A brand not listed here shows under "Ask Alex Where To Order". */
+  /* Alexandra, Nov 28 2026: DePasquale always costs less, so anything DePasquale carries is ordered there first; another store only if DePasquale is sold out. */
   const STORE_OF=[[/k18/i,'SalonCentric'],[/davines/i,'Ethos'],[/igk/i,'DePasquale'],[/hot like me|\bhlm\b/i,'DePasquale'],[/goldwell|alter ego/i,'DePasquale'],[/brazilian blowout/i,'Paramount'],
     [/blondor|wella/i,'CosmoProf'],[/rossano|ferretti/i,'Rossano Ferretti'],
     /* Alexandra, Nov 28 2026: BR items come from BR; Cool As A Cucumber from its own website; brow pencils from Jordane (NOC Cosmetics, the shop Alyssa set up in March) */
@@ -424,7 +425,7 @@
       const k=(q.textContent.match(/^×\s*(\d+)/)||q.textContent.match(/^Order (\d+)/)||[])[1];if(k)items.push(nm.textContent.trim()+' x '+k)});
     const claude=b.classList.contains('wfcc');
     /* Alexandra, Nov 28 2026: always check every earlier order (store order history + order emails) for things not here yet before filling a cart */
-    const text=claude?'Please fill my '+st+' cart (stop before checkout, never place the order). First check all my earlier orders from every store (order history + order emails) and leave out anything already ordered or not here yet:\n'+items.join('\n'):items.join('\n');
+    const text=claude?'Please fill my '+st+' cart (stop before checkout, never place the order). First check all my earlier orders from every store (order history + order emails) and leave out anything already ordered or not here yet'+(st==='DePasquale'?'':'. DePasquale first: if DePasquale carries an item and has it in stock, put it in my DePasquale cart instead (it costs less there); use '+st+' only if DePasquale is sold out')+':\n'+items.join('\n'):items.join('\n');
     const done=()=>{m.textContent=claude?'Copied. In the Claude chat that just opened, tap the message box, paste, and send. Claude fills the cart and tells you when it is ready to check.':'List copied ('+items.length+' items). Paste it into the store search or quick order box.';m.hidden=false};
     const go=claude?PROJ:b.dataset.url;
     if(go) window.open(go,'_blank','noopener');
