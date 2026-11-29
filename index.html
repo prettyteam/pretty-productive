@@ -3315,6 +3315,7 @@ function apply(P){
   S.daily=P.daily||null;
   if(EDITION==='team'){S.isAdmin=true;S.pages=(P.pages||[]).filter(isGoalsPerson);S.week=P.week||null;S.hubKey=P.hub&&P.hub.admin;S.payroll=P.payroll||[];S.rates=P.rates||{};S.hoursList=P.hoursList||[];S.retailRate=P.retailRate==null?10:P.retailRate;S.month=P.month||null;S.trends=P.trends||null;S.guideUrl=P.guideUrl||null;S.docs=P.docs||null;S.access=P.access||null;if(!window.__goDesk&&new URLSearchParams(location.search).get('go')==='desk'&&S.access&&S.access.desk){window.__goDesk=1;location.replace(S.access.desk);return};S.inv=P.inv||null;S.rtab=S.rtab||'home';setHead()}
   else{S.mine=P.mine||null;setHead(S.mine&&S.mine.name);
+    if(S.mine&&KIND==='s'){try{const u=new URL(location.href);u.search='';store.set('pp-me',u.href)}catch(e){}}   // remembered so email links open her own app (Nov 29 2026)
     if(S.mine&&!S.tab){const st=S.mine.staff||{}, ask=new URLSearchParams(location.search).get('tab');S.tab=(ask&&staffTabs().some(x=>x[0]===ask)?ask:'')||store.get('pp-tab:'+ID)||(st.clock?'home':isGoalsPerson(S.mine)?'today':'home')}
     if(S.mine&&!(history.state&&history.state.pp)){try{history.replaceState({pp:S.tab,d:0},'',location.href)}catch(e){}}
     if(S.mine&&S.mine.staff&&!HUB.started){HUB.started=true;hubGet();
@@ -3353,8 +3354,15 @@ function lockView(msg){
 }
 (async()=>{
   if(!(KIND==='s'||KIND==='r')||!ID||!SECRET){
+    /* Nov 29 2026: links in team emails (like "Open My App" in New Products) have no private part.
+       If this phone already opened her own app, go straight to it, keeping ?tab= so it lands on the right page. */
+    let mine=store.get('pp-me');
+    if(!mine){try{const c=await caches.open('tp-app'),r=await c.match('me');if(r)mine=await r.text()}catch(e){}}
+    if(mine&&/#s\.[^.]+\.[^.]+/.test(mine)){try{const u=new URL(mine);u.search=location.search;location.replace(u.href);return}catch(e){}}
+    const wantPk=new URLSearchParams(location.search).get('tab')==='pk';
     $sub.replaceChildren();
-    $main.replaceChildren(h('div',{class:'empty',style:'text-align:center'},h('h3',{},'Open your personal link'),h('p',{},'Each Taffeta stylist has her own private Employee Experience App link. Ask Alexandra if you need yours.')));
+    $main.replaceChildren(h('div',{class:'empty',style:'text-align:center'},h('h3',{},'Open your personal link'),
+      h('p',{},wantPk?'Open your Taffeta app from your Home Screen (or your private link), then tap Salon & Spa, then PK Knowledge.':'Each Taffeta stylist has her own private Employee Experience App link. Ask Alexandra if you need yours.')));
     return}
   EDITION=KIND==='r'?'team':'stylist';setHead();
   const saved=store.get(PINKEY);
