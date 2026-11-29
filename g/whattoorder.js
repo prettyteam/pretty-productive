@@ -33,7 +33,9 @@
     ['K18',['Purple Foam']],
     ['Aluram',['Moisture Shampoo','Moisture Conditioner','Daily Shampoo','Daily Conditioner']],
     ['Davines',['NouNou Shampoo','NouNou Conditioner']],
-    ['Brazilian Blowout',['Smoothing Shampoo','Smoothing Conditioner','Step 1 Cleanse Shampoo']]];
+    ['Brazilian Blowout',['Smoothing Shampoo','Smoothing Conditioner','Step 1 Cleanse Shampoo',
+      /* Alexandra, Nov 28 2026: Paramount order #408902 (Frizz Free Stylist Kit x4) = 3 of each on the retail shelf + 1 of each on backbar */
+      'Frizz Shield','Flash Blowout','Conceal and Tame Wand','Glass Hair']]];
   const ASK='Ask Alex Where To Order';
   const WASH_RE=/^(?=.*(shampoo|shmapoo|cond(itioner|itione)?\b))(?=.*(33(\.8)? ?oz|^33|liter|litre|\b1 ?l\b|refill))/i;
   const SHELF_KEEP=3, BACK_KEEP=3;   /* Alexandra, Nov 28 2026: "3 on retail shelf as desired amt to keep in stock and then we need 3 on backbar" */
