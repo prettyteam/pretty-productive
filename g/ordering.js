@@ -8,10 +8,11 @@
 (function(){
   const STORES=[
     ['DePasquale','https://cl.depasqualesalonsystems.com','Goldwell Topchic, Colorance & developers · Alter Ego 10 min color · gloves · IGK retail'],
-    ['SalonCentric','https://www.saloncentric.com','K18'],
+    ['SalonCentric','https://www.saloncentric.com','K18 · Kenra · Redken Shades EQ'],
     ['Paramount','https://www.paramountbeauty.com','All Brazilian Blowout'],
     ['Ethos','https://www.ethosbeauty.com','Davines'],
-    ['CosmoProf','https://www.cosmoprofbeauty.com/login','Blondor · foils · Procare developer · perms']];
+    ['CosmoProf','https://www.cosmoprofbeauty.com/login','Blondor · foils · Procare developer · perms'],
+    ['Image Beauty','https://www.forstylists.com','T3 tools · Kyle Eisenberg, keisenberg@imagebeauty.com, 856-335-0412 x104']];   /* Alexandra, Nov 28 2026 */
   const RF={to:'Valentina@rossanoferrettigroup.com',cc:'Operations@rossanoferrettigroup.com,Alex@rossanoferrettigroup.com',
     subject:'Rossano Ferretti Parma – Taffeta Salon Order',
     body:'Hi Valentina,\n\nPlease see our attached order form for Taffeta Salon & Spa, 219 Bellevue Ave, Hammonton, NJ 08037.\n\nPlease send the draft order and payment link when ready.\n\nThank you!\nTaffeta Salon & Spa\n(609) 383-5504',
