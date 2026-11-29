@@ -17,12 +17,18 @@
   const n=x=>Number(x)||0, plural=(k,w)=>k+' '+w+(k===1?'':'s');
   /* "On order" matching: product names differ between the vendor email and Paired Plus, so compare the words that matter */
   const STOP=new Set(['the','and','for','with','oz','fl','ml','new','size']);
-  const words=t=>String(t||'').toLowerCase().replace(/&[a-z]+;/g,' ').replace(/[\d.]+\s*(oz|ml|fl|g)\b/g,' ').replace(/[^a-z0-9]+/g,' ').split(' ').filter(w=>w.length>2&&!STOP.has(w));
+  /* Nov 28 2026 (on-the-way rule): join split brand words the same way on both sides ("Heat Bounce" = "HeatBounce") and
+     ignore words like "(second size)", so the vendor's short names still match Paired Plus */
+  const WJ=t=>String(t||'').toLowerCase().replace(/heat\s+bounce/g,'heatbounce').replace(/air\s+wash/g,'airwash').replace(/astro\s*lift/g,'astrolift').replace(/shmapoo/g,'shampoo').replace(/\([^)]*\)/g,' ');
+  ['professional','biomimetic','hairscience','second','ltr'].forEach(w=>STOP.add(w));
+  const words=t=>WJ(t).replace(/&[a-z]+;/g,' ').replace(/[\d.]+\s*(oz|ml|fl|ltr|l|g)\b/g,' ').replace(/[^a-z0-9]+/g,' ').split(' ').filter(w=>w.length>2&&!STOP.has(w));
+  const size=t=>{const m=/(\d+(?:\.\d+)?)\s*(oz|fl|ml|ltr|l)\b/i.exec(String(t||''));if(!m)return 0;let v=+m[1];if(/ml/i.test(m[2]))v/=29.57;else if(/^l/i.test(m[2]))v*=33.8;return v};
+  const sizeOk=(a,b)=>{const x=size(a),y=size(b);return !x||!y||Math.abs(x-y)/Math.max(x,y)<0.3};
   const day=d=>{const x=new Date(String(d)+'T12:00:00');return isNaN(x)?String(d):x.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
   function onOrder(name,list){
     const a=new Set(words(name));if(a.size<2)return null;
     /* every word of the shorter name has to be in the longer one, so "Acai Smoothing Serum" is not "Daily Smoothing Serum" */
-    return (list||[]).find(o=>{const b=new Set(words(o[3]));if(b.size<2)return false;const [x,y]=a.size<=b.size?[a,b]:[b,a];return [...x].every(w=>y.has(w))})||null;
+    return (list||[]).find(o=>{if(/not listed/i.test(o[3]))return false;const b=new Set(words(o[3]));if(b.size<2)return false;const [x,y]=a.size<=b.size?[a,b]:[b,a];return [...x].every(w=>y.has(w))&&sizeOk(name,o[3])})||null;
   }
   const ooTxt=o=>'On order since '+day(o[0])+' from '+o[1]+(o[4]?' ('+o[4]+')':'');
   const row=(name,detail,pill,kind)=>'<div class="ir"><span><b>'+esc(name)+'</b>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</span>'+(pill?'<span class="pl'+(kind?' '+kind:'')+'">'+esc(pill)+'</span>':'')+'</div>';
