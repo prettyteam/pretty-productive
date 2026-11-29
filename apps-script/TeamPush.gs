@@ -190,32 +190,53 @@ function pkNewPing_(x) {
   return teamPushSend_(teamPushRows_(), title, body, 'pk');
 }
 
-/** Email to every active team member with an email on her My info page (sent from info@, Bcc so nobody sees other emails). */
+/** Each person's own app link, "id.secret" by App ID (Script Property PK_LINKS, set from The Pretty Report keys with
+ *  ?admin=KEY&pklinks=<json>). Lets the email button open her own app on PK Knowledge, even from the Mail app. */
+function pkLinks_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('PK_LINKS') || '{}'); } catch (e) { return {}; } }
+function pkLinksSet_(p) {
+  let m = {};
+  try { m = JSON.parse(p.pklinks); } catch (e) { return { ok: false, error: 'json' }; }
+  const out = {};
+  Object.keys(m).forEach(k => { const v = String(m[k] || ''); if (/^[a-z0-9-]{1,40}$/.test(k) && /^[A-Za-z0-9_-]{4,40}\.[A-Za-z0-9_-]{8,60}$/.test(v)) out[k] = v; });
+  PropertiesService.getScriptProperties().setProperty('PK_LINKS', JSON.stringify(out));
+  return { ok: true, saved: Object.keys(out).length };
+}
+function pkAppUrl_(slug) {
+  const v = pkLinks_()[String(slug || '')];
+  return PK_NEW_APP + '?tab=pk' + (v ? '#s.' + v : '');
+}
+
+/** Email to every active team member with an email on her My info page. One email each, so her button opens her own app.
+ *  info@ gets Alexandra's copy (her own link). Never sales totals. */
 function pkNewEmail_(x) {
   try {
-    const active = {};
-    tvals_(TT.team).filter(r => r[1] && String(r[4]).toLowerCase() !== 'no').forEach(r => { active[String(r[1])] = true; });
-    const to = [];
+    const team = {};
+    tvals_(TT.team).filter(r => r[1] && String(r[4]).toLowerCase() !== 'no').forEach(r => { team[String(r[1])] = String(r[0]); });
+    const seen = {}, list = [{ to: OWNER_EMAIL, slug: 'alexandra' }];
+    seen[OWNER_EMAIL] = true;
     tvals_(TT.info).forEach(r => {
-      const em = String(r[6] || '').trim().toLowerCase();
-      if (active[String(r[1])] && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) && to.indexOf(em) < 0) to.push(em);
+      const em = String(r[6] || '').trim().toLowerCase(), slug = String(r[1]);
+      if (team[slug] && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) && !seen[em]) { seen[em] = true; list.push({ to: em, slug: slug }); }
     });
-    if (!to.length) return 0;
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const brand = String(x.brand || 'Taffeta'), items = x.items || [];
-    const text = 'Hi team!\n\nWe just added new ' + brand + ' products:\n' +
-      items.map(i => '- ' + i.n + (i.p ? ' (' + i.p + ')' : '')).join('\n') +
-      (x.note ? '\n\n' + x.note : '') +
-      '\n\nOpen your Taffeta app and tap Salon & Spa > PK Knowledge to learn them, so you can tell your guests about them.\n\n' + PK_NEW_APP + '?tab=pk\n\nTaffeta';
-    const html = '<div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;padding:24px;background:#f8f6f0;color:#121212">' +
-      '<p style="letter-spacing:.16em;font-size:12px;text-transform:uppercase;color:#5f5b55;margin:0 0 8px">New products</p>' +
-      '<h2 style="font-weight:400;margin:0 0 14px">New ' + esc(brand) + ' Products</h2>' +
-      '<p style="margin:0 0 10px">Hi team! We just added these:</p><ul style="padding-left:20px;margin:0 0 14px">' +
-      items.map(i => '<li style="margin:4px 0">' + esc(i.n) + (i.p ? ' <span style="color:#5f5b55">' + esc(i.p) + '</span>' : '') + '</li>').join('') + '</ul>' +
-      (x.note ? '<p style="margin:0 0 14px">' + esc(x.note) + '</p>' : '') +
-      '<p style="margin:0 0 18px">Open your Taffeta app and tap <b>Salon &amp; Spa &gt; PK Knowledge</b> to learn them, so you can tell your guests about them.</p>' +
-      '<p style="margin:0"><a href="' + PK_NEW_APP + '?tab=pk" style="display:inline-block;background:#121212;color:#f8f6f0;text-decoration:none;padding:10px 18px;border-radius:999px">Open My App</a></p></div>';
-    MailApp.sendEmail({ to: OWNER_EMAIL, bcc: to.join(','), subject: 'New Products To Learn: ' + brand, body: text, htmlBody: html, name: 'Taffeta' });
-    return to.length;
+    let sent = 0;
+    list.forEach(l => {
+      const url = pkAppUrl_(l.slug);
+      const text = 'Hi team!\n\nWe just added new ' + brand + ' products:\n' +
+        items.map(i => '- ' + i.n + (i.p ? ' (' + i.p + ')' : '')).join('\n') +
+        (x.note ? '\n\n' + x.note : '') +
+        '\n\nOpen your Taffeta app and tap Salon & Spa > PK Knowledge to learn them, so you can tell your guests about them.\n\n' + url + '\n\nTaffeta';
+      const html = '<div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;padding:24px;background:#f8f6f0;color:#121212">' +
+        '<p style="letter-spacing:.16em;font-size:12px;text-transform:uppercase;color:#5f5b55;margin:0 0 8px">New products</p>' +
+        '<h2 style="font-weight:400;margin:0 0 14px">New ' + esc(brand) + ' Products</h2>' +
+        '<p style="margin:0 0 10px">Hi team! We just added these:</p><ul style="padding-left:20px;margin:0 0 14px">' +
+        items.map(i => '<li style="margin:4px 0">' + esc(i.n) + (i.p ? ' <span style="color:#5f5b55">' + esc(i.p) + '</span>' : '') + '</li>').join('') + '</ul>' +
+        (x.note ? '<p style="margin:0 0 14px">' + esc(x.note) + '</p>' : '') +
+        '<p style="margin:0 0 18px">Tap the button to open <b>PK Knowledge</b> in your app and learn them, so you can tell your guests about them.</p>' +
+        '<p style="margin:0"><a href="' + esc(url) + '" style="display:inline-block;background:#121212;color:#f8f6f0;text-decoration:none;padding:10px 18px;border-radius:999px">Open My App</a></p></div>';
+      try { MailApp.sendEmail({ to: l.to, subject: 'New Products To Learn: ' + brand, body: text, htmlBody: html, name: 'Taffeta' }); sent++; } catch (e) { console.warn(e); }
+    });
+    return sent - 1;   // team emails (info@ copy not counted)
   } catch (e) { console.warn(e); return 0; }
 }

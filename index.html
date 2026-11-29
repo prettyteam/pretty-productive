@@ -3362,7 +3362,7 @@ function lockView(msg){
     const wantPk=new URLSearchParams(location.search).get('tab')==='pk';
     $sub.replaceChildren();
     $main.replaceChildren(h('div',{class:'empty',style:'text-align:center'},h('h3',{},'Open your personal link'),
-      h('p',{},wantPk?'Open your Taffeta app from your Home Screen (or your private link), then tap Salon & Spa, then PK Knowledge.':'Each Taffeta stylist has her own private Employee Experience App link. Ask Alexandra if you need yours.')));
+      h('p',{},wantPk?'Open your Taffeta app from your Home Screen (or the private link texted to you), then tap Salon & Spa, then PK Knowledge.':'Open your Taffeta app from your Home Screen, or the private link texted to you.')));
     return}
   EDITION=KIND==='r'?'team':'stylist';setHead();
   const saved=store.get(PINKEY);
