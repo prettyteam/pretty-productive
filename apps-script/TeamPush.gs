@@ -206,7 +206,7 @@ function pkNewEmail_(x) {
     const text = 'Hi team!\n\nWe just added new ' + brand + ' products:\n' +
       items.map(i => '- ' + i.n + (i.p ? ' (' + i.p + ')' : '')).join('\n') +
       (x.note ? '\n\n' + x.note : '') +
-      '\n\nOpen your Taffeta app and tap Salon & Spa > PK Knowledge to learn them, so you can tell your guests about them.\n\n' + PK_NEW_APP + '\n\nTaffeta';
+      '\n\nOpen your Taffeta app and tap Salon & Spa > PK Knowledge to learn them, so you can tell your guests about them.\n\n' + PK_NEW_APP + '?tab=pk\n\nTaffeta';
     const html = '<div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;padding:24px;background:#f8f6f0;color:#121212">' +
       '<p style="letter-spacing:.16em;font-size:12px;text-transform:uppercase;color:#5f5b55;margin:0 0 8px">New products</p>' +
       '<h2 style="font-weight:400;margin:0 0 14px">New ' + esc(brand) + ' Products</h2>' +
@@ -214,7 +214,7 @@ function pkNewEmail_(x) {
       items.map(i => '<li style="margin:4px 0">' + esc(i.n) + (i.p ? ' <span style="color:#5f5b55">' + esc(i.p) + '</span>' : '') + '</li>').join('') + '</ul>' +
       (x.note ? '<p style="margin:0 0 14px">' + esc(x.note) + '</p>' : '') +
       '<p style="margin:0 0 18px">Open your Taffeta app and tap <b>Salon &amp; Spa &gt; PK Knowledge</b> to learn them, so you can tell your guests about them.</p>' +
-      '<p style="margin:0"><a href="' + PK_NEW_APP + '" style="display:inline-block;background:#121212;color:#f8f6f0;text-decoration:none;padding:10px 18px;border-radius:999px">Open My App</a></p></div>';
+      '<p style="margin:0"><a href="' + PK_NEW_APP + '?tab=pk" style="display:inline-block;background:#121212;color:#f8f6f0;text-decoration:none;padding:10px 18px;border-radius:999px">Open My App</a></p></div>';
     MailApp.sendEmail({ to: OWNER_EMAIL, bcc: to.join(','), subject: 'New Products To Learn: ' + brand, body: text, htmlBody: html, name: 'Taffeta' });
     return to.length;
   } catch (e) { console.warn(e); return 0; }
