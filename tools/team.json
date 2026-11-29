@@ -234,8 +234,8 @@
           },
           {
             "name": "Aluram",
-            "title": "New: Curl Trio",
-            "blurb": "Curl Foam 7 oz $20.99, plus Curl Shampoo and Conditioner 2 oz minis $6.99.",
+            "title": "New: Curl and Smooth Lineup",
+            "blurb": "Curl Foam $20.99; 2 oz Curl Shampoo or Conditioner $6.99; Blowout Spray $8.99.",
             "url": "https://aluram.com/collections/curl-1",
             "cta": "Read",
             "week": "Nov 29"
@@ -448,6 +448,18 @@
           }
         ],
         "note": "These salon hair products are now on the Hi Pretty online shop too, so guests can order them online."
+      },
+      {
+        "id": "aluram-blowout-2026-11-29",
+        "brand": "Aluram",
+        "added": "2026-11-29",
+        "items": [
+          {
+            "n": "High Shine Anti-Frizz Blowout Spray (2 oz)",
+            "p": "$8.99"
+          }
+        ],
+        "note": "A travel-size Aluram anti-frizz blowout spray is new on the shelf."
       }
     ]
   },
