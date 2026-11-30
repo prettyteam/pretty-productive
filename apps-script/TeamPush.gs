@@ -259,9 +259,9 @@ function poNewCopy_(x) {
   const subject = 'Members First: New ' + brand + ' Is On Its Way';
   const email = 'MEMBERS ONLY\n\nHi {first name},\n\nYou get to hear this first. New ' + brand + ' is on its way to the salon: ' + list + '.\n\n' +
     'We are saving free samples for our Pretty Obsessed members. Just ask for yours at your next visit. First come, first served.\n\n' +
-    'Your perk: 10% off every retail product, every time.\n\n[Button: Book My Next Visit] ' + PO_BOOK_URL + '\n\nWith love,\nAlexandra';
-  let text = 'Pretty Obsessed: New ' + brand + ' is on its way! Members get first free samples. Ask at your next visit: ' + PO_BOOK_URL;
-  if (text.length > 160) text = 'Pretty Obsessed: New ' + brand + ' is coming! Members get first samples: ' + PO_BOOK_URL;
+    'Love it? Members get 15% off this new product for its first month with us. And you always get 10% off everything else.\n\n[Button: Book My Next Visit] ' + PO_BOOK_URL + '\n\nWith love,\nAlexandra';
+  let text = 'Pretty Obsessed: New ' + brand + ' is on its way! Members get first free samples + 15% off it the first month: ' + PO_BOOK_URL;
+  if (text.length > 160) text = 'Pretty Obsessed: New ' + brand + ' is coming! Members: free sample + 15% off: ' + PO_BOOK_URL;
   return { subject: subject, email: email, text: text };
 }
 
