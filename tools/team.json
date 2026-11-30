@@ -171,7 +171,7 @@
     ]
   },
   "pk": {
-    "week": "Nov 29",
+    "week": "Nov 30",
     "groups": [
       {
         "name": "Hair Care",
@@ -186,11 +186,11 @@
           },
           {
             "name": "K18",
-            "title": "Using the K18 Mask Right",
-            "blurb": "Step-by-step mask tips so every guest gets the full repair.",
-            "url": "https://www.k18hair.com/blogs/consumer/how-to-use-the-k18-mask-correctly-step-by-step",
+            "title": "Holiday Gift Guide",
+            "blurb": "Match the gift to the guest: damaged hair, brassy blondes, scalp care or travel.",
+            "url": "https://www.k18hair.com/pages/haircare-holiday-gift-guide-2026",
             "cta": "Read",
-            "week": "Nov 9"
+            "week": "Nov 30"
           },
           {
             "name": "Brazilian Blowout",
@@ -302,7 +302,8 @@
       "https://www.wallpaper.com/fashion-beauty/skincare/biologique-recherche-new-york-city-store",
       "https://www.whowhatwear.com/beauty/makeup/winter-makeup-trends-2026",
       "https://www.igkhair.com/products/good-behavior-4-in-1-prep-spray",
-      "https://aluram.com/collections/curl-1"
+      "https://aluram.com/collections/curl-1",
+      "https://www.k18hair.com/pages/haircare-holiday-gift-guide-2026"
     ],
     "newProducts": [
       {
