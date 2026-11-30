@@ -114,6 +114,25 @@
     const keys=Object.keys(g).sort((a,b)=>(a===ASK)-(b===ASK)||a.localeCompare(b));return keys.map(k=>[k,g[k]])};
   const left=(oh,w)=>oh<0?'Paired Plus shows '+oh+', count the shelf':(oh+' on hand'+(w>0&&w<8?' · about '+Math.max(1,Math.round(w))+' wk left':''));
   let view='retail';
+  /* Nov 30 2026 (Alexandra: "every time we edit the counts for the backbar shampoo list it takes us back to main menu"):
+     the app redraws this page now and then (new data, coming back to the app), and every brand closed again, the edit box
+     went away and the page jumped to the top. Open brands are remembered here (OPEN) and put back open on every redraw,
+     and snap()/restore() let the app put back an open edit box with what was typed in it. */
+  const OPEN=new Set();
+  document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.wk){if(d.open)OPEN.add(d.dataset.wk);else OPEN.delete(d.dataset.wk)}},true);
+  const rkey=r=>(r.dataset.cid||r.dataset.fid||'')+'|'+(r.dataset.nm||'');
+  function snap(root){root=root||document;const a=document.activeElement,out=[];
+    root.querySelectorAll('.wfed:not([hidden])').forEach(ed=>{const r=ed.previousElementSibling;if(!r||!r.classList.contains('wfe'))return;const i=ed.querySelector('input'),b=ed.querySelector('.wfk b'),m=ed.querySelector('.wfmsg');
+      out.push({k:'e:'+rkey(r),v:i?i.value:'',keep:b?b.textContent:null,f:!!i&&a===i,msg:m&&!m.hidden?m.textContent:''})});
+    root.querySelectorAll('.wc').forEach(r=>{const box=r.querySelector('.wcin');if(!box||box.hidden)return;const i=box.querySelector('input');
+      out.push({k:'c:'+(r.dataset.cid||''),v:i?i.value:'',f:!!i&&a===i})});
+    return out}
+  function restore(root,list){root=root||document;(list||[]).forEach(x=>{
+    if(x.k.startsWith('e:')){const r=[...root.querySelectorAll('.wfe')].find(e=>'e:'+rkey(e)===x.k);if(!r)return;const ed=r.nextElementSibling;if(!ed||!ed.classList.contains('wfed'))return;
+      ed.hidden=false;r.setAttribute('aria-expanded','true');const i=ed.querySelector('input'),b=ed.querySelector('.wfk b'),m=ed.querySelector('.wfmsg');
+      if(i)i.value=x.v;if(b&&x.keep!=null)b.textContent=x.keep;if(m&&x.msg){m.textContent=x.msg;m.hidden=false}if(x.f&&i)try{i.focus({preventScroll:true})}catch(_){}}
+    else{const r=[...root.querySelectorAll('.wc')].find(e=>'c:'+(e.dataset.cid||'')===x.k);if(!r)return;const box=r.querySelector('.wcin'),btn=r.querySelector('.wcbtn'),i=box&&box.querySelector('input');
+      if(!box)return;box.hidden=false;if(btn)btn.hidden=true;if(i)i.value=x.v;if(x.f&&i)try{i.focus({preventScroll:true})}catch(_){}}})}
   const WMON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
   const whenMs=t=>{const m=String(t||'').match(/([A-Z][a-z]{2}) (\d+), (\d{4}) (\d+):(\d+) ?([AP]M)/);if(!m)return 0;
     return new Date(+m[3],WMON[m[1]],+m[2],(+m[4]%12)+(m[6]==='PM'?12:0),+m[5]).getTime()};
@@ -351,6 +370,14 @@
       +v('way',(wayCards.length?'<p>From the order emails in info@. Don’t order these again. When a box comes in, tap Got It and receive it in Paired Plus. An order also leaves this list on its own once its normal delivery time has passed.</p>'+wayCards.join(''):'<p>Nothing on the way right now.</p>')+gotSec)
       +(o.countsHint?'<p>'+esc(o.countsHint)+'</p>':'');
     if(window.Ordering) h+='<details class="wmore"><summary>All Stores, Logins &amp; Amazon Lists</summary><div>'+Ordering.html(o.mode||'full',prices,o.logins).replace(/<h1>Ordering<\/h1>/,'')+'</div></details>';
+    /* remembered open brands (see OPEN above): each drop-down gets a key from its list, its heading and its name */
+    let cur='',head='';
+    h=h.replace(/<div class="wv" data-wtov="(\w+)"|<h2 class="wfh">([^<]*)<\/h2>|<details class="wmore([^"]*)"([^>]*)><summary>([^<]*)/g,(m,v,hd,cls,attrs,sum)=>{
+      if(v!=null){cur=v;head='';return m}
+      if(hd!=null){head=hd;return m}
+      if(/data-cf/.test(attrs))return m;
+      const k=cur+'|'+head+'|'+String(sum).replace(/\s*\(\d+\)\s*$/,'').trim();
+      return '<details class="wmore'+cls+'"'+attrs+' data-wk="'+esc(k)+'"'+(OPEN.has(k)?' open':'')+'><summary>'+sum});
     return h+'</div>';
   }
   document.addEventListener('click',e=>{
@@ -358,11 +385,11 @@
     const r=t.closest('.wc'), inBox=r.querySelector('.wcin'), inp=inBox.querySelector('input'), done=r.querySelector('.cdone'), btn=r.querySelector('.wcbtn');
     if(t.classList.contains('wcbtn')){btn.hidden=true;inBox.hidden=false;inp.focus();return}
     const n=Number(inp.value); if(inp.value===''||!(n>=0&&n<=9999)||Math.floor(n)!==n){inp.focus();return}
-    t.disabled=true; t.textContent='Saving';
+    /* Nov 30 2026: shows as counted right away; the save finishes in the background (box opens again if it fails) */
+    r.classList.remove('err');done.textContent='Counted '+n+' · saving…';done.hidden=false;inBox.hidden=true;btn.hidden=false;btn.textContent='Recount';
     Promise.resolve(window.WhatToOrder.saveCount?window.WhatToOrder.saveCount(r.dataset.cid,r.dataset.citem,n):Promise.reject())
-      .then(()=>{r.classList.remove('err');done.textContent='Counted '+n+' · just now';done.hidden=false;inBox.hidden=true;btn.hidden=false;btn.textContent='Recount'})
-      .catch(()=>{r.classList.add('err');done.textContent='Didn’t save. Check the Wi-Fi and tap Save again.';done.hidden=false})
-      .then(()=>{t.disabled=false;t.textContent='Save'});
+      .then(()=>{done.textContent='Counted '+n+' · just now'})
+      .catch(()=>{r.classList.add('err');done.textContent='Didn’t save. Check the Wi-Fi and tap Save again.';btn.hidden=true;inBox.hidden=false;inp.value=String(n)});
   });
   /* Full Color List edits (Alexandra, Nov 27 2026: "an option for us to adjust those counts when we want"): tap a shade to
      type a new shelf count (saved as 'b:Brand|Line|Shade', same as Backbar counts) or change its Keep (saved as
@@ -379,15 +406,18 @@
     if(!keepCh&&cnt==null){ed.hidden=true;row.setAttribute('aria-expanded','false');return}
     const save=window.WhatToOrder.saveCount, id=row.dataset.fid, cid=row.dataset.cid||('b:'+id), kid=row.dataset.kid||('k:'+id), nm=row.dataset.nm;
     if(!save) return;
-    t.disabled=true;t.textContent='Saving';
+    /* Nov 30 2026 (Alexandra: "the app overall takes a while to save"): the new numbers show right away and the save
+       finishes in the background. If it doesn't go through, the old numbers come back and it says to tap Save again. */
+    const v=row.querySelectorAll('.wfv'), was={keep:row.dataset.keep,oh:row.dataset.oh,v:[...v].map(x=>x.innerHTML),o:row.classList.contains('wfo'),p:ed.querySelector('p').innerHTML};
+    const noKeep=!keepCh&&row.dataset.keep==='',oh=cnt!=null?cnt:(+row.dataset.oh||0),q=noKeep?0:Math.max(0,Math.ceil(Math.round((keep-oh-(+row.dataset.way||0)-0.25)*100)/100));
+    if(!noKeep)row.dataset.keep=String(keep);row.dataset.oh=String(oh);v[0].textContent=String(oh);v[1].textContent=noKeep?'–':String(keep);
+    v[2].innerHTML=q>0?'<em class="q r">'+q+'</em>':'<em class="q g">0</em>';row.classList.toggle('wfo',q>0);
+    ed.classList.remove('err');inp.value='';ed.querySelector('p').innerHTML='In stock now: about <b>'+oh+'</b>'+(cnt!=null?' · counted '+cnt+' just now':'');
+    msg.textContent='Saving…';msg.hidden=false;
     Promise.all([cnt!=null?save(cid,nm,cnt):null,keepCh?save(kid,'Keep: '+nm,keep):null])
-      .then(()=>{const noKeep=!keepCh&&row.dataset.keep==='',oh=cnt!=null?cnt:(+row.dataset.oh||0),q=noKeep?0:Math.max(0,Math.ceil(Math.round((keep-oh-(+row.dataset.way||0)-0.25)*100)/100)),v=row.querySelectorAll('.wfv');
-        if(!noKeep)row.dataset.keep=String(keep);row.dataset.oh=String(oh);v[0].textContent=String(oh);v[1].textContent=noKeep?'–':String(keep);
-        v[2].innerHTML=q>0?'<em class="q r">'+q+'</em>':'<em class="q g">0</em>';row.classList.toggle('wfo',q>0);
-        ed.classList.remove('err');inp.value='';ed.querySelector('p').innerHTML='In stock now: about <b>'+oh+'</b>'+(cnt!=null?' · counted '+cnt+' just now':'');
-        msg.textContent='Saved. The order list catches up within the hour.';msg.hidden=false})
-      .catch(()=>{ed.classList.add('err');msg.textContent='Didn’t save. Check the Wi-Fi and tap Save again.';msg.hidden=false})
-      .then(()=>{t.disabled=false;t.textContent='Save'});
+      .then(()=>{msg.textContent='Saved. The order list catches up within the hour.'})
+      .catch(()=>{row.dataset.keep=was.keep;row.dataset.oh=was.oh;v.forEach((x,i)=>{x.innerHTML=was.v[i]});row.classList.toggle('wfo',was.o);ed.querySelector('p').innerHTML=was.p;
+        if(cnt!=null)inp.value=String(cnt);kb.textContent=String(keep);ed.classList.add('err');msg.textContent='Didn’t save. Check the Wi-Fi and tap Save again.'});
   });
   document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('wfe')){e.preventDefault();e.target.click()}
     else if(e.key==='Enter'&&e.target.closest&&e.target.closest('.wfed')&&e.target.tagName==='INPUT'){e.target.closest('.wfed').querySelector('.wfs').click()}});
@@ -433,5 +463,5 @@
     if(go) window.open(go,'_blank','noopener');
     (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(text):Promise.reject()).then(done,()=>{m.textContent='Couldn’t copy on this device. Here is the list:\n'+text;m.style.whiteSpace='pre-line';m.hidden=false});
   });
-  window.WhatToOrder=Object.assign(window.WhatToOrder||{},{html,storeOf,arrives,SINK});
+  window.WhatToOrder=Object.assign(window.WhatToOrder||{},{html,storeOf,arrives,SINK,snap,restore});
 })();
