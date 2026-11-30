@@ -643,7 +643,7 @@ details.days summary::-webkit-details-marker{display:none}
 <script src="g/bride-links.js?v=1"></script>
 <script src="g/tcal.js?v=2"></script>
 <script src="g/inventory.js?v=6"></script>
-<script src="g/whattoorder.js?v=48"></script>
+<script src="g/whattoorder.js?v=49"></script>
 <link rel="stylesheet" href="g/rx.css?v=9">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="briefing/icons/employee-experience-180.png">
@@ -2258,16 +2258,20 @@ const SINK=(window.WhatToOrder&&WhatToOrder.SINK)||[
   ['Davines',['NouNou Shampoo','NouNou Conditioner']],
   ['Brazilian Blowout',['Smoothing Shampoo','Smoothing Conditioner','Step 1 Cleanse Shampoo']]];
 /* Alexandra, Nov 30 2026: shampoos and conditioners in pink, every other backbar product in black (same as What To Order) */
-const SINK_PINK=(window.WhatToOrder&&WhatToOrder.SINK_PINK)||/shampoo|conditioner/i;
-function invSink(){
+const SINK_PINK=(window.WhatToOrder&&WhatToOrder.SINK_PINK)||/^(?!.*dry sh)(?=.*(shampoo|conditioner))/i;
+/* Alexandra for Rose, Nov 30 2026: backbar styling products (same products as retail, kept in the back) are counted here too,
+   under Styling & More, apart from the retail shelf counts (WhatToOrder.backExtra) */
+function invSink(R){
   const rows=[], out=[];
-  SINK.forEach(([br,items],gi)=>{
+  const W=window.WhatToOrder, extra=W&&W.backExtra?W.backExtra((R||[]).map(r=>[r[0],r[1],r[6],r[7]]),(HUB.data&&HUB.data.stock)||{}):[];
+  SINK.map(g=>g.concat('w')).concat(extra.map(g=>g.concat('x'))).forEach(([br,items,part],gi)=>{
+    if(part==='x'&&!out.some(e=>e.dataset&&e.dataset.sx)){const t=h('h2',{style:'margin:18px 0 0;font-size:20px'},'Styling & More');t.dataset.sx='1';t.dataset.nosearch='1';out.push(t,h('p',{class:'soft',style:'font-size:13.5px;margin:0','data-nosearch':'1'},'The same products we sell, kept in the back for guests. Count only what is in the back here. Shelf counts go on Retail shelf counts.'))}
     const gid='invk'+gi, ids=items.map(i=>'k:'+br+'|'+i);
     const els=items.map(i=>{const e=h('div',{class:'lrow','data-grp':gid},h('span',{},h('b',{style:'color:'+(SINK_PINK.test(i)?'#a8486a':'#121212')},i),h('small',{},br+' · backbar'),stockBox('k:'+br+'|'+i,br+' '+i,null)));
       e.dataset.q=(br+' '+i).toLowerCase(); rows.push(e); return e});
-    out.push(invGroup(gid,'k|'+br,br,null,els,ids));
+    out.push(invGroup(gid,'k|'+br+(part==='x'?'|x':''),br,null,els,ids));
   });
-  return [h('p',{class:'soft',style:'font-size:13.5px;margin:0'},'Type how many bottles or tubs are at the shampoo sinks and in the back. It saves on its own.'),
+  return [h('p',{class:'soft',style:'font-size:13.5px;margin:0'},'Backbar only: type how many are at the shampoo sinks and in the back. It saves on its own. Shelf counts go on Retail shelf counts.'),
     invSearch('Search a brand or product',rows),invAll(),...out];
 }
 /* Weekly Report sub-tab (Oct 29 2026): the Retail Inventory Report from Drive via the desk script, same as the Front Desk's Inventory page (g/inventory.js) */
@@ -2287,9 +2291,9 @@ function invView(){
   invLoad();
   const sub=S.invt||'week';
   const head=h('div',{},h('span',{class:'lbl'},'Just for you'),h('h1',{style:'font-size:28px'},'Inventory'));
-  const tabs=h('div',{class:'dtabs',role:'tablist'},[['week','Weekly Report'],['sink','Shampoo Sink'],['back','Backbar counts'],['retail','Retail counts'],['report','Color report'],['merch','Hi Pretty merch']].concat(S.mine.spa?[['spa','Spa supplies & cost']]:[]).map(([k,l])=>h('button',{role:'tab','aria-current':String(sub===k),onclick:()=>{S.invt=k;render();window.scrollTo(0,0)}},l)));
+  const tabs=h('div',{class:'dtabs',role:'tablist'},[['week','Weekly Report'],['sink','Backbar products'],['retail','Retail shelf counts'],['back','Color counts'],['report','Color report'],['merch','Hi Pretty merch']].concat(S.mine.spa?[['spa','Spa supplies & cost']]:[]).map(([k,l])=>h('button',{role:'tab','aria-current':String(sub===k),onclick:()=>{S.invt=k;render();window.scrollTo(0,0)}},l)));
   if(sub==='week') return [h('div',{class:'hub'},head,tabs,...weekReport())];
-  if(sub==='sink') return [h('div',{class:'hub'},head,tabs,...invSink())];
+  if(sub==='sink') return [h('div',{class:'hub'},head,tabs,...invSink(INV.data&&INV.data.retail))];
   if(!INV.data) return [h('div',{class:'hub'},head,tabs,h('p',{class:'dmsg'},INV.err?'Couldn’t open this right now. Check your signal and try again.':'Opening…'))];
   const D=INV.data;
   const body=sub==='spa'&&S.mine.spa?invSpa():sub==='back'?invBackbar(D.backbar):sub==='retail'?invRetail(D.retail,D.merged,D.check):sub==='merch'?invMerch(D.retail):invReport(D.report);
