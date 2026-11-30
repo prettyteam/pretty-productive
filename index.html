@@ -643,7 +643,7 @@ details.days summary::-webkit-details-marker{display:none}
 <script src="g/bride-links.js?v=1"></script>
 <script src="g/tcal.js?v=2"></script>
 <script src="g/inventory.js?v=5"></script>
-<script src="g/whattoorder.js?v=45"></script>
+<script src="g/whattoorder.js?v=46"></script>
 <link rel="stylesheet" href="g/rx.css?v=9">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="briefing/icons/employee-experience-180.png">
@@ -2254,11 +2254,13 @@ const SINK=(window.WhatToOrder&&WhatToOrder.SINK)||[
   ['Aluram',['Moisture Shampoo','Moisture Conditioner','Daily Shampoo','Daily Conditioner']],
   ['Davines',['NouNou Shampoo','NouNou Conditioner']],
   ['Brazilian Blowout',['Smoothing Shampoo','Smoothing Conditioner','Step 1 Cleanse Shampoo']]];
+/* Alexandra, Nov 30 2026: shampoos and conditioners in pink, every other backbar product in black (same as What To Order) */
+const SINK_PINK=(window.WhatToOrder&&WhatToOrder.SINK_PINK)||/shampoo|conditioner/i;
 function invSink(){
   const rows=[], out=[];
   SINK.forEach(([br,items],gi)=>{
     const gid='invk'+gi, ids=items.map(i=>'k:'+br+'|'+i);
-    const els=items.map(i=>{const e=h('div',{class:'lrow','data-grp':gid},h('span',{},h('b',{},i),h('small',{},br+' · backbar'),stockBox('k:'+br+'|'+i,br+' '+i,null)));
+    const els=items.map(i=>{const e=h('div',{class:'lrow','data-grp':gid},h('span',{},h('b',{style:'color:'+(SINK_PINK.test(i)?'#a8486a':'#121212')},i),h('small',{},br+' · backbar'),stockBox('k:'+br+'|'+i,br+' '+i,null)));
       e.dataset.q=(br+' '+i).toLowerCase(); rows.push(e); return e});
     out.push(invGroup(gid,'k|'+br,br,null,els,ids));
   });
