@@ -117,6 +117,10 @@
   /* Alexandra, Nov 30 2026: "can all the shampoos and conditioners be in a color pink and all the backbar retail products be listed in black?"
      Backbar lists: shampoo and conditioner names in pink (a deeper Hi Pretty rose so it reads, 4.9:1 on ivory); masks, foams and the rest in black. */
   const SINK_PINK=/shampoo|conditioner/i;
+  /* Alexandra, Nov 30 2026 ("being in the wrong places and colors and why it was asking us to update in computer"):
+     red names on the On Retail Shelf list looked like the pink backbar shampoo color, so retail shelf names are black now
+     (the red To order number still shows what's low). Liters, 33 oz sizes and refills are backbar (WASH_RE): they stay off
+     every retail list and off the Paired Plus "fix the count" notes in this app, the Inventory page and Rose's Retail tab. */
   /* Nov 30 2026 (Alexandra: "every time we edit the counts for the backbar shampoo list it takes us back to main menu"):
      the app redraws this page now and then (new data, coming back to the app), and every brand closed again, the edit box
      went away and the page jumped to the top. Open brands are remembered here (OPEN) and put back open on every redraw,
@@ -146,7 +150,7 @@
     o=o||{};
     let D=o.inv;const R=o.report, I=window.Inventory;
     /* Products we don't carry (Alexandra, Nov 28 2026: "remove the davines dry texture spray ... we dont carry that") */
-    if(D&&Array.isArray(D.reorder))D=Object.assign({},D,{reorder:D.reorder.filter(r=>!NO_REORDER.test(r.slice(0,2).join(' ')))});
+    if(D&&Array.isArray(D.reorder))D=Object.assign({},D,{reorder:D.reorder.filter(r=>!NO_REORDER.test(r.slice(0,2).join(' '))&&!WASH_RE.test(String(r[1]||'')))});
     const oo=(D&&D.onOrder)||[];
     /* RULE (Alexandra, Nov 28 2026: "set a rule so all that auto adjusts when something is on the way"): anything On The Way
        comes off every To order number on its own: store lists, color, Full Color List, retail shelf and backbar.
@@ -328,7 +332,7 @@
       if(!(ohv>0)&&!(+ytd>0)&&!k)return;   /* none on the shelf and none sold this year: not carried any more (type a Keep to bring one back) */
       const ord0=ohv<0?-1:Math.max(0,keep-ohv), ord=ord0>0?Math.max(0,ord0-wq):ord0;   /* on-the-way rule (Nov 28 2026) */
       (shelfG[br]||=[]).push({br,st:storeOf(br+' '+it),raw:ohv,nm:it,sub:[storeOf(br+' '+it)===ASK?'':storeOf(br+' '+it),wq&&ord0>0?Math.min(wq,ord0)+' on the way':'',+ytd?ytd+' sold this year':''].filter(Boolean).join(' · '),
-        oh:ohv<0?null:ohv,keep,ord,way:!!wq&&ord0>0&&ord===0,wq:ord0>0?Math.min(wq,ord0):0,cid:'r:'+id,kid:'rk:'+id,cnt:c,note:'Fix the count in Paired Plus too, or it goes back with tomorrow’s report.'})});
+        oh:ohv<0?null:ohv,keep,ord,way:!!wq&&ord0>0&&ord===0,wq:ord0>0?Math.min(wq,ord0):0,pk:'bk',cid:'r:'+id,kid:'rk:'+id,cnt:c,note:'Fix the count in Paired Plus too, or it goes back with tomorrow’s report.'})});
     /* the store lists at the top follow the same Keep rule, so both always say the same number to order */
     if(D&&Array.isArray(D.shelf)){const r2=[],c2=[];
       Object.values(shelfG).flat().forEach(x=>{if(x.ord>0)r2.push([x.st,[x.ord,row(x.nm,x.br+' · '+(x.oh||0)+' on hand · keep '+x.keep+(x.wq?' · '+x.wq+' on the way':''),'Order '+x.ord,x.oh?'':'r')]]);
@@ -473,5 +477,5 @@
     if(go) window.open(go,'_blank','noopener');
     (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(text):Promise.reject()).then(done,()=>{m.textContent='Couldn’t copy on this device. Here is the list:\n'+text;m.style.whiteSpace='pre-line';m.hidden=false});
   });
-  window.WhatToOrder=Object.assign(window.WhatToOrder||{},{html,storeOf,arrives,SINK,SINK_PINK,snap,restore});
+  window.WhatToOrder=Object.assign(window.WhatToOrder||{},{html,storeOf,arrives,SINK,SINK_PINK,snap,restore,WASH_RE});
 })();

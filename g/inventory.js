@@ -38,6 +38,11 @@
     /* Products we don't carry (Alexandra, Nov 28 2026: "remove the davines dry texture spray ... we dont carry that") */
     if(D){const NC=/davines.*dry textur/i,keep=r=>!NC.test(Array.isArray(r)?r.join(' '):String(r));D=Object.assign({},D);['reorder','outLow','negative','noCost','top','idle'].forEach(k=>{if(Array.isArray(D[k]))D[k]=D[k].filter(keep)})}
     opts=opts||{};
+    /* Nov 30 2026: liters, 33 oz sizes and refills are backbar, not shelf retail, so they never ask for a Paired Plus count fix here */
+    const WR=window.WhatToOrder&&WhatToOrder.WASH_RE, bk=it=>!!(WR&&WR.test(String(it||'')));
+    if(D&&!D.error&&WR){D=Object.assign({},D);['reorder','outLow','negative','top','idle','noCost'].forEach(k=>{if(Array.isArray(D[k]))D[k]=D[k].filter(r=>!bk(r[1]))});
+      if(Array.isArray(D.notes))D.notes=D.notes.filter(t=>!bk(t));
+      if(D.glance){D.glance=Object.assign({},D.glance,{negative:(D.negative||[]).length,noCost:(D.noCost||[]).length})}}
     const head='<h1>Inventory</h1>';
     if(!D) return css+'<div class="ivr">'+head+'<p>'+(opts.err?'Couldn’t open the report right now. Check the Wi-Fi and try again.':'Opening the report…')+'</p></div>';
     if(D.error) return css+'<div class="ivr">'+head+'<p>'+(D.error==='none'?'No inventory report yet. It shows here as soon as this week’s report is saved.':'Couldn’t read the report right now. Try again in a few minutes.')+'</p></div>';
