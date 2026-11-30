@@ -15,7 +15,7 @@
 <script src="../g/topnav.js?v=4"></script>
 <script src="../g/ordering.js?v=5"></script>
 <script src="../g/inventory.js?v=5"></script>
-<script src="../g/whattoorder.js?v=44"></script>
+<script src="../g/whattoorder.js?v=45"></script>
 <script src="../g/jokes.js?v=2"></script>
 <script src="../g/coach.js?v=1"></script>
 <link rel="stylesheet" href="../g/coach.css?v=1">
@@ -580,6 +580,7 @@ function deskHome(){
   box.querySelectorAll('.hpages button').forEach(b=>b.onclick=()=>deskGo(b.dataset.p));
 }
 
+let RSIG='';
 function render(){
   const g=area==='G', home=area==='H', send=area==='S';
   document.body.classList.toggle('dk-home',home);
@@ -592,8 +593,12 @@ function render(){
   if(!g)guests();
   todoCount();
   if(home)deskHome();
-  const f=document.activeElement; if(f&&f.classList&&(f.classList.contains('tdaddr')||(f.classList.contains('rxq')&&!RX_TYPING)||(f.closest&&f.closest('.wcin')))&&$('#body').contains(f)) return;   // don't wipe an address being typed
-  $('#body').innerHTML=body;
+  const f=document.activeElement; if(f&&f.classList&&(f.classList.contains('tdaddr')||(f.classList.contains('rxq')&&!RX_TYPING)||(f.closest&&f.closest('.wcin,.wfed')))&&$('#body').contains(f)) return;   // don't wipe an address or a count being typed
+  /* Nov 30 2026 (Alexandra: editing counts kept jumping back): on a redraw of the same page, keep the scroll spot and any open count box */
+  const sig=area+'|'+tab, same=sig===RSIG, bd=$('#body'); RSIG=sig;
+  const keep=same&&window.WhatToOrder&&WhatToOrder.snap?{y:scrollY,w:WhatToOrder.snap(bd)}:null;
+  bd.innerHTML=body;
+  if(keep){WhatToOrder.restore(bd,keep.w);scrollTo(0,keep.y)}
   if(area==='K')deskCoach();
 }
 /* What To Order (Nov 2 2026): Retail and On The Way from the same weekly report as Inventory; the desk has no color report */
@@ -714,6 +719,7 @@ function deskDing(){
   dingSeen=new Set(ids);
   if(fresh.length&&!DEMO)dingPlay();
 }
+let LOADRAW='',LOADAT=0;
 async function load(){
   loadConsult();
   if(DEMO){data=demo();showTodo(true);lastOk=Date.now();render();status();return}
@@ -724,8 +730,10 @@ async function load(){
     const j=await r.json();
     if(!j.ok){if(j.error==='key')lockView();return}
     data={concierge:j.concierge||[],consult:j.consult||[],profiles:j.profiles||[],todo:j.todo||[],regimen:j.regimen||[],rx:j.rx||[],seen:j.seen||{}};showTodo(Array.isArray(j.todo));lastOk=Date.now();deskDing();
+    const np=Object.keys(pending).length;
     for(const k in pending){const [row,at]=k.split(':');const all=[...data.concierge,...data.consult,...data.profiles,...(data.todo||[]),...(data.regimen||[])];const m=all.find(x=>String(x.row)===row&&String(x.at)===at);if(m&&m.status===pending[k])delete pending[k]}
-    render();
+    /* Nov 30 2026: the 30-second check only redraws the page when something really changed */
+    const raw=JSON.stringify(j); if(raw!==LOADRAW||np||Date.now()-LOADAT>10*60000){LOADRAW=raw;LOADAT=Date.now();render()}
   }catch(e){}
   status();
 }

@@ -643,7 +643,7 @@ details.days summary::-webkit-details-marker{display:none}
 <script src="g/bride-links.js?v=1"></script>
 <script src="g/tcal.js?v=2"></script>
 <script src="g/inventory.js?v=5"></script>
-<script src="g/whattoorder.js?v=44"></script>
+<script src="g/whattoorder.js?v=45"></script>
 <link rel="stylesheet" href="g/rx.css?v=9">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="briefing/icons/employee-experience-180.png">
@@ -976,7 +976,29 @@ function runCard(){
     fetch('https://ntfy.sh/taffeta-run-4bdce6bc66e12e69',{method:'POST',body:'run-all-updates '+new Date(n).toISOString(),headers:{'Title':'Run all updates requested','Priority':'high'}}).catch(()=>{});render()}},'Run all updates');
   return h('div',{class:'card2',style:'display:flex;gap:12px;align-items:center;flex-wrap:wrap'},b,msg);
 }
+/* Stay put on redraws (Nov 30 2026, Alexandra: "every time we edit the counts for the backbar shampoo list it takes us back
+   to main menu"). The app redraws the page on its own now and then (new numbers come in, the phone wakes up). That used to
+   close every open brand, drop a count being typed and jump to the top. Now, when the page is the same one:
+   - a redraw waits while someone is typing a count, and runs once they are done
+   - the scroll spot, open edit boxes, typed counts and search words come back after the redraw */
+const ppKeep={sig:'',later:false,
+  now(){let hub='';try{hub=HUB_OPEN||''}catch(e){} return [EDITION,S.tab||'',S.rtab||'',S.invt||'',S.open||'',hub].join('|')},
+  typing(){const a=document.activeElement;return !!(a&&$main.contains(a)&&a.matches('input[type=number],input[type=search]')&&a.closest('.cntw,.wfed,.wcin,.fld'))},
+  grab(){const sig=this.now(), same=sig===this.sig; this.sig=sig; if(!same) return null;
+    const a=document.activeElement;
+    return {y:window.scrollY, wto:window.WhatToOrder&&WhatToOrder.snap?WhatToOrder.snap($main):null,
+      vals:[...$main.querySelectorAll('input[data-dirty]')].map(i=>[i.getAttribute('aria-label'),i.value]),
+      foc:a&&$main.contains(a)&&a.matches('input')&&!a.closest('.wfed,.wcin')?a.getAttribute('aria-label'):null}},
+  put(k){if(!k) return;
+    if(k.wto&&window.WhatToOrder&&WhatToOrder.restore) WhatToOrder.restore($main,k.wto);
+    const find=l=>l?[...$main.querySelectorAll('input')].find(i=>i.getAttribute('aria-label')===l):null;
+    k.vals.forEach(([l,v])=>{const i=find(l); if(i&&i.value!==v){i.value=v; i.dispatchEvent(new Event('input',{bubbles:true}))}});
+    const f=find(k.foc); if(f) try{f.focus({preventScroll:true})}catch(e){}
+    window.scrollTo(0,k.y)}};
+document.addEventListener('focusout',()=>{if(ppKeep.later) setTimeout(()=>{if(ppKeep.later&&!ppKeep.typing()){ppKeep.later=false;render()}},0)});
 function render(){
+  if(ppKeep.typing()&&ppKeep.now()===ppKeep.sig){ppKeep.later=true;return}
+  ppKeep.later=false;
   if(EDITION==='stylist'&&S.mine) document.querySelector('.mast').hidden=S.tab!=='today';
   if(EDITION==='team') document.querySelector('.mast').hidden=!!(S.isAdmin&&S.rtab==='home');
   renderMast();
@@ -1006,7 +1028,9 @@ function render(){
     d.checkins.map(c=>h('span',{class:'pill'+(c.done?' done':'')},c.time)),
     d.lastUpdated?h('span',{class:'muted'},'· last updated '+d.lastUpdated):null));
   if(EDITION==='team'&&S.isAdmin&&!S.open&&S.rtab==='today') parts.unshift(runCard());
+  const keep=ppKeep.grab();
   $main.replaceChildren(...parts.filter(Boolean));
+  ppKeep.put(keep);
   const old=document.querySelector('nav.nav'); if(old) old.remove();
   if(EDITION==='stylist'&&S.mine){const n=staffNav(); if(n) document.body.append(n);}
   if(EDITION==='team'&&S.isAdmin){const n=reportNav(); if(n) document.body.append(n);}
@@ -1964,18 +1988,23 @@ function rxPinCard(){
 let INV={data:null,err:null,loading:false,key:null};
 function invLoad(){
   const p=S.mine.inv; if(!p) return;
-  if(INV.key===p.file&&(INV.data||INV.loading)) return;
+  if(INV.key===p.file&&(INV.data||INV.loading||(INV.err&&Date.now()-(INV.at||0)<60000))) return;
   INV={data:null,err:null,loading:true,key:p.file};
   docBytes(p.file,p.k).then(b=>{INV.data=JSON.parse(new TextDecoder().decode(b));INV.loading=false;render()})
-    .catch(()=>{INV.err=true;INV.loading=false;render()});
+    .catch(()=>{INV.err=true;INV.at=Date.now();INV.loading=false;render()});
 }
 /* on-hand counts: typed in the app by Alexandra and Rose (Stock Counts tab of the Team Hub sheet), else the last inventory report */
 const stockOf=(id,dflt)=>{const x=HUB.data&&HUB.data.stock&&HUB.data.stock[id];return x?x.n:dflt};
+/* Nov 30 2026 (Alexandra: "the app overall takes a while to save"): the box turns green and the count is kept right away;
+   the save finishes in the background. If it doesn't go through, the box turns red and says to try again. */
 async function stockSave(inp,id,item,n){
-  const st=S.mine.staff; inp.classList.remove('ok','err');
+  const st=S.mine.staff, stock=HUB.data&&(HUB.data.stock||={}), was=stock&&stock[id];
+  inp.classList.remove('err'); inp.classList.add('ok'); if(stock) stock[id]={n};
+  const g=inp.closest('details.invg'); if(g) g.dispatchEvent(new Event('recount'));
   try{const r=await fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'stock',id,item,n,slug:st.slug,t:st.t})});
-    const j=await r.json(); if(!j.ok) throw new Error(); (HUB.data.stock||={})[id]={n}; inp.classList.add('ok'); const g=inp.closest('details.invg'); if(g) g.dispatchEvent(new Event('recount'));}
-  catch(e){inp.classList.add('err'); const m=inp.parentNode.querySelector('small'); if(m) m.textContent=HUB.data&&HUB.data.stockEdit?'didn’t save, try again':'not saved yet (sheet update needed)'}
+    const j=await r.json(); if(!j.ok) throw new Error();}
+  catch(e){if(stock){if(was)stock[id]=was;else delete stock[id]} if(g) g.dispatchEvent(new Event('recount'));
+    inp.classList.remove('ok'); inp.classList.add('err'); inp.dataset.dirty='1'; const m=inp.parentNode.querySelector('small'); if(m) m.textContent=HUB.data&&HUB.data.stockEdit?'didn’t save, try again':'not saved yet (sheet update needed)'}
 }
 function stockBox(id,item,dflt){
   const n=stockOf(id,dflt);
@@ -1983,15 +2012,15 @@ function stockBox(id,item,dflt){
   /* Nov 11 2026: a count that matches the old number never fired 'change', so it wasn't saved or dated and the color list
      kept using the old count. Now any typed count saves when the box is left, even if the number is the same. */
   let typed=false;
-  const save=()=>{const v=inp.value.trim(); typed=false; if(/^\d{1,4}$/.test(v)) stockSave(inp,id,item,+v); else inp.classList.add('err')};
-  inp.addEventListener('input',()=>{typed=true});
+  const save=()=>{const v=inp.value.trim(); typed=false; delete inp.dataset.dirty; if(/^\d{1,4}$/.test(v)) stockSave(inp,id,item,+v); else inp.classList.add('err')};
+  inp.addEventListener('input',()=>{typed=true; inp.dataset.dirty='1'});
   inp.addEventListener('change',save);
   inp.addEventListener('blur',()=>{if(typed) save()});
   return h('label',{class:'cntw'},inp,h('small',{class:'soft'},'on hand'));
 }
 function invSearch(placeholder,rows){
   const inp=h('input',{type:'search',placeholder,autocomplete:'off','aria-label':placeholder});
-  inp.addEventListener('input',()=>{const q=inp.value.trim().toLowerCase();
+  inp.addEventListener('input',()=>{const q=inp.value.trim().toLowerCase(); if(q) inp.dataset.dirty='1'; else delete inp.dataset.dirty;
     rows.forEach(r=>{r.style.display=(q&&!r.dataset.q.includes(q))?'none':''});
     const seen={};rows.forEach(r=>{const g=r.dataset.grp;if(g)seen[g]=seen[g]||r.style.display!=='none'});
     Object.entries(seen).forEach(([g,v])=>{const el=document.getElementById(g);if(!el) return;el.style.display=v?'':'none';
@@ -2242,7 +2271,7 @@ function wrepLoad(){
   const st=S.mine.staff;
   if(st&&API()&&!WREP.busy&&Date.now()-WREP.at>10*60000){WREP.busy=true;
     fetch(API()+'?staff='+encodeURIComponent(st.slug)+'&t='+encodeURIComponent(st.t)+'&inv=1&_='+Date.now()).then(r=>r.json())
-      .then(j=>{WREP.d=j.error==='inv'?null:j;WREP.err=j.error==='inv';WREP.at=Date.now()}).catch(()=>{WREP.err=true}).then(()=>{WREP.busy=false;if(S.tab==='inv'||S.tab==='order')render()})}
+      .then(j=>{WREP.d=j.error==='inv'?null:j;WREP.err=j.error==='inv';WREP.at=Date.now()}).catch(()=>{WREP.err=true;WREP.at=Date.now()-9*60000}).then(()=>{WREP.busy=false;if(S.tab==='inv'||S.tab==='order')render()})}
 }
 function weekReport(){
   const box=h('div',{}); wrepLoad();
@@ -2265,9 +2294,9 @@ function invView(){
 /* spa room supplies + backbar cost per spa service (Alexandra: costs; estheticians: names only, Carolyn types counts) */
 let SPA={data:null,err:null,loading:false,key:null};
 function spaLoad(p){
-  if(!p||(SPA.key===p.file&&(SPA.data||SPA.loading))) return;
+  if(!p||(SPA.key===p.file&&(SPA.data||SPA.loading||(SPA.err&&Date.now()-(SPA.at||0)<60000)))) return;
   SPA={data:null,err:null,loading:true,key:p.file};
-  docBytes(p.file,p.k).then(b=>{SPA.data=JSON.parse(new TextDecoder().decode(b));SPA.loading=false;render()}).catch(()=>{SPA.err=true;SPA.loading=false;render()});
+  docBytes(p.file,p.k).then(b=>{SPA.data=JSON.parse(new TextDecoder().decode(b));SPA.loading=false;render()}).catch(()=>{SPA.err=true;SPA.at=Date.now();SPA.loading=false;render()});
 }
 function spaSupplies(list,edit,withCost){
   const groups={}; list.forEach(x=>(groups[x.cat]||=[]).push(x));
@@ -2436,8 +2465,8 @@ if(window.WhatToOrder)WhatToOrder.saveCount=async(id,item,n)=>{
 };
 function skinView(){
   const p=S.mine.skin;
-  if(p&&!(SKIN.key===p.file&&(SKIN.data||SKIN.loading))){SKIN={data:null,err:null,loading:true,key:p.file};
-    docBytes(p.file,p.k).then(b=>{SKIN.data=JSON.parse(new TextDecoder().decode(b));SKIN.loading=false;render()}).catch(()=>{SKIN.err=true;SKIN.loading=false;render()});}
+  if(p&&!(SKIN.key===p.file&&(SKIN.data||SKIN.loading||(SKIN.err&&Date.now()-(SKIN.at||0)<60000)))){SKIN={data:null,err:null,loading:true,key:p.file};
+    docBytes(p.file,p.k).then(b=>{SKIN.data=JSON.parse(new TextDecoder().decode(b));SKIN.loading=false;render()}).catch(()=>{SKIN.err=true;SKIN.at=Date.now();SKIN.loading=false;render()});}
   const head=h('div',{},h('span',{class:'lbl'},'Spa'),h('h1',{style:'font-size:28px'},'Skincare Stock'));
   if(!SKIN.data) return [h('div',{class:'hub'},head,h('p',{class:'dmsg'},SKIN.err?'Couldn’t open this right now. Check your signal and try again.':'Opening…'))];
   const edit=!!(HUB.data&&HUB.data.stockEdit), rows=[], inS=[], outS=[];
@@ -2475,8 +2504,8 @@ const cdGet=()=>{try{return JSON.parse(store.get(cdKey())||'[]')}catch(e){return
 const cdSet=a=>store.set(cdKey(),JSON.stringify(a));
 function cardsView(){
   const p=S.mine.cards;
-  if(p&&!(CARDS.key===p.file&&(CARDS.data||CARDS.loading))){CARDS={data:null,err:null,loading:true,key:p.file};
-    docBytes(p.file,p.k).then(b=>{CARDS.data=JSON.parse(new TextDecoder().decode(b));CARDS.loading=false;render()}).catch(()=>{CARDS.err=true;CARDS.loading=false;render()});}
+  if(p&&!(CARDS.key===p.file&&(CARDS.data||CARDS.loading||(CARDS.err&&Date.now()-(CARDS.at||0)<60000)))){CARDS={data:null,err:null,loading:true,key:p.file};
+    docBytes(p.file,p.k).then(b=>{CARDS.data=JSON.parse(new TextDecoder().decode(b));CARDS.loading=false;render()}).catch(()=>{CARDS.err=true;CARDS.at=Date.now();CARDS.loading=false;render()});}
   const head=h('div',{},h('span',{class:'lbl'},'New guests'),h('h1',{style:'font-size:28px'},'Thank-You Cards'));
   if(!CARDS.data) return [h('div',{class:'hub'},head,h('p',{class:'dmsg'},CARDS.err?'Couldn’t open this right now. Check your signal and try again.':'Opening…'))];
   const all=cardsWithDesk(CARDS.data.guests||[]), done=new Set(cdGet()), left=all.filter(g=>!done.has(cardKey(g)));
@@ -3324,8 +3353,10 @@ function apply(P){
   render();
   $main.append(h('p',{class:'forgetp',style:'text-align:center'},h('button',{class:'forget',onclick:()=>{store.set(PINKEY,'');location.reload()}},'Lock this page and forget my PIN on this phone')));
 }
+let LAST_FILE='';
 async function refresh(){
-  try{apply(await openFile(ID,SECRET,PIN))}
+  /* Nov 30 2026: the 5-minute check and coming back to the app only redraw when the page's file really changed */
+  try{const P=await openFile(ID,SECRET,PIN), raw=JSON.stringify(P); if(raw===LAST_FILE&&$main.childElementCount) return; LAST_FILE=raw; apply(P)}
   catch(e){if(e.message==='pin'){store.set(PINKEY,'');lockView('Your PIN changed. Enter your new one.')}}
 }
 function startPoll(){
@@ -3346,7 +3377,7 @@ function lockView(msg){
   form.addEventListener('submit',async e=>{
     e.preventDefault();const pin=inp.value.trim();if(!pin)return;
     go.disabled=true;const label=go.textContent;go.textContent='Opening…';err.textContent='';
-    try{const P=await openFile(ID,SECRET,pin);PIN=pin;store.set(PINKEY,rem.checked?pin:'');apply(P);startPoll()}
+    try{const P=await openFile(ID,SECRET,pin);PIN=pin;store.set(PINKEY,rem.checked?pin:'');LAST_FILE=JSON.stringify(P);apply(P);startPoll()}
     catch(x){go.disabled=false;go.textContent=label;inp.value='';inp.focus();
       err.textContent=x.message==='pin'?'That doesn’t match. Try again.':x.message==='missing'?'Your page isn’t ready yet. Check back after 8 AM.':'Can’t connect right now. Check your signal and try again.'}
   });
@@ -3368,7 +3399,7 @@ function lockView(msg){
   const saved=store.get(PINKEY);
   if(saved){PIN=saved;
     $main.replaceChildren(h('div',{class:'empty'},h('h3',{},'Getting today ready'),h('p',{},'One moment…')));
-    try{apply(await openFile(ID,SECRET,PIN));startPoll();return}
+    try{const P=await openFile(ID,SECRET,PIN);LAST_FILE=JSON.stringify(P);apply(P);startPoll();return}
     catch(e){if(e.message!=='pin'){lockView(e.message==='missing'?'Your page isn’t ready yet. Check back after 8 AM.':'');return}store.set(PINKEY,'')}}
   lockView();
 })();
