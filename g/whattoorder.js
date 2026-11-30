@@ -38,6 +38,21 @@
       'Frizz Shield','Flash Blowout','Conceal and Tame Wand','Glass Hair']]];
   const ASK='Ask Alex Where To Order';
   const WASH_RE=/^(?=.*(shampoo|shmapoo|cond(itioner|itione)?\b))(?=.*(33(\.8)? ?oz|^33|liter|litre|\b1 ?l\b|refill))/i;
+  /* Alexandra for Rose, Nov 30 2026: "can our backbar styling products be where you have the BACKBAR shampoos/conditioners".
+     Backbar = the Wash Station list (SINK) + every hair product we carry on the shelf, counted again for the back room
+     (same products as retail, own counts 'k:Brand|Item', Keep 3). A shelf name that is a Wash Station product (Oribe Goldlust
+     Repair And Restore Shampoo = Gold Lust Shampoo) counts under its Wash Station row, so nothing shows twice. */
+  const HAIR_BR=/^(aluram|brazilian blowout|davines|hot like me|igk|k18|kenra|olaplex|oribe|rossano ferretti)/i;
+  const BACK_SKIP=/travel|\bsets?\b|holiday|collection|\bduo\b|\bkit\b|parfum|perfume|hand (wash|nail|cr[eè]me|cream)|showerhead|filter|brush|dryer|\biron\b|straightener|curl id|\b(1\.6|1\.69|1\.7|0\.5)(?!\d)|\b2 ?(oz|fl)\b/i;
+  const lw=t=>String(t).toLowerCase().replace(/\(tub\)/g,'').replace(/magnif\w*/g,'magnif');
+  const sinkOf=(br,it)=>{if(/dry sh/i.test(it))return null;const L=(SINK.find(([b])=>b===br)||[0,[]])[1],t=lw(it);
+    return L.find(x=>lw(x).split(/\s+/).filter(w=>w&&w!=='and').every(w=>t.includes(w)))||null};
+  /* rows: [brand, item, on hand, sold this year]; C: saved counts. Returns [[brand,[items]]] for the Styling & More section. */
+  const backExtra=(rows,C)=>{C=C||{};const g={},add=(b,i)=>{(g[b]||=[]);if(g[b].indexOf(i)<0)g[b].push(i)};
+    (rows||[]).forEach(([br,it,oh,ytd])=>{br=String(br||'');it=String(it||'');if(!HAIR_BR.test(br)||WASH_RE.test(it)||BACK_SKIP.test(it)||NO_REORDER.test(br+' '+it)||sinkOf(br,it))return;
+      if(!(+oh>0)&&!(+ytd>0)&&!C['k:'+br+'|'+it])return;add(br,it)});
+    Object.keys(C).forEach(k=>{if(k.slice(0,2)!=='k:')return;const [br,it]=k.slice(2).split('|');if(!it||(SINK.find(([b])=>b===br)||[0,[]])[1].indexOf(it)>=0)return;add(br,it)});
+    return Object.keys(g).sort((a,b)=>a.localeCompare(b)).map(b=>[b,g[b].sort((x,y)=>x.localeCompare(y,'en',{sensitivity:'base'}))])};
   const SHELF_KEEP=3, BACK_KEEP=3;   /* Alexandra, Nov 28 2026: "3 on retail shelf as desired amt to keep in stock and then we need 3 on backbar" */
   const storeOf=t=>{const m=STORE_OF.find(([re])=>re.test(t));return m?m[1]:ASK};
   const n=x=>Number(x)||0;
@@ -116,7 +131,7 @@
   let view='retail';
   /* Alexandra, Nov 30 2026: "can all the shampoos and conditioners be in a color pink and all the backbar retail products be listed in black?"
      Backbar lists: shampoo and conditioner names in pink (a deeper Hi Pretty rose so it reads, 4.9:1 on ivory); masks, foams and the rest in black. */
-  const SINK_PINK=/shampoo|conditioner/i;
+  const SINK_PINK=/^(?!.*dry sh)(?=.*(shampoo|conditioner))/i;
   /* Alexandra, Nov 30 2026 ("being in the wrong places and colors and why it was asking us to update in computer"):
      red names on the On Retail Shelf list looked like the pink backbar shampoo color, so retail shelf names are black now
      (the red To order number still shows what's low). Liters, 33 oz sizes and refills are backbar (WASH_RE): they stay off
@@ -290,7 +305,7 @@
           +'<span class="wfv">'+(r.keep!=null?fmt(r.keep):'–')+'</span>'
           +'<span class="wfv">'+(r.ord==null?'–':r.ord<0?'<em class="q b">Count</em>':r.ord>0?'<em class="q r">'+r.ord+'</em>':'<em class="q g">0</em>')+'</span></div>'
           +(ed?'<div class="wfed" hidden><p>In stock now: about <b>'+fmt(r.oh)+'</b>'+(r.cnt?' · last count '+esc(r.cnt.n)+(r.cnt.at?' on '+esc(r.cnt.at):''):'')+'</p>'
-            +'<label>Shelf count<input type="number" inputmode="numeric" min="0" max="9999" placeholder="Count"></label>'
+            +'<label>'+(r.lbl||'Shelf count')+'<input type="number" inputmode="numeric" min="0" max="9999" placeholder="Count"></label>'
             +'<div class="wfk"><span>Keep</span><button type="button" class="wfm" aria-label="Keep one less">−</button><b>'+(r.keep!=null?r.keep:0)+'</b><button type="button" class="wfp" aria-label="Keep one more">+</button></div>'
             +'<div class="wfb"><button type="button" class="wfs">Save</button><button type="button" class="wfx">Cancel</button></div><small class="wfmsg" hidden></small></div>':'')}).join('')
         +'</div></details>'});
@@ -307,11 +322,11 @@
         +'<span class="wfv">'+(r.keep!=null?fmt(r.keep):'–')+'</span>'
         +'<span class="wfv">'+(r.ord==null?'–':r.ord<0?'<em class="q b">Count</em>':r.way?'<em class="q g">On way</em>':r.ord>0?'<em class="q r">'+r.ord+'</em>':'<em class="q g">0</em>')+'</span></div>'
         +(ed?'<div class="wfed" hidden><p>In stock now: <b>'+(r.oh==null?'not counted yet':fmt(r.oh))+'</b>'+(r.cnt?' · last count '+esc(r.cnt.n)+(r.cnt.at?' on '+esc(r.cnt.at):''):'')+'</p>'
-          +'<label>Shelf count<input type="number" inputmode="numeric" min="0" max="9999" placeholder="Count"></label>'
+          +'<label>'+(r.lbl||'Shelf count')+'<input type="number" inputmode="numeric" min="0" max="9999" placeholder="Count"></label>'
           +'<div class="wfk"><span>Keep</span><button type="button" class="wfm" aria-label="Keep one less">−</button><b>'+(r.keep!=null?r.keep:0)+'</b><button type="button" class="wfp" aria-label="Keep one more">+</button></div>'
           +'<div class="wfb"><button type="button" class="wfs">Save</button><button type="button" class="wfx">Cancel</button></div>'+(r.note?'<small class="wfnote">'+esc(r.note)+'</small>':'')+'<small class="wfmsg" hidden></small></div>':'')};
     const xlist=(title,intro,groups,head,sec)=>{const tot=groups.reduce((t,[,rs])=>{rs.forEach(r=>{if(r.ord>0){t.n+=r.ord;t.k++}});return t},{n:0,k:0});
-      return '<h2 class="wfh">'+title+'</h2><p>'+intro+(o.canCount?' Tap a row to change its count or its Keep number.':'')+'</p>'
+      return (title?'<h2 class="wfh">'+title+'</h2><p>'+intro+(o.canCount?' Tap a row to change its count or its Keep number.':'')+'</p>':'')
         +(tot.n?totRow(tot):'')
         +(sec?'<h3 class="wsec">'+esc(sec[0])+'</h3><p>'+esc(sec[1])+'</p>':'')
         +groups.map(([g,rs])=>{const nOrd=rs.reduce((t,r)=>t+(r.ord>0?r.ord:0),0);
@@ -341,13 +356,17 @@
       const rt={};r2.forEach(([st,[q]])=>{const t=(rt[st]||={n:0,k:0});t.n+=q;t.k++});
       retailCards=byStore(ret).map(([s,rs])=>'<details class="wmore wfam"><summary>'+esc(s)+'<span class="q wfn">'+rt[s].n+' to order</span></summary><div>'+storeCard(s,[totRow(rt[s])].concat(rs),s===ASK?'No store saved for these yet.':(STORE_NOTE[s]||''))+'</div></details>')
         .concat(cnt.length?[storeCard('Count First',cnt.map(x=>x[1]),'Paired Plus shows a wrong count. Count the shelf, then order if it’s low.')]:[]);}
-    const shelfList=Object.keys(shelfG).length?xlist('On Retail Shelf','Every product on the shelf, by brand. Tap a brand to open it. <b>In stock</b> is what Paired Plus shows right now. <b>Keep</b> is how many we want on the shelf (3 of each, unless you change it). <b>To order</b> is how many to buy to get back to that number.',
+    const shelfList=Object.keys(shelfG).length?xlist('On Retail Shelf','Every product on the retail shelf, by brand. Count only what is on the shelf here. Products in the back go on the Backbar list. Tap a brand to open it. <b>In stock</b> is what Paired Plus shows right now. <b>Keep</b> is how many we want on the shelf (3 of each, unless you change it). <b>To order</b> is how many to buy to get back to that number.',
       Object.keys(shelfG).sort((a,b)=>a.localeCompare(b)).map(b=>[b,shelfG[b].sort((x,y)=>x.nm.localeCompare(y.nm,'en',{sensitivity:'base'}))]),'Product'):'';
-    const backList=xlist('Backbar Products','Products we use on guests, not sold on the shelf. <b>In stock</b> is the last count. <b>Keep</b> is how many we always want (3 of each, unless you change it). <b>To order</b> is how many to buy to get back to that number.',
-      SINK.map(([br,items])=>[br,items.map(i=>{const id=br+'|'+i,c=C['k:'+id],k=C['kk:'+id],oh=c?+c.n:null,keep=k?+k.n:BACK_KEEP;   /* Alexandra, Nov 28 2026: keep 3 of each on backbar */
+    const bkRow=(br,i)=>{const id=br+'|'+i,c=C['k:'+id],k=C['kk:'+id],oh=c?+c.n:null,keep=k?+k.n:BACK_KEEP;   /* Alexandra, Nov 28 2026: keep 3 of each on backbar */
         const wq=wayQty(br+' '+i),o0=keep==null||oh==null?null:Math.max(0,keep-oh),o1=o0>0?Math.max(0,o0-wq):o0;   /* on-the-way rule (Nov 28 2026) */
-        return {nm:i,pk:SINK_PINK.test(i)?'pk':'bk',sub:[c&&c.at?'counted '+c.at:'not counted yet',wq&&o0>0?Math.min(wq,o0)+' on the way':''].filter(Boolean).join(' · '),oh,keep,ord:o1,way:!!wq&&o0>0&&o1===0,cid:'k:'+id,kid:'kk:'+id,cnt:c}})]),'Product',
-      ['Wash Station Backbar','The big backbar-size shampoos and conditioners we use at the wash station.']);   /* Alexandra, Nov 28 2026: "its own wash station backbar" */
+        return {nm:i,pk:SINK_PINK.test(i)?'pk':'bk',lbl:'Backbar count',sub:[c&&c.at?'counted '+c.at:'not counted yet',wq&&o0>0?Math.min(wq,o0)+' on the way':''].filter(Boolean).join(' · '),oh,keep,ord:o1,way:!!wq&&o0>0&&o1===0,cid:'k:'+id,kid:'kk:'+id,cnt:c}};
+    const bxG=backExtra(((D&&D.shelf)||[]).map(r=>[r[0],r[1],r[2],r[3]]),C).map(([b,is])=>[b,is.map(i=>bkRow(b,i))]);
+    const bwG=SINK.map(([br,items])=>[br,items.map(i=>bkRow(br,i))]);
+    const bbN=bwG.concat(bxG).reduce((t,[,rs])=>t+rs.filter(r=>r.ord>0).length,0);
+    const backList=xlist('Backbar Products','Products we use on guests in the back, counted apart from the retail shelf. <b>In stock</b> is the last backbar count. <b>Keep</b> is how many we always want (3 of each, unless you change it). <b>To order</b> is how many to buy to get back to that number.',
+      bwG,'Product',['Wash Station Backbar','The big backbar-size shampoos and conditioners we use at the wash station.'])   /* Alexandra, Nov 28 2026: "its own wash station backbar" */
+      +(bxG.length?xlist('','',bxG,'Product',['Styling & More','The same products we sell, kept in the back for guests: styling products, treatments and the rest. Count only what is in the back here. Shelf counts go on the Retail list.']):'');
     /* Alexandra, Nov 28 2026: each store's color list starts closed, showing the store and its total; tap + to open it */
     const backCards=byStore(back).filter(([s])=>!(countFirst&&/recount/i.test(s))).map(([s,rs])=>'<details class="wmore wfam"><summary>'+esc(s)+(backTot[s]?'<span class="q wfn">'+backTot[s].n+' to order</span>':'')+'</summary><div>'+storeCard(s,(backTot[s]?[totRow(backTot[s])]:[]).concat(rs.map(r=>typeof r==='string'?r:crow(r.cnt,'Count the shelf and back room'))).concat(prices.filter(p=>String(p[1]).toLowerCase()===s.toLowerCase()).map(([i,,p])=>row(i,'Best price here',p,'g'))))+'</div></details>');
     /* On The Way: one card per order */
@@ -372,9 +391,10 @@
     let h=css+'<div class="wto"><div><h1>What To Order</h1><p>'+(D&&D.asOf?'Retail from the inventory report dated '+esc(String(D.asOf).replace(/,\s*\d{4}$/,''))+'. ':'')
       +(R&&R.week?'Color from the week of '+esc(R.week)+'. ':'')+'A new report comes in every week, so Monday is the day to order.</p></div>'
       +'<div class="wpick" role="group" aria-label="Choose a list">'+btn('retail','Retail',ret.length+cnt.length,'for the shelf')
-      +btn('back','Color & Backbar',backN,'color and supplies')+btn('way','On The Way',Object.keys(ords).length,Object.keys(ords).length===1?'order':'orders')+'</div>'
+      +btn('bb','Backbar',bbN,'wash station and styling')+btn('back','Color',backN,'color and supplies')+btn('way','On The Way',Object.keys(ords).length,Object.keys(ords).length===1?'order':'orders')+'</div>'
       +v('retail',loading||(retailCards.length?'<p>Grouped by where we buy it. Open the store and order the amount shown.</p>'+retailCards.join(''):'<p>Nothing to reorder this week.</p>')+(D?shelfList:''))
-      +v('back',noColor||(upd+countFirst+(backCards.length?'<p>Suggested from this week’s color report. Check the shelf and back room first, and only order what we really don’t have.</p>'+backCards.join(''):'<p>Nothing on this week’s color order list.</p>')+ohCard+backList))
+      +v('back',noColor||(upd+countFirst+(backCards.length?'<p>Suggested from this week’s color report. Check the shelf and back room first, and only order what we really don’t have.</p>'+backCards.join(''):'<p>Nothing on this week’s color order list.</p>')+ohCard))
+      +v('bb',backList)
       +v('way',(wayCards.length?'<p>From the order emails in info@. Don’t order these again. When a box comes in, tap Got It and receive it in Paired Plus. An order also leaves this list on its own once its normal delivery time has passed.</p>'+wayCards.join(''):'<p>Nothing on the way right now.</p>')+gotSec)
       +(o.countsHint?'<p>'+esc(o.countsHint)+'</p>':'');
     if(window.Ordering) h+='<details class="wmore"><summary>All Stores, Logins &amp; Amazon Lists</summary><div>'+Ordering.html(o.mode||'full',prices,o.logins).replace(/<h1>Ordering<\/h1>/,'')+'</div></details>';
@@ -477,5 +497,5 @@
     if(go) window.open(go,'_blank','noopener');
     (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(text):Promise.reject()).then(done,()=>{m.textContent='Couldn’t copy on this device. Here is the list:\n'+text;m.style.whiteSpace='pre-line';m.hidden=false});
   });
-  window.WhatToOrder=Object.assign(window.WhatToOrder||{},{html,storeOf,arrives,SINK,SINK_PINK,snap,restore,WASH_RE});
+  window.WhatToOrder=Object.assign(window.WhatToOrder||{},{html,storeOf,arrives,SINK,SINK_PINK,snap,restore,WASH_RE,backExtra,sinkOf});
 })();
