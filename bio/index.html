@@ -126,6 +126,7 @@ select.input{background:transparent url("data:image/svg+xml,%3Csvg xmlns='http:/
   <div class="field"><label for="school">Where did you train?</label><input class="input" id="school" placeholder="Like your beauty school or academy"></div>
   <div class="field"><label for="certs">Special training or certifications <span class="opt">(optional)</span></label><textarea class="input" id="certs" rows="2" placeholder="Like Brazilian Blowout, extensions, or a color class"></textarea></div>
   <div class="field"><label for="chair">What’s it like in your chair?</label><textarea class="input" id="chair" rows="2" placeholder="Like relaxed and chatty. We talk through your goals first."></textarea></div>
+  <div class="field"><label for="love">What do you love most about your job?</label><textarea class="input" id="love" rows="2" placeholder="Like the moment a guest sees the mirror and smiles"></textarea></div>
   <div class="field"><label for="guest">Your perfect guest</label><textarea class="input" id="guest" rows="2" placeholder="Like someone who wants easy color that grows out pretty"></textarea></div>
   <div class="field"><label for="why">Why do you love beauty? <span class="opt">(optional)</span></label><textarea class="input" id="why" rows="2" placeholder="One or two sentences in your own words"></textarea></div>
 </section>
@@ -208,7 +209,7 @@ $('#f').addEventListener('submit',async e=>{
   if(!check(step))return;
   if(step<LAST){show(step+1);return}
   const d={action:'staffBioStart',first:v('first'),last:v('last'),goesBy:v('goesBy'),roles:roles(),years:v('years'),
-    known:v('known'),favService:v('favService'),product:v('product'),why:v('why'),fun:v('fun'),words:v('words'),school:v('school'),certs:v('certs'),chair:v('chair'),guest:v('guest'),
+    known:v('known'),favService:v('favService'),product:v('product'),why:v('why'),fun:v('fun'),words:v('words'),school:v('school'),certs:v('certs'),chair:v('chair'),love:v('love'),guest:v('guest'),
     ig:v('ig'),ok:document.querySelector('input[name=ok]:checked').value,website:v('website')};
   const b=$('#go'),bar=$('#bar');b.disabled=true;b.textContent='SENDING…';bar.hidden=false;
   try{
