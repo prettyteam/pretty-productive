@@ -5,7 +5,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Taffeta · Meet The Team</title>
 <meta property="og:title" content="Meet The Team">
-<meta property="og:description" content="Tell us about you! A few fun questions for your Taffeta bio. About 3 minutes.">
+<meta property="og:description" content="Tell us about you! A few fun questions for your Taffeta bio. About 5 minutes.">
 <meta property="og:site_name" content="Taffeta Salon &amp; Spa">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://prettyteam.taffetadesign.com/bio/">
@@ -99,11 +99,11 @@ select.input{background:transparent url("data:image/svg+xml,%3Csvg xmlns='http:/
   <img class="logo" src="../g/logo.png" alt="Taffeta Salon and Spa" width="360" height="360">
   <h1>Meet The&nbsp;Team</h1>
   <div class="rule"></div>
-  <p class="lede" id="lede">We love showing you off! Answer a few fun questions so we can share your story with our guests. It takes about 3&nbsp;minutes.</p>
+  <p class="lede" id="lede">We love showing you off! Answer a few fun questions so we can share your story with our guests. It takes about 5&nbsp;minutes.</p>
 </div>
 
-<div class="steps" aria-hidden="true"><i></i><i></i><i></i></div>
-<span class="eyebrow" id="stepNo">STEP 1 OF 3</span>
+<div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<span class="eyebrow" id="stepNo">STEP 1 OF 4</span>
 
 <form id="f" novalidate autocomplete="on">
 <section class="step card" data-step="1">
@@ -121,16 +121,25 @@ select.input{background:transparent url("data:image/svg+xml,%3Csvg xmlns='http:/
 </section>
 
 <section class="step card" data-step="2" hidden>
+  <h2>Your&nbsp;Career</h2>
+  <p class="hint" style="margin:-8px 0 0;text-align:center">This helps guests get to know who they’re booking with. Skip any that don’t fit&nbsp;you.</p>
+  <div class="field"><label for="school">Where did you train?</label><input class="input" id="school" placeholder="Like your beauty school or academy"></div>
+  <div class="field"><label for="certs">Special training or certifications <span class="opt">(optional)</span></label><textarea class="input" id="certs" rows="2" placeholder="Like Brazilian Blowout, extensions, or a color class"></textarea></div>
+  <div class="field"><label for="chair">What’s it like in your chair?</label><textarea class="input" id="chair" rows="2" placeholder="Like relaxed and chatty. We talk through your goals first."></textarea></div>
+  <div class="field"><label for="guest">Your perfect guest</label><textarea class="input" id="guest" rows="2" placeholder="Like someone who wants easy color that grows out pretty"></textarea></div>
+  <div class="field"><label for="why">Why do you love beauty? <span class="opt">(optional)</span></label><textarea class="input" id="why" rows="2" placeholder="One or two sentences in your own words"></textarea></div>
+</section>
+
+<section class="step card" data-step="3" hidden>
   <h2>The Fun&nbsp;Stuff</h2>
   <div class="field"><label for="known">What are you known for?</label><textarea class="input" id="known" rows="2" placeholder="Like lived-in blondes, glowing skin, or soft glam"></textarea></div>
   <div class="field"><label for="favService">Your favorite service to do</label><input class="input" id="favService" placeholder="Like balayage or a hydrating facial"></div>
   <div class="field"><label for="product">A product you can’t live without <span class="opt">(optional)</span></label><input class="input" id="product" placeholder="Like K18 or Oribe Gold Lust"></div>
-  <div class="field"><label for="why">Why do you love beauty? <span class="opt">(optional)</span></label><textarea class="input" id="why" rows="2" placeholder="One or two sentences in your own words"></textarea></div>
   <div class="field"><label for="fun">A fun fact about you</label><textarea class="input" id="fun" rows="2" placeholder="Like I have a pet bunny or I’ve been to 10 countries"></textarea></div>
   <div class="field"><label for="words">3 words your guests would use for you <span class="opt">(optional)</span></label><input class="input" id="words" placeholder="Like warm, honest, creative"></div>
 </section>
 
-<section class="step card" data-step="3" hidden>
+<section class="step card" data-step="4" hidden>
   <h2>Your Photo And&nbsp;OK</h2>
   <div class="slot"><div class="row"><div><b>Your favorite photo of you</b><small>A clear, happy photo. Up to 3. <span class="opt">(optional)</span></small></div>
     <label class="add">+ ADD<input type="file" accept="image/*" multiple id="pics"></label></div><div class="thumbs" id="thumbs"></div></div>
@@ -151,7 +160,7 @@ select.input{background:transparent url("data:image/svg+xml,%3Csvg xmlns='http:/
 <script>
 (function(){
 const $=s=>document.querySelector(s), clean=v=>String(v||'').trim();
-const LAST=3; let step=1;
+const LAST=4; let step=1;
 const ROLES=[['Hair Stylist','Hair Stylist'],['Colorist','Colorist'],['Esthetician','Esthetician'],['Makeup Artist','Makeup Artist'],
   ['Lash Artist','Lash Artist'],['Bridal Artist','Bridal Artist'],['Associate','Associate'],['Front Desk','Front Desk Coordinator'],['Other','Other']];
 $('#roles').innerHTML=ROLES.map(([t,v])=>`<label><input type="checkbox" name="role" value="${v}"><span>${t}</span></label>`).join('');
@@ -177,13 +186,13 @@ const v=id=>clean($('#'+id).value);
 const roles=()=>[...document.querySelectorAll('input[name=role]:checked')].map(i=>i.value==='Other'?v('roleOther'):i.value).filter(Boolean);
 function bad(msg,id){$('#err').textContent=msg;if(id)$('#'+id).focus();return false}
 function check(n){
-  const need={1:[['first','your first name'],['last','your last name']],2:[['known','what you are known for'],['favService','your favorite service'],['fun','a fun fact']],3:[]}[n];
+  const need={1:[['first','your first name'],['last','your last name']],2:[],3:[['known','what you are known for'],['favService','your favorite service'],['fun','a fun fact']],4:[]}[n];
   for(const [id,l] of need)if(!v(id))return bad('Please add '+l+'.',id);
   if(n===1){
     if(!roles().length)return bad(document.querySelector('input[name=role][value=Other]').checked?'Please type what you do.':'Please pick what you do.');
     if(!v('years'))return bad('Please pick your years in beauty.','years');
   }
-  if(n===3&&!document.querySelector('input[name=ok]:checked'))return bad('Please pick if we can post your bio.');
+  if(n===4&&!document.querySelector('input[name=ok]:checked'))return bad('Please pick if we can post your bio.');
   return true;
 }
 /** Photos shrink to 1800px JPEG so they send fast from a phone. */
@@ -199,7 +208,7 @@ $('#f').addEventListener('submit',async e=>{
   if(!check(step))return;
   if(step<LAST){show(step+1);return}
   const d={action:'staffBioStart',first:v('first'),last:v('last'),goesBy:v('goesBy'),roles:roles(),years:v('years'),
-    known:v('known'),favService:v('favService'),product:v('product'),why:v('why'),fun:v('fun'),words:v('words'),
+    known:v('known'),favService:v('favService'),product:v('product'),why:v('why'),fun:v('fun'),words:v('words'),school:v('school'),certs:v('certs'),chair:v('chair'),guest:v('guest'),
     ig:v('ig'),ok:document.querySelector('input[name=ok]:checked').value,website:v('website')};
   const b=$('#go'),bar=$('#bar');b.disabled=true;b.textContent='SENDING…';bar.hidden=false;
   try{
