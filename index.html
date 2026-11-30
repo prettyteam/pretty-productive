@@ -642,8 +642,8 @@ details.days summary::-webkit-details-marker{display:none}
 <script src="g/ordering.js?v=5"></script>
 <script src="g/bride-links.js?v=1"></script>
 <script src="g/tcal.js?v=2"></script>
-<script src="g/inventory.js?v=5"></script>
-<script src="g/whattoorder.js?v=47"></script>
+<script src="g/inventory.js?v=6"></script>
+<script src="g/whattoorder.js?v=48"></script>
 <link rel="stylesheet" href="g/rx.css?v=9">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="briefing/icons/employee-experience-180.png">
@@ -2203,7 +2203,10 @@ function retailName(br,item){
   if(sz) n+=' '+sz+(/^\d+(\.\d+)?$/.test(sz)?'oz':'');
   return n||item;
 }
+/* Nov 30 2026 (Alexandra): liters, 33 oz sizes and refills are backbar (counted on Shampoo Sink), so they're left off the Retail tab */
 function invRetail(R0,merged,check){
+  const WR=window.WhatToOrder&&WhatToOrder.WASH_RE;
+  if(WR) R0=R0.filter(r=>!WR.test(String(r[1]||'')));
   const {rows:R,pairs}=retailMerge(R0);
   check=(check||[]).filter(([br,x])=>!pairs.some(([b,k,d])=>b===br&&x.includes(k)&&x.includes(d)));
   const groups={}; R.forEach(r=>(groups[r[0]]||=[]).push(r));
