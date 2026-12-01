@@ -206,7 +206,17 @@ body.dk-home .head{display:none}
 .hpages{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;max-width:300px;width:100%;margin:0 auto}
 .hpages button{all:unset;cursor:pointer;font-family:var(--serif,"Lora"),Georgia,serif;font-size:17px;color:#555250;padding:8px}
 .hpages .n{margin-left:8px}
-#send[data-page],#after[data-page]{border:0;padding:0}
+#send[data-page],#after[data-page],#blast[data-page]{border:0;padding:0}
+.bl{background:#fff;border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px}
+.bl h3{margin:0;font-family:var(--serif,"Lora"),Georgia,serif;font-size:19px;font-weight:500;color:#121212}
+.bl .blmsg{margin:0;font-size:14px;line-height:1.5;background:#faf8f3;padding:12px;border:1px solid var(--line);white-space:pre-wrap}
+.bl .bl-g{display:flex;flex-direction:row;flex-wrap:wrap;min-height:0;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.bl .bl-g .bl-who{flex:1 1 100%;font-size:15px}.bl .bl-g .bl-who small{display:block;color:#6b6762;font-size:12.5px}
+.bl .bl-g.bl-dn .bl-who{color:#8a8580;text-decoration:line-through}
+.bl button,.bl a.bt{font:inherit;font-size:13px;padding:8px 12px;border:1px solid #2b2a28;background:#fff;color:#121212;cursor:pointer;text-decoration:none}
+.bl button.ok{background:#121212;color:#fff}
+.blpast{display:flex;flex-direction:column;gap:8px}.blpast select{padding:10px;font:inherit;border:1px solid #2b2a28;background:#fff}
+.blnone{margin:0;color:#6b6762;font-size:14px}
 </style>
 </head><body>
 <style>/* Front Desk sign-in code (Alexandra, Nov 27 2026, Ashley B's ask): the app asks for her own code when it opens and
@@ -330,6 +340,9 @@ body.dk-locked{overflow:hidden}
     <button class="btn" id="alOff" hidden style="background:transparent;color:var(--brown);border:1px solid var(--brown)">Turn off alerts</button>
     <p class="status" id="alSt" style="margin:0"></p>
   </div>
+</details>
+<details class="more send" id="blast"><summary>Send to Guest Flash Sale Blast +</summary>
+  <div class="list" id="blastList"></div>
 </details>
 <details class="more send" id="send"><summary>Send a link to a guest +</summary>
   <div class="list" id="sendList"></div>
@@ -547,10 +560,10 @@ function guideView(){
 const DESK_PEOPLE=['Adriana','Alexandra','Amanda','Angelina','Ashley','Carolyn','Flower','Isabella','Kat'];   // Rose is listed as Flower   // who works the desk (Alexandra, Oct 17 2026)
 const NAME_PICS=['adriana','alexandra','amanda','ashley','carolyn'];
 const DESK_GROUPS=[['Guest Requests',['G|C']],['Consultations',['G|K']],['Profiles & Home Care',['G|P','G|R','G|H']],['To Do',['T|C']],['Send to a Guest',['S|C']],['What To Order',['O|C']],['Inventory',['I|C']],['Desk Guide',['D|C','K|C','C|C','B|C']]];
-const DESK_LABEL={'H|C':'Home','G|C':'Guest Requests','G|K':'Consultations','G|P':'Profiles','G|R':'RX Cards','G|H':'Home Care','T|C':'To Do','S|C':'Send a Link or Aftercare','O|C':'What To Order','I|C':'Inventory','D|C':'Desk Guide','K|C':'Call Coach','C|C':'Cleaning','B|C':'Keep Busy'};
+const DESK_LABEL={'H|C':'Home','G|C':'Guest Requests','G|K':'Consultations','G|P':'Profiles','G|R':'RX Cards','G|H':'Home Care','T|C':'To Do','S|C':'Send a Link, Aftercare or Sale Blast','O|C':'What To Order','I|C':'Inventory','D|C':'Desk Guide','K|C':'Call Coach','C|C':'Cleaning','B|C':'Keep Busy'};
 let HOME_OPEN='';
 function deskGo(k){const [a,t]=k.split('|');area=a;if(a==='G')tab=t;store.set('desk-tab',tab);HOME_OPEN='';render();scrollTo(0,0);if(window.TopNav)TopNav.check()}
-function deskCount(k){const n=id=>Number(($('#'+id)||{}).textContent)||0;return {'G|C':n('nC'),'G|K':n('nK'),'G|P':n('nP'),'G|R':n('nR'),'G|H':n('nH'),'T|C':todoCount()}[k]||0}
+function deskCount(k){const n=id=>Number(($('#'+id)||{}).textContent)||0;return {'G|C':n('nC'),'G|K':n('nK'),'G|P':n('nP'),'G|R':n('nR'),'G|H':n('nH'),'T|C':todoCount(),'S|C':blastOpen()}[k]||0}
 function deskHome(){
   const who=store.get('desk-who'), first=who, k=first.toLowerCase(), ph=who?store.get('desk-photo:'+who):'';
   const today=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
@@ -587,7 +600,8 @@ function render(){
   document.querySelector('.tabs').style.display=g?'':'none';
   $('#dhome').hidden=!home;
   ['.runbar','#alerts'].forEach(q=>{const el=$(q);if(el)el.style.display=home?'':'none'});
-  ['#send','#after'].forEach(q=>{const el=$(q);if(el){el.style.display=send?'':'none';if(send){el.open=true;el.dataset.page='1'}else delete el.dataset.page}});
+  ['#blast','#send','#after'].forEach(q=>{const el=$(q);if(el){el.style.display=send?'':'none';if(send){el.open=true;el.dataset.page='1'}else delete el.dataset.page}});
+  if(send)blastDraw();
   $('#body').style.display=home||send?'none':'';
   const body=g?guests():home||send?'':area==='T'?todoView():area==='D'?guideView():area==='K'?'<div id="ccDesk"></div>':area==='C'?cleanView():area==='O'?orderDesk():area==='I'?invDesk():busyView();
   if(!g)guests();
@@ -731,9 +745,9 @@ async function load(){
     const r=await fetch(window.TAFFETA_ENDPOINT+'?key='+encodeURIComponent(KEY)+'&t='+Date.now(),{cache:'no-store'});
     const j=await r.json();
     if(!j.ok){if(j.error==='key')lockView();return}
-    data={concierge:j.concierge||[],consult:j.consult||[],profiles:j.profiles||[],todo:j.todo||[],regimen:j.regimen||[],rx:j.rx||[],seen:j.seen||{}};showTodo(Array.isArray(j.todo));lastOk=Date.now();deskDing();
+    data={concierge:j.concierge||[],consult:j.consult||[],profiles:j.profiles||[],todo:j.todo||[],regimen:j.regimen||[],rx:j.rx||[],seen:j.seen||{},blast:j.blast||[]};showTodo(Array.isArray(j.todo));lastOk=Date.now();deskDing();
     const np=Object.keys(pending).length;
-    for(const k in pending){const [row,at]=k.split(':');const all=[...data.concierge,...data.consult,...data.profiles,...(data.todo||[]),...(data.regimen||[])];const m=all.find(x=>String(x.row)===row&&String(x.at)===at);if(m&&m.status===pending[k])delete pending[k]}
+    for(const k in pending){const [row,at]=k.split(':');const all=[...data.concierge,...data.consult,...data.profiles,...(data.todo||[]),...(data.regimen||[]),...(data.blast||[])];const m=all.find(x=>String(x.row)===row&&String(x.at)===at);if(m&&m.status===pending[k])delete pending[k]}
     /* Nov 30 2026: the 30-second check only redraws the page when something really changed */
     const raw=JSON.stringify(j); if(raw!==LOADRAW||np||Date.now()-LOADAT>10*60000){LOADRAW=raw;LOADAT=Date.now();render()}
   }catch(e){}
@@ -830,13 +844,50 @@ function demo(){const n=Date.now(),m=60000;return{concierge:[
   {row:3,id:'d2',at:n-30*m,artist:'Joanna',guest:'Cora',kind:'Hair',day:new Date().toISOString().slice(0,10),budget:250,totals:[240,310],next:'8–10 weeks',desk:'Opened'}],
  regimen:[{row:2,at:n-6*m,artist:'Carolyn',guest:'Jessica Smith',kind:'Skincare',summary:'Lait VIP O2, Lotion P50W, Sérum Biosensible, Crème Hydravits, Masque VIP O2',
    data:JSON.stringify({guest:'Jessica Smith',services:['Facial','Dermaplaning'],type:'Rosacea / sensitive',picks:[{n:'Biologique Recherche Lait VIP O2',how:'Smooth over dry face and neck with fingertips and massage for 1–2 minutes. Remove with a damp cloth or cotton pads.',when:'AM & PM'},{n:'Biologique Recherche Lotion P50W',how:'After cleansing, soak a cotton pad and sweep over face, neck and chest, upward and outward. A light tingle is normal. Do not rinse.',when:'AM & PM'},{n:'Biologique Recherche Masque VIP O2',how:'Apply an even layer to clean skin, avoiding the eyes. Leave on 10–15 minutes, then rinse with lukewarm water.',when:'Once a week'}],notes:['Wear SPF 30+ every morning and reapply every 2 hours outdoors'],own:'',next:'4 weeks',nextDate:'',msg:'Your skin did so well today!'}),status:'New'}],
- profiles:[{row:3,at:n-20*m,first:'Maya',last:'Patel',phone:'(609) 555-0117',email:'maya@example.com',birthday:'March 14',address:'12 Maple Ave, Hammonton, NJ 08037',allergies:'Sensitive to ammonia',notes:'Prefers a quiet visit',changes:'New address and email',texts:'Yes',status:'New'}]}}
+ profiles:[{row:3,at:n-20*m,first:'Maya',last:'Patel',phone:'(609) 555-0117',email:'maya@example.com',birthday:'March 14',address:'12 Maple Ave, Hammonton, NJ 08037',allergies:'Sensitive to ammonia',notes:'Prefers a quiet visit',changes:'New address and email',texts:'Yes',status:'New'}],
+ blast:[{row:2,at:n-60*m,blast:'Facial Flash Sale',msg:'Taffeta Spa: FACIAL FLASH SALE! Sample message.',guest:'Sample Guest',phone:'(609) 555-0101',how:'Got the Textedly text',status:'Sent'},{row:3,at:n-60*m,blast:'Facial Flash Sale',msg:'',guest:'Sample Home',phone:'(609) 555-0102',how:'Home phone: call',status:'To send'},{row:4,at:n-40*864e5,blast:'Small Business Saturday',msg:'Shop small with us today!',guest:'Past Guest',phone:'(609) 555-0103',how:'',status:'Sent'}]}}
 
 const LINKS=[
  {t:'Customer profile',u:'https://prettyteam.taffetadesign.com/profile/',m:'Hi from Taffeta Salon & Spa! Please take a minute to update your profile so check-in is smooth and we can send you birthday surprises: '},
  {t:'Client experience (concierge)',u:'https://prettyteam.taffetadesign.com/concierge/',m:'Welcome to Taffeta! Settle in and tell us what you would love, like a drink, a snack or something to keep you comfy, and we will bring it right over: '},
  {t:'Complimentary consultation',u:'https://prettyteam.taffetadesign.com/consultation/',m:'Hi from Taffeta Salon & Spa! Share your goals and your artist will send you a personal plan and estimate before your visit: '}];
 acMount($('#afterList'));
+/* Guest sale blasts (Alexandra, Dec 1 2026): when a sale text goes out, the guests booked that day go on a list here
+   (Guest Blasts tab of the Sheet). The desk copies the message and texts or calls each guest, then taps Mark sent.
+   When every guest is marked, the blast moves to Past blasts, picked by month from a drop-down. */
+let BL_MONTH='';
+function blastGroups(){const gs=[];(data.blast||[]).forEach(r=>{const day=new Date(r.at).toDateString(), id=(r.blast||'Sale blast')+'|'+day;
+  let g=gs.find(x=>x.id===id);if(!g)gs.push(g={id,name:r.blast||'Sale blast',at:r.at,msg:'',rows:[]});if(!g.msg&&r.msg)g.msg=r.msg;g.rows.push(r)});
+  gs.forEach(g=>{g.rows.sort((a,b)=>a.row-b.row);g.open=g.rows.some(r=>st(r)!=='Sent')});return gs.sort((a,b)=>b.at-a.at)}
+function blastOpen(){return (data.blast||[]).filter(r=>st(r)!=='Sent').length}
+function blastCard(g,past){const d=new Date(g.at).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  const left=g.rows.filter(r=>st(r)!=='Sent').length;
+  return `<div class="bl"><span class="lbl">${esc(d)}${past?'':` · ${left} left to send`}</span><h3>${esc(g.name)}</h3>
+  <p class="blmsg">${esc(g.msg)}</p>${past?'':`<div><button type="button" data-blc="msg" data-g="${esc(g.id)}">Copy message</button></div>`}
+  ${g.rows.map(r=>{const s=st(r), dn=s==='Sent', ph=String(r.phone||'').replace(/\D/g,'');
+    return `<div class="bl-g${dn?' bl-dn':''}"><span class="bl-who">${esc(r.guest)}<small>${esc(r.phone)}${r.how?' · '+esc(r.how):''}</small></span>${past?'':`
+      <button type="button" data-blc="ph" data-p="${esc(r.phone)}">Copy number</button>
+      ${ph?`<a class="bt" href="sms:+1${ph}&body=${encodeURIComponent(g.msg)}">Text</a><a class="bt" href="tel:+1${ph}">Call</a>`:''}
+      <button type="button" class="${dn?'ok':''}" data-bls="${dn?'To send':'Sent'}" data-r="${r.row}" data-a="${r.at}">${dn?'Sent ✓':'Mark sent'}</button>`}</div>`}).join('')}</div>`}
+function blastDraw(){const box=$('#blastList');if(!box)return;const gs=blastGroups(), open=gs.filter(g=>g.open), past=gs.filter(g=>!g.open);
+  const months=[...new Set(past.map(g=>{const t=new Date(g.at);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')}))];
+  if(BL_MONTH&&!months.includes(BL_MONTH))BL_MONTH='';
+  const mName=m=>new Date(m+'-15').toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  let h=open.length?open.map(g=>blastCard(g,false)).join(''):'<p class="blnone">No sale blasts to send right now. Done ones are saved below.</p>';
+  if(months.length)h+=`<div class="blpast"><span class="lbl">Past blasts</span><select id="blMonth" aria-label="Pick a month"><option value="">Pick a month</option>${months.map(m=>`<option value="${m}"${m===BL_MONTH?' selected':''}>${esc(mName(m))}</option>`).join('')}</select>
+    ${BL_MONTH?past.filter(g=>{const t=new Date(g.at);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')===BL_MONTH}).map(g=>blastCard(g,true)).join(''):''}</div>`;
+  box.innerHTML=h;const sel=$('#blMonth');if(sel)sel.onchange=()=>{BL_MONTH=sel.value;blastDraw()}}
+$('#blastList').addEventListener('click',async e=>{
+  const c=e.target.closest('button[data-blc]');
+  if(c){const g=blastGroups().find(x=>x.id===c.dataset.g), txt=c.dataset.blc==='ph'?c.dataset.p:(g?g.msg:'');
+    try{await navigator.clipboard.writeText(txt)}catch(_){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(__){}t.remove()}
+    const old=c.textContent;c.textContent='Copied ✓';c.classList.add('ok');setTimeout(()=>{c.textContent=old;c.classList.remove('ok')},1800);return}
+  const b=e.target.closest('button[data-bls]');
+  if(b){pending[b.dataset.r+':'+b.dataset.a]=b.dataset.bls;blastDraw();render();
+    if(!DEMO&&window.TAFFETA_ENDPOINT&&KEY)fetch(window.TAFFETA_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({type:'status',key:KEY,tab:'blast',row:Number(b.dataset.r),at:Number(b.dataset.a),status:b.dataset.bls})}).then(()=>setTimeout(load,2500)).catch(()=>{})}
+});
+
 $('#sendList').innerHTML=LINKS.map((l,i)=>`<div class="item"><b>${esc(l.t)}</b><p>${esc(l.m+l.u)}</p><div class="b"><button data-c="${i}" data-w="m">Copy message</button><button data-c="${i}" data-w="u">Copy link only</button></div></div>`).join('');
 $('#sendList').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-c]');if(!b)return;

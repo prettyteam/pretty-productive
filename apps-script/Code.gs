@@ -37,7 +37,11 @@ const TABS = {
   regimen: { name: 'Home Care PDFs',
     headers: ['Received', 'Artist', 'Guest', 'Kind', 'Products', 'Regimen (app data)', 'Status', 'Sent at'],
     keys:    ['at', 'artist', 'guest', 'kind', 'summary', 'data', 'status', 'sentAt'],
-    statuses: ['New', 'Sent'] }
+    statuses: ['New', 'Sent'] },
+  blast: { name: 'Guest Blasts',   // Dec 1 2026: guests booked on a sale day; the desk texts or calls each one (desk/ Send page)
+    headers: ['Received', 'Blast', 'Message', 'Guest', 'Phone', 'How', 'Status', 'Sent at'],
+    keys:    ['at', 'blast', 'msg', 'guest', 'phone', 'how', 'status', 'sentAt'],
+    statuses: ['To send', 'Sent'] }
 };
 
 /** Run once from the editor (▶ Run) to set up both tabs. */
@@ -73,7 +77,7 @@ function doGet(e) {
   if (p.inv) return json_(invReport_());   // weekly Inventory report (Inventory.gs)
   if (p.stock) return json_({ ok: true, stock: stock_() });   // shelf counts (What To Order > Count These First)
   consultRemindEnsure_();   // switches on the 24-hour booking reminder (ConsultRemind.gs)
-  return json_({ ok: true, now: Date.now(), concierge: rows_(TABS.concierge, 2), consult: rows_(TABS.consult, 60), profiles: rows_(TABS.profile, 60), todo: todoRows_(), regimen: rows_(TABS.regimen, 14), rx: rxDeskList_(21), seen: deskSeen_() });
+  return json_({ ok: true, now: Date.now(), concierge: rows_(TABS.concierge, 2), consult: rows_(TABS.consult, 60), profiles: rows_(TABS.profile, 60), todo: todoRows_(), regimen: rows_(TABS.regimen, 14), rx: rxDeskList_(21), seen: deskSeen_(), blast: rows_(TABS.blast, 400) });
 }
 
 function doPost(e) {
@@ -143,7 +147,7 @@ function setStatus_(d) {
   sh.getRange(row, t.keys.indexOf('status') + 1).setValue(d.status);
   if (d.tab === 'concierge') sh.getRange(row, t.keys.indexOf('handledAt') + 1).setValue(d.status === 'Done' ? new Date() : '');
   if (d.tab === 'todo') sh.getRange(row, t.keys.indexOf('doneAt') + 1).setValue(d.status === 'Done' ? new Date() : '');
-  if (d.tab === 'regimen') sh.getRange(row, t.keys.indexOf('sentAt') + 1).setValue(d.status === 'Sent' ? new Date() : '');
+  if (d.tab === 'regimen' || d.tab === 'blast') sh.getRange(row, t.keys.indexOf('sentAt') + 1).setValue(d.status === 'Sent' ? new Date() : '');
   if (d.tab === 'profile') {   // the Front Desk page hides Updated profiles 2 days after this time
     const c = t.keys.indexOf('updatedAt') + 1;
     if (sh.getRange(1, c).getValue() !== 'Updated at') sh.getRange(1, c).setValue('Updated at').setFontWeight('bold');
