@@ -59,8 +59,11 @@
     /* Alexandra, Dec 1 2026: no At a Glance on the Front Desk (it only repeated the other sections) */
     if(!opts.desk) h+=sec('At a Glance',null,'<p>'+n(G.products)+' retail products and '+n(G.units)+' units on the shelf. '+n(G.out)+' items are out of stock and still selling, '+n(G.low)+' are low (under 4 weeks), and there are '+n(G.reorder)+' reorder suggestions. '
       +plural(n(G.negative),'item')+' show a negative count and '+plural(n(G.noCost),'product')+' are missing a cost in Paired Plus.</p>',true);
+    /* Alexandra, Dec 1 2026: "change where it says ON ORDER to SHELF COUNT": on the Front Desk the Shelf Count list (by store,
+       a count box on every row) takes the On Order spot; what's on the way is in What To Order > On The Way */
+    if(opts.desk&&opts.shelf) h+=opts.shelf;
     const oo=D.onOrder||[];
-    if(oo.length){const by={};oo.forEach(o=>(by[o[1]+'|'+o[2]+'|'+o[0]]||=[]).push(o));
+    if(oo.length&&!opts.desk){const by={};oo.forEach(o=>(by[o[1]+'|'+o[2]+'|'+o[0]]||=[]).push(o));
       h+=sec('On Order',oo.length,'<p>Already ordered, from the order emails in info@. Each item drops off once it’s received, or three weeks after the order. When a box comes in, receive it in Paired Plus so the counts catch up.</p>'
         +Object.keys(by).map(k=>{const [st,num,d]=k.split('|'),its=by[k];return '<h3>'+esc(st)+' · '+esc(day(d))+(num?' · #'+esc(num):'')+(its[0][5]&&its[0][5]!=='Ordered'?' · '+esc(its[0][5]):'')+'</h3>'+its.map(o=>row(o[3],'',o[4]?'Qty '+o[4]:'','g')).join('')}).join(''),true);}
     /* Alexandra, Dec 1 2026: the Front Desk uses the What To Order square for all ordering, so no Reorder List there */
