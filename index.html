@@ -642,8 +642,8 @@ details.days summary::-webkit-details-marker{display:none}
 <script src="g/ordering.js?v=5"></script>
 <script src="g/bride-links.js?v=1"></script>
 <script src="g/tcal.js?v=2"></script>
-<script src="g/inventory.js?v=5"></script>
-<script src="g/whattoorder.js?v=46"></script>
+<script src="g/inventory.js?v=6"></script>
+<script src="g/whattoorder.js?v=49"></script>
 <link rel="stylesheet" href="g/rx.css?v=9">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="briefing/icons/employee-experience-180.png">
@@ -2203,7 +2203,10 @@ function retailName(br,item){
   if(sz) n+=' '+sz+(/^\d+(\.\d+)?$/.test(sz)?'oz':'');
   return n||item;
 }
+/* Nov 30 2026 (Alexandra): liters, 33 oz sizes and refills are backbar (counted on Shampoo Sink), so they're left off the Retail tab */
 function invRetail(R0,merged,check){
+  const WR=window.WhatToOrder&&WhatToOrder.WASH_RE;
+  if(WR) R0=R0.filter(r=>!WR.test(String(r[1]||'')));
   const {rows:R,pairs}=retailMerge(R0);
   check=(check||[]).filter(([br,x])=>!pairs.some(([b,k,d])=>b===br&&x.includes(k)&&x.includes(d)));
   const groups={}; R.forEach(r=>(groups[r[0]]||=[]).push(r));
@@ -2255,16 +2258,20 @@ const SINK=(window.WhatToOrder&&WhatToOrder.SINK)||[
   ['Davines',['NouNou Shampoo','NouNou Conditioner']],
   ['Brazilian Blowout',['Smoothing Shampoo','Smoothing Conditioner','Step 1 Cleanse Shampoo']]];
 /* Alexandra, Nov 30 2026: shampoos and conditioners in pink, every other backbar product in black (same as What To Order) */
-const SINK_PINK=(window.WhatToOrder&&WhatToOrder.SINK_PINK)||/shampoo|conditioner/i;
-function invSink(){
+const SINK_PINK=(window.WhatToOrder&&WhatToOrder.SINK_PINK)||/^(?!.*dry sh)(?=.*(shampoo|conditioner))/i;
+/* Alexandra for Rose, Nov 30 2026: backbar styling products (same products as retail, kept in the back) are counted here too,
+   under Styling & More, apart from the retail shelf counts (WhatToOrder.backExtra) */
+function invSink(R){
   const rows=[], out=[];
-  SINK.forEach(([br,items],gi)=>{
+  const W=window.WhatToOrder, extra=W&&W.backExtra?W.backExtra((R||[]).map(r=>[r[0],r[1],r[6],r[7]]),(HUB.data&&HUB.data.stock)||{}):[];
+  SINK.map(g=>g.concat('w')).concat(extra.map(g=>g.concat('x'))).forEach(([br,items,part],gi)=>{
+    if(part==='x'&&!out.some(e=>e.dataset&&e.dataset.sx)){const t=h('h2',{style:'margin:18px 0 0;font-size:20px'},'Styling & More');t.dataset.sx='1';t.dataset.nosearch='1';out.push(t,h('p',{class:'soft',style:'font-size:13.5px;margin:0','data-nosearch':'1'},'The same products we sell, kept in the back for guests. Count only what is in the back here. Shelf counts go on Retail shelf counts.'))}
     const gid='invk'+gi, ids=items.map(i=>'k:'+br+'|'+i);
     const els=items.map(i=>{const e=h('div',{class:'lrow','data-grp':gid},h('span',{},h('b',{style:'color:'+(SINK_PINK.test(i)?'#a8486a':'#121212')},i),h('small',{},br+' · backbar'),stockBox('k:'+br+'|'+i,br+' '+i,null)));
       e.dataset.q=(br+' '+i).toLowerCase(); rows.push(e); return e});
-    out.push(invGroup(gid,'k|'+br,br,null,els,ids));
+    out.push(invGroup(gid,'k|'+br+(part==='x'?'|x':''),br,null,els,ids));
   });
-  return [h('p',{class:'soft',style:'font-size:13.5px;margin:0'},'Type how many bottles or tubs are at the shampoo sinks and in the back. It saves on its own.'),
+  return [h('p',{class:'soft',style:'font-size:13.5px;margin:0'},'Backbar only: type how many are at the shampoo sinks and in the back. It saves on its own. Shelf counts go on Retail shelf counts.'),
     invSearch('Search a brand or product',rows),invAll(),...out];
 }
 /* Weekly Report sub-tab (Oct 29 2026): the Retail Inventory Report from Drive via the desk script, same as the Front Desk's Inventory page (g/inventory.js) */
@@ -2284,9 +2291,9 @@ function invView(){
   invLoad();
   const sub=S.invt||'week';
   const head=h('div',{},h('span',{class:'lbl'},'Just for you'),h('h1',{style:'font-size:28px'},'Inventory'));
-  const tabs=h('div',{class:'dtabs',role:'tablist'},[['week','Weekly Report'],['sink','Shampoo Sink'],['back','Backbar counts'],['retail','Retail counts'],['report','Color report'],['merch','Hi Pretty merch']].concat(S.mine.spa?[['spa','Spa supplies & cost']]:[]).map(([k,l])=>h('button',{role:'tab','aria-current':String(sub===k),onclick:()=>{S.invt=k;render();window.scrollTo(0,0)}},l)));
+  const tabs=h('div',{class:'dtabs',role:'tablist'},[['week','Weekly Report'],['sink','Backbar products'],['retail','Retail shelf counts'],['back','Color counts'],['report','Color report'],['merch','Hi Pretty merch']].concat(S.mine.spa?[['spa','Spa supplies & cost']]:[]).map(([k,l])=>h('button',{role:'tab','aria-current':String(sub===k),onclick:()=>{S.invt=k;render();window.scrollTo(0,0)}},l)));
   if(sub==='week') return [h('div',{class:'hub'},head,tabs,...weekReport())];
-  if(sub==='sink') return [h('div',{class:'hub'},head,tabs,...invSink())];
+  if(sub==='sink') return [h('div',{class:'hub'},head,tabs,...invSink(INV.data&&INV.data.retail))];
   if(!INV.data) return [h('div',{class:'hub'},head,tabs,h('p',{class:'dmsg'},INV.err?'Couldn’t open this right now. Check your signal and try again.':'Opening…'))];
   const D=INV.data;
   const body=sub==='spa'&&S.mine.spa?invSpa():sub==='back'?invBackbar(D.backbar):sub==='retail'?invRetail(D.retail,D.merged,D.check):sub==='merch'?invMerch(D.retail):invReport(D.report);
@@ -2462,8 +2469,13 @@ if(window.WhatToOrder)WhatToOrder.gotIt=async(date,store,num)=>{
   if(WREP.d&&WREP.d.onOrder) WREP.d.onOrder=WREP.d.onOrder.filter(q=>!(q[0]===date&&q[1]===store&&q[2]===num));
 };
 if(window.WhatToOrder)WhatToOrder.saveCount=async(id,item,n)=>{
-  const st=S.mine.staff, r=await fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'stock',id,item,n,slug:st.slug,t:st.t})});
-  const j=await r.json(); if(!j.ok) throw new Error('no'); (HUB.data.stock||={})[id]={n};
+  /* Nov 30 2026: gives up after 25 seconds instead of saying "Saving…" forever */
+  const st=S.mine.staff, ac=new AbortController(), to=setTimeout(()=>ac.abort(),25000), stock=HUB.data&&(HUB.data.stock||={}), was=stock&&stock[id];
+  if(stock) stock[id]={n,at:'just now'};   // shows right away, even if the page redraws mid-save
+  try{
+  const r=await fetch(API(),{method:'POST',signal:ac.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'stock',id,item,n,slug:st.slug,t:st.t})}).finally(()=>clearTimeout(to));
+  const j=await r.json(); if(!j.ok) throw new Error('no');
+  }catch(e){if(stock){if(was)stock[id]=was;else delete stock[id]} throw e}
 };
 function skinView(){
   const p=S.mine.skin;

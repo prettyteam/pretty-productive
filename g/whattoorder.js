@@ -38,6 +38,21 @@
       'Frizz Shield','Flash Blowout','Conceal and Tame Wand','Glass Hair']]];
   const ASK='Ask Alex Where To Order';
   const WASH_RE=/^(?=.*(shampoo|shmapoo|cond(itioner|itione)?\b))(?=.*(33(\.8)? ?oz|^33|liter|litre|\b1 ?l\b|refill))/i;
+  /* Alexandra for Rose, Nov 30 2026: "can our backbar styling products be where you have the BACKBAR shampoos/conditioners".
+     Backbar = the Wash Station list (SINK) + every hair product we carry on the shelf, counted again for the back room
+     (same products as retail, own counts 'k:Brand|Item', Keep 3). A shelf name that is a Wash Station product (Oribe Goldlust
+     Repair And Restore Shampoo = Gold Lust Shampoo) counts under its Wash Station row, so nothing shows twice. */
+  const HAIR_BR=/^(aluram|brazilian blowout|davines|hot like me|igk|k18|kenra|olaplex|oribe|rossano ferretti)/i;
+  const BACK_SKIP=/travel|\bsets?\b|holiday|collection|\bduo\b|\bkit\b|parfum|perfume|hand (wash|nail|cr[eè]me|cream)|showerhead|filter|brush|dryer|\biron\b|straightener|curl id|\b(1\.6|1\.69|1\.7|0\.5)(?!\d)|\b2 ?(oz|fl)\b/i;
+  const lw=t=>String(t).toLowerCase().replace(/\(tub\)/g,'').replace(/magnif\w*/g,'magnif');
+  const sinkOf=(br,it)=>{if(/dry sh/i.test(it))return null;const L=(SINK.find(([b])=>b===br)||[0,[]])[1],t=lw(it);
+    return L.find(x=>lw(x).split(/\s+/).filter(w=>w&&w!=='and').every(w=>t.includes(w)))||null};
+  /* rows: [brand, item, on hand, sold this year]; C: saved counts. Returns [[brand,[items]]] for the Styling & More section. */
+  const backExtra=(rows,C)=>{C=C||{};const g={},add=(b,i)=>{(g[b]||=[]);if(g[b].indexOf(i)<0)g[b].push(i)};
+    (rows||[]).forEach(([br,it,oh,ytd])=>{br=String(br||'');it=String(it||'');if(!HAIR_BR.test(br)||WASH_RE.test(it)||BACK_SKIP.test(it)||NO_REORDER.test(br+' '+it)||sinkOf(br,it))return;
+      if(!(+oh>0)&&!(+ytd>0)&&!C['k:'+br+'|'+it])return;add(br,it)});
+    Object.keys(C).forEach(k=>{if(k.slice(0,2)!=='k:')return;const [br,it]=k.slice(2).split('|');if(!it||(SINK.find(([b])=>b===br)||[0,[]])[1].indexOf(it)>=0)return;add(br,it)});
+    return Object.keys(g).sort((a,b)=>a.localeCompare(b)).map(b=>[b,g[b].sort((x,y)=>x.localeCompare(y,'en',{sensitivity:'base'}))])};
   const SHELF_KEEP=3, BACK_KEEP=3;   /* Alexandra, Nov 28 2026: "3 on retail shelf as desired amt to keep in stock and then we need 3 on backbar" */
   const storeOf=t=>{const m=STORE_OF.find(([re])=>re.test(t));return m?m[1]:ASK};
   const n=x=>Number(x)||0;
@@ -62,7 +77,7 @@
     +'.wto .wcbtn{cursor:pointer;border:0;font-family:inherit;min-height:36px}.wto .wcin{display:flex;gap:6px;flex:none}.wto .wcin[hidden],.wto .cdone[hidden]{display:none}'
     +'.wto .wcin input{width:72px;font:inherit;font-size:18px;padding:6px 8px;border:1px solid var(--ink,#121212);border-radius:6px}.wto .wcsave{font:inherit;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;background:var(--ink,#121212);color:#fff;border:0;border-radius:6px;padding:0 12px;cursor:pointer}'
     +'.wto .cdone{color:#2f5d46!important;font-weight:600}.wto .wbr{margin:12px 0 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--green,#2f5d46)}.wto .wc.err .cdone{color:#8a2a22!important}'
-    +'.wto .wfr{display:grid;grid-template-columns:1fr 64px 46px 64px;gap:6px;align-items:center;padding:9px 0;border-top:1px solid var(--line,#e2ded5);font-size:14px}.wto .wfr>span:first-child{min-width:0}.wto .wfr small{display:block;color:var(--soft,#5f5b55);font-size:12px}.wto .wfr .wfv{text-align:center;font-family:var(--display,Georgia,serif);font-size:18px;line-height:1.1}.wto .wfr .wfv em{font-style:normal;font-family:inherit;font-size:13px;display:inline-block;min-width:30px;padding:3px 8px}.wto .wfhd{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft,#5f5b55);padding:6px 0;border-top:0}.wto .wfhd span:not(:first-child){text-align:center;white-space:nowrap}'+'.wto .wtot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 8px;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.04);font-size:14px;font-weight:600}.wto .wtot small{display:block;font-weight:400;font-size:12px;color:var(--soft,#5f5b55)}.wto .wtot b{font-family:var(--display,Georgia,serif);font-size:24px;font-weight:400}'+'.wto .wfe{cursor:pointer}.wto .wfe:focus-visible{outline:2px solid currentColor;outline-offset:2px}.wto .wfe[aria-expanded=true]{background:rgba(0,0,0,.03)}.wto .wfed{padding:10px 0 14px;font-size:14px}.wto .wfed p{margin:0 0 10px}.wto .wfed label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.wto .wfed input{width:120px;font:inherit;padding:8px 10px;border:1px solid var(--line,#e2ded5);border-radius:8px;background:#fff}.wto .wfk{display:flex;align-items:center;gap:12px;margin-bottom:12px}.wto .wfk span{flex:1}.wto .wfk b{font-family:var(--display,Georgia,serif);font-size:20px;min-width:28px;text-align:center}.wto .wfk button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#e2ded5);background:#fff;font-size:20px;line-height:1;color:inherit}.wto .wfb{display:flex;gap:10px}.wto .wfb button{flex:1;padding:10px;border-radius:8px;font:inherit;font-weight:600;border:1px solid var(--ink,#2b2722)}.wto .wfs{background:var(--ink,#2b2722);color:#fff}.wto .wfx{background:transparent;color:inherit}.wto .wfmsg{display:block;margin-top:8px;color:var(--soft,#5f5b55)}.wto .wfnote{display:block;margin-top:8px;font-size:12.5px;color:var(--soft,#5f5b55)}.wto .wfed.err .wfmsg{color:#8a2a22}'+'.wto .wfam>summary{gap:10px}.wto .wfam .wfn{margin-left:auto;font-size:10.5px;padding:3px 9px}.wto .wfam .wfn+*{margin-left:0}.wto .wfam>summary:has(.wfn):after{margin-left:0}.wto .wfo b{color:#8a2a22}.wto .wfh{margin-top:8px}.wto .wfill{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.wto .wfc{flex:1 1 140px;font:inherit;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;cursor:pointer;border-radius:6px;padding:12px;min-height:44px;background:var(--ink,#121212);color:#fff;border:1px solid var(--ink,#121212)}.wto .wfcc{background:none;color:var(--ink,#121212)}.wto .wfcm{flex-basis:100%;font-size:13px;color:var(--soft,#5f5b55)}.wto .wfr b.wpk{color:#a8486a}.wto .wfr b.wbk{color:#121212}.wto .wsec{margin:10px 0 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}'
+    +'.wto .wfr{display:grid;grid-template-columns:1fr 64px 46px 64px;gap:6px;align-items:center;padding:9px 0;border-top:1px solid var(--line,#e2ded5);font-size:14px}.wto .wfr>span:first-child{min-width:0}.wto .wfr small{display:block;color:var(--soft,#5f5b55);font-size:12px}.wto .wfr .wfv{text-align:center;font-family:var(--display,Georgia,serif);font-size:18px;line-height:1.1}.wto .wfr .wfv em{font-style:normal;font-family:inherit;font-size:13px;display:inline-block;min-width:30px;padding:3px 8px}.wto .wfhd{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft,#5f5b55);padding:6px 0;border-top:0}.wto .wfhd span:not(:first-child){text-align:center;white-space:nowrap}'+'.wto .wtot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 8px;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.04);font-size:14px;font-weight:600}.wto .wtot small{display:block;font-weight:400;font-size:12px;color:var(--soft,#5f5b55)}.wto .wtot b{font-family:var(--display,Georgia,serif);font-size:24px;font-weight:400}'+'.wto .wfe{cursor:pointer}.wto .wfe:focus-visible{outline:2px solid currentColor;outline-offset:2px}.wto .wfe[aria-expanded=true]{background:rgba(0,0,0,.03)}.wto .wfed{padding:10px 0 14px;font-size:14px}.wto .wfed p{margin:0 0 10px}.wto .wfed label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.wto .wfed input{width:120px;font:inherit;padding:8px 10px;border:1px solid var(--line,#e2ded5);border-radius:8px;background:#fff}.wto .wfk{display:flex;align-items:center;gap:12px;margin-bottom:12px}.wto .wfk span{flex:1}.wto .wfk b{font-family:var(--display,Georgia,serif);font-size:20px;min-width:28px;text-align:center}.wto .wfk button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#e2ded5);background:#fff;font-size:20px;line-height:1;color:inherit}.wto .wfb{display:flex;gap:10px}.wto .wfb button{flex:1;padding:10px;border-radius:8px;font:inherit;font-weight:600;border:1px solid var(--ink,#2b2722)}.wto .wfs{background:var(--ink,#2b2722);color:#fff}.wto .wfx{background:transparent;color:inherit}.wto .wfmsg{display:block;margin-top:8px;color:var(--soft,#5f5b55)}.wto .wfnote{display:block;margin-top:8px;font-size:12.5px;color:var(--soft,#5f5b55)}.wto .wfed.err .wfmsg{color:#8a2a22}'+'.wto .wfam>summary{gap:10px}.wto .wfam .wfn{margin-left:auto;font-size:10.5px;padding:3px 9px}.wto .wfam .wfn+*{margin-left:0}.wto .wfam>summary:has(.wfn):after{margin-left:0}.wto .wfo b{color:#8a2a22}.wto .wfh{margin-top:8px}.wto .wfill{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.wto .wfc{flex:1 1 140px;font:inherit;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;cursor:pointer;border-radius:6px;padding:12px;min-height:44px;background:var(--ink,#121212);color:#fff;border:1px solid var(--ink,#121212)}.wto .wfcc{background:none;color:var(--ink,#121212)}.wto .wfcm{flex-basis:100%;font-size:13px;color:var(--soft,#5f5b55)}.wto .wfr small.wfsv{color:var(--soft,#5f5b55);font-style:italic}.wto .wfr b.wpk{color:#a8486a}.wto .wfr b.wbk{color:#121212}.wto .wsec{margin:10px 0 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}'
     +'.wto .wpick button:focus-visible,.wto .wst a:focus-visible{outline:2px solid var(--gold,#4a3426);outline-offset:2px}</style>';
   /* not used at Taffeta, never on a list (Alexandra, Nov 2 2026) */
   const NOUSE=/color\s*renew|6n\s*@\s*gb/i;
@@ -116,7 +131,11 @@
   let view='retail';
   /* Alexandra, Nov 30 2026: "can all the shampoos and conditioners be in a color pink and all the backbar retail products be listed in black?"
      Backbar lists: shampoo and conditioner names in pink (a deeper Hi Pretty rose so it reads, 4.9:1 on ivory); masks, foams and the rest in black. */
-  const SINK_PINK=/shampoo|conditioner/i;
+  const SINK_PINK=/^(?!.*dry sh)(?=.*(shampoo|conditioner))/i;
+  /* Alexandra, Nov 30 2026 ("being in the wrong places and colors and why it was asking us to update in computer"):
+     red names on the On Retail Shelf list looked like the pink backbar shampoo color, so retail shelf names are black now
+     (the red To order number still shows what's low). Liters, 33 oz sizes and refills are backbar (WASH_RE): they stay off
+     every retail list and off the Paired Plus "fix the count" notes in this app, the Inventory page and Rose's Retail tab. */
   /* Nov 30 2026 (Alexandra: "every time we edit the counts for the backbar shampoo list it takes us back to main menu"):
      the app redraws this page now and then (new data, coming back to the app), and every brand closed again, the edit box
      went away and the page jumped to the top. Open brands are remembered here (OPEN) and put back open on every redraw,
@@ -124,6 +143,7 @@
   const OPEN=new Set();
   document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.wk){if(d.open)OPEN.add(d.dataset.wk);else OPEN.delete(d.dataset.wk)}},true);
   const rkey=r=>(r.dataset.cid||r.dataset.fid||'')+'|'+(r.dataset.nm||'');
+  const findRow=r=>{if(r.isConnected)return r;const k=rkey(r);return [...document.querySelectorAll('.wfe')].find(e=>rkey(e)===k)||null};
   function snap(root){root=root||document;const a=document.activeElement,out=[];
     root.querySelectorAll('.wfed:not([hidden])').forEach(ed=>{const r=ed.previousElementSibling;if(!r||!r.classList.contains('wfe'))return;const i=ed.querySelector('input'),b=ed.querySelector('.wfk b'),m=ed.querySelector('.wfmsg');
       out.push({k:'e:'+rkey(r),v:i?i.value:'',keep:b?b.textContent:null,f:!!i&&a===i,msg:m&&!m.hidden?m.textContent:''})});
@@ -145,7 +165,7 @@
     o=o||{};
     let D=o.inv;const R=o.report, I=window.Inventory;
     /* Products we don't carry (Alexandra, Nov 28 2026: "remove the davines dry texture spray ... we dont carry that") */
-    if(D&&Array.isArray(D.reorder))D=Object.assign({},D,{reorder:D.reorder.filter(r=>!NO_REORDER.test(r.slice(0,2).join(' ')))});
+    if(D&&Array.isArray(D.reorder))D=Object.assign({},D,{reorder:D.reorder.filter(r=>!NO_REORDER.test(r.slice(0,2).join(' '))&&!WASH_RE.test(String(r[1]||'')))});
     const oo=(D&&D.onOrder)||[];
     /* RULE (Alexandra, Nov 28 2026: "set a rule so all that auto adjusts when something is on the way"): anything On The Way
        comes off every To order number on its own: store lists, color, Full Color List, retail shelf and backbar.
@@ -285,7 +305,7 @@
           +'<span class="wfv">'+(r.keep!=null?fmt(r.keep):'–')+'</span>'
           +'<span class="wfv">'+(r.ord==null?'–':r.ord<0?'<em class="q b">Count</em>':r.ord>0?'<em class="q r">'+r.ord+'</em>':'<em class="q g">0</em>')+'</span></div>'
           +(ed?'<div class="wfed" hidden><p>In stock now: about <b>'+fmt(r.oh)+'</b>'+(r.cnt?' · last count '+esc(r.cnt.n)+(r.cnt.at?' on '+esc(r.cnt.at):''):'')+'</p>'
-            +'<label>Shelf count<input type="number" inputmode="numeric" min="0" max="9999" placeholder="Count"></label>'
+            +'<label>'+(r.lbl||'Shelf count')+'<input type="number" inputmode="numeric" min="0" max="9999" placeholder="Count"></label>'
             +'<div class="wfk"><span>Keep</span><button type="button" class="wfm" aria-label="Keep one less">−</button><b>'+(r.keep!=null?r.keep:0)+'</b><button type="button" class="wfp" aria-label="Keep one more">+</button></div>'
             +'<div class="wfb"><button type="button" class="wfs">Save</button><button type="button" class="wfx">Cancel</button></div><small class="wfmsg" hidden></small></div>':'')}).join('')
         +'</div></details>'});
@@ -302,11 +322,11 @@
         +'<span class="wfv">'+(r.keep!=null?fmt(r.keep):'–')+'</span>'
         +'<span class="wfv">'+(r.ord==null?'–':r.ord<0?'<em class="q b">Count</em>':r.way?'<em class="q g">On way</em>':r.ord>0?'<em class="q r">'+r.ord+'</em>':'<em class="q g">0</em>')+'</span></div>'
         +(ed?'<div class="wfed" hidden><p>In stock now: <b>'+(r.oh==null?'not counted yet':fmt(r.oh))+'</b>'+(r.cnt?' · last count '+esc(r.cnt.n)+(r.cnt.at?' on '+esc(r.cnt.at):''):'')+'</p>'
-          +'<label>Shelf count<input type="number" inputmode="numeric" min="0" max="9999" placeholder="Count"></label>'
+          +'<label>'+(r.lbl||'Shelf count')+'<input type="number" inputmode="numeric" min="0" max="9999" placeholder="Count"></label>'
           +'<div class="wfk"><span>Keep</span><button type="button" class="wfm" aria-label="Keep one less">−</button><b>'+(r.keep!=null?r.keep:0)+'</b><button type="button" class="wfp" aria-label="Keep one more">+</button></div>'
           +'<div class="wfb"><button type="button" class="wfs">Save</button><button type="button" class="wfx">Cancel</button></div>'+(r.note?'<small class="wfnote">'+esc(r.note)+'</small>':'')+'<small class="wfmsg" hidden></small></div>':'')};
     const xlist=(title,intro,groups,head,sec)=>{const tot=groups.reduce((t,[,rs])=>{rs.forEach(r=>{if(r.ord>0){t.n+=r.ord;t.k++}});return t},{n:0,k:0});
-      return '<h2 class="wfh">'+title+'</h2><p>'+intro+(o.canCount?' Tap a row to change its count or its Keep number.':'')+'</p>'
+      return (title?'<h2 class="wfh">'+title+'</h2><p>'+intro+(o.canCount?' Tap a row to change its count or its Keep number.':'')+'</p>':'')
         +(tot.n?totRow(tot):'')
         +(sec?'<h3 class="wsec">'+esc(sec[0])+'</h3><p>'+esc(sec[1])+'</p>':'')
         +groups.map(([g,rs])=>{const nOrd=rs.reduce((t,r)=>t+(r.ord>0?r.ord:0),0);
@@ -327,7 +347,7 @@
       if(!(ohv>0)&&!(+ytd>0)&&!k)return;   /* none on the shelf and none sold this year: not carried any more (type a Keep to bring one back) */
       const ord0=ohv<0?-1:Math.max(0,keep-ohv), ord=ord0>0?Math.max(0,ord0-wq):ord0;   /* on-the-way rule (Nov 28 2026) */
       (shelfG[br]||=[]).push({br,st:storeOf(br+' '+it),raw:ohv,nm:it,sub:[storeOf(br+' '+it)===ASK?'':storeOf(br+' '+it),wq&&ord0>0?Math.min(wq,ord0)+' on the way':'',+ytd?ytd+' sold this year':''].filter(Boolean).join(' · '),
-        oh:ohv<0?null:ohv,keep,ord,way:!!wq&&ord0>0&&ord===0,wq:ord0>0?Math.min(wq,ord0):0,cid:'r:'+id,kid:'rk:'+id,cnt:c,note:'Fix the count in Paired Plus too, or it goes back with tomorrow’s report.'})});
+        oh:ohv<0?null:ohv,keep,ord,way:!!wq&&ord0>0&&ord===0,wq:ord0>0?Math.min(wq,ord0):0,pk:'bk',cid:'r:'+id,kid:'rk:'+id,cnt:c,note:'Fix the count in Paired Plus too, or it goes back with tomorrow’s report.'})});
     /* the store lists at the top follow the same Keep rule, so both always say the same number to order */
     if(D&&Array.isArray(D.shelf)){const r2=[],c2=[];
       Object.values(shelfG).flat().forEach(x=>{if(x.ord>0)r2.push([x.st,[x.ord,row(x.nm,x.br+' · '+(x.oh||0)+' on hand · keep '+x.keep+(x.wq?' · '+x.wq+' on the way':''),'Order '+x.ord,x.oh?'':'r')]]);
@@ -336,13 +356,17 @@
       const rt={};r2.forEach(([st,[q]])=>{const t=(rt[st]||={n:0,k:0});t.n+=q;t.k++});
       retailCards=byStore(ret).map(([s,rs])=>'<details class="wmore wfam"><summary>'+esc(s)+'<span class="q wfn">'+rt[s].n+' to order</span></summary><div>'+storeCard(s,[totRow(rt[s])].concat(rs),s===ASK?'No store saved for these yet.':(STORE_NOTE[s]||''))+'</div></details>')
         .concat(cnt.length?[storeCard('Count First',cnt.map(x=>x[1]),'Paired Plus shows a wrong count. Count the shelf, then order if it’s low.')]:[]);}
-    const shelfList=Object.keys(shelfG).length?xlist('On Retail Shelf','Every product on the shelf, by brand. Tap a brand to open it. <b>In stock</b> is what Paired Plus shows right now. <b>Keep</b> is how many we want on the shelf (3 of each, unless you change it). <b>To order</b> is how many to buy to get back to that number.',
+    const shelfList=Object.keys(shelfG).length?xlist('On Retail Shelf','Every product on the retail shelf, by brand. Count only what is on the shelf here. Products in the back go on the Backbar list. Tap a brand to open it. <b>In stock</b> is what Paired Plus shows right now. <b>Keep</b> is how many we want on the shelf (3 of each, unless you change it). <b>To order</b> is how many to buy to get back to that number.',
       Object.keys(shelfG).sort((a,b)=>a.localeCompare(b)).map(b=>[b,shelfG[b].sort((x,y)=>x.nm.localeCompare(y.nm,'en',{sensitivity:'base'}))]),'Product'):'';
-    const backList=xlist('Backbar Products','Products we use on guests, not sold on the shelf. <b>In stock</b> is the last count. <b>Keep</b> is how many we always want (3 of each, unless you change it). <b>To order</b> is how many to buy to get back to that number.',
-      SINK.map(([br,items])=>[br,items.map(i=>{const id=br+'|'+i,c=C['k:'+id],k=C['kk:'+id],oh=c?+c.n:null,keep=k?+k.n:BACK_KEEP;   /* Alexandra, Nov 28 2026: keep 3 of each on backbar */
+    const bkRow=(br,i)=>{const id=br+'|'+i,c=C['k:'+id],k=C['kk:'+id],oh=c?+c.n:null,keep=k?+k.n:BACK_KEEP;   /* Alexandra, Nov 28 2026: keep 3 of each on backbar */
         const wq=wayQty(br+' '+i),o0=keep==null||oh==null?null:Math.max(0,keep-oh),o1=o0>0?Math.max(0,o0-wq):o0;   /* on-the-way rule (Nov 28 2026) */
-        return {nm:i,pk:SINK_PINK.test(i)?'pk':'bk',sub:[c&&c.at?'counted '+c.at:'not counted yet',wq&&o0>0?Math.min(wq,o0)+' on the way':''].filter(Boolean).join(' · '),oh,keep,ord:o1,way:!!wq&&o0>0&&o1===0,cid:'k:'+id,kid:'kk:'+id,cnt:c}})]),'Product',
-      ['Wash Station Backbar','The big backbar-size shampoos and conditioners we use at the wash station.']);   /* Alexandra, Nov 28 2026: "its own wash station backbar" */
+        return {nm:i,pk:SINK_PINK.test(i)?'pk':'bk',lbl:'Backbar count',sub:[c&&c.at?'counted '+c.at:'not counted yet',wq&&o0>0?Math.min(wq,o0)+' on the way':''].filter(Boolean).join(' · '),oh,keep,ord:o1,way:!!wq&&o0>0&&o1===0,cid:'k:'+id,kid:'kk:'+id,cnt:c}};
+    const bxG=backExtra(((D&&D.shelf)||[]).map(r=>[r[0],r[1],r[2],r[3]]),C).map(([b,is])=>[b,is.map(i=>bkRow(b,i))]);
+    const bwG=SINK.map(([br,items])=>[br,items.map(i=>bkRow(br,i))]);
+    const bbN=bwG.concat(bxG).reduce((t,[,rs])=>t+rs.filter(r=>r.ord>0).length,0);
+    const backList=xlist('Backbar Products','Products we use on guests in the back, counted apart from the retail shelf. <b>In stock</b> is the last backbar count. <b>Keep</b> is how many we always want (3 of each, unless you change it). <b>To order</b> is how many to buy to get back to that number.',
+      bwG,'Product',['Wash Station Backbar','The big backbar-size shampoos and conditioners we use at the wash station.'])   /* Alexandra, Nov 28 2026: "its own wash station backbar" */
+      +(bxG.length?xlist('','',bxG,'Product',['Styling & More','The same products we sell, kept in the back for guests: styling products, treatments and the rest. Count only what is in the back here. Shelf counts go on the Retail list.']):'');
     /* Alexandra, Nov 28 2026: each store's color list starts closed, showing the store and its total; tap + to open it */
     const backCards=byStore(back).filter(([s])=>!(countFirst&&/recount/i.test(s))).map(([s,rs])=>'<details class="wmore wfam"><summary>'+esc(s)+(backTot[s]?'<span class="q wfn">'+backTot[s].n+' to order</span>':'')+'</summary><div>'+storeCard(s,(backTot[s]?[totRow(backTot[s])]:[]).concat(rs.map(r=>typeof r==='string'?r:crow(r.cnt,'Count the shelf and back room'))).concat(prices.filter(p=>String(p[1]).toLowerCase()===s.toLowerCase()).map(([i,,p])=>row(i,'Best price here',p,'g'))))+'</div></details>');
     /* On The Way: one card per order */
@@ -367,9 +391,10 @@
     let h=css+'<div class="wto"><div><h1>What To Order</h1><p>'+(D&&D.asOf?'Retail from the inventory report dated '+esc(String(D.asOf).replace(/,\s*\d{4}$/,''))+'. ':'')
       +(R&&R.week?'Color from the week of '+esc(R.week)+'. ':'')+'A new report comes in every week, so Monday is the day to order.</p></div>'
       +'<div class="wpick" role="group" aria-label="Choose a list">'+btn('retail','Retail',ret.length+cnt.length,'for the shelf')
-      +btn('back','Color & Backbar',backN,'color and supplies')+btn('way','On The Way',Object.keys(ords).length,Object.keys(ords).length===1?'order':'orders')+'</div>'
+      +btn('bb','Backbar',bbN,'wash station and styling')+btn('back','Color',backN,'color and supplies')+btn('way','On The Way',Object.keys(ords).length,Object.keys(ords).length===1?'order':'orders')+'</div>'
       +v('retail',loading||(retailCards.length?'<p>Grouped by where we buy it. Open the store and order the amount shown.</p>'+retailCards.join(''):'<p>Nothing to reorder this week.</p>')+(D?shelfList:''))
-      +v('back',noColor||(upd+countFirst+(backCards.length?'<p>Suggested from this week’s color report. Check the shelf and back room first, and only order what we really don’t have.</p>'+backCards.join(''):'<p>Nothing on this week’s color order list.</p>')+ohCard+backList))
+      +v('back',noColor||(upd+countFirst+(backCards.length?'<p>Suggested from this week’s color report. Check the shelf and back room first, and only order what we really don’t have.</p>'+backCards.join(''):'<p>Nothing on this week’s color order list.</p>')+ohCard))
+      +v('bb',backList)
       +v('way',(wayCards.length?'<p>From the order emails in info@. Don’t order these again. When a box comes in, tap Got It and receive it in Paired Plus. An order also leaves this list on its own once its normal delivery time has passed.</p>'+wayCards.join(''):'<p>Nothing on the way right now.</p>')+gotSec)
       +(o.countsHint?'<p>'+esc(o.countsHint)+'</p>':'');
     if(window.Ordering) h+='<details class="wmore"><summary>All Stores, Logins &amp; Amazon Lists</summary><div>'+Ordering.html(o.mode||'full',prices,o.logins).replace(/<h1>Ordering<\/h1>/,'')+'</div></details>';
@@ -416,11 +441,17 @@
     if(!noKeep)row.dataset.keep=String(keep);row.dataset.oh=String(oh);v[0].textContent=String(oh);v[1].textContent=noKeep?'–':String(keep);
     v[2].innerHTML=q>0?'<em class="q r">'+q+'</em>':'<em class="q g">0</em>';row.classList.toggle('wfo',q>0);
     ed.classList.remove('err');inp.value='';ed.querySelector('p').innerHTML='In stock now: about <b>'+oh+'</b>'+(cnt!=null?' · counted '+cnt+' just now':'');
-    msg.textContent='Saving…';msg.hidden=false;
+    /* Nov 30 2026 (Alexandra: stuck on "Saving…"): the box closes right away and the row says "saving" until it's done.
+       It used to wait in the open box, and if the page redrew meanwhile that box was a copy that never heard back. */
+    ed.hidden=true;row.setAttribute('aria-expanded','false');msg.hidden=true;
+    const sub=()=>{const r=findRow(row);let s=r&&r.querySelector('.wfsv');if(r&&!s){s=document.createElement('small');s.className='wfsv';r.firstElementChild.appendChild(s)}return s};
+    const say=t=>{const s=sub();if(s)s.textContent=t};
+    say('Saving '+(cnt!=null?cnt:'Keep '+keep)+'…');
     Promise.all([cnt!=null?save(cid,nm,cnt):null,keepCh?save(kid,'Keep: '+nm,keep):null])
-      .then(()=>{msg.textContent='Saved. The order list catches up within the hour.'})
-      .catch(()=>{row.dataset.keep=was.keep;row.dataset.oh=was.oh;v.forEach((x,i)=>{x.innerHTML=was.v[i]});row.classList.toggle('wfo',was.o);ed.querySelector('p').innerHTML=was.p;
-        if(cnt!=null)inp.value=String(cnt);kb.textContent=String(keep);ed.classList.add('err');msg.textContent='Didn’t save. Check the Wi-Fi and tap Save again.'});
+      .then(()=>{say('Saved just now');setTimeout(()=>{const s=sub();if(s&&s.textContent==='Saved just now')s.remove()},4000)})
+      .catch(()=>{const r=findRow(row)||row,e2=r.nextElementSibling,vv=r.querySelectorAll('.wfv');r.dataset.keep=was.keep;r.dataset.oh=was.oh;vv.forEach((x,i)=>{x.innerHTML=was.v[i]});r.classList.toggle('wfo',was.o);
+        say('Didn’t save');if(e2&&e2.classList.contains('wfed')){e2.hidden=false;r.setAttribute('aria-expanded','true');e2.querySelector('p').innerHTML=was.p;
+        const i2=e2.querySelector('input'),k2=e2.querySelector('.wfk b'),m2=e2.querySelector('.wfmsg');if(cnt!=null&&i2)i2.value=String(cnt);if(k2)k2.textContent=String(keep);e2.classList.add('err');if(m2){m2.textContent='Didn’t save. Check the Wi-Fi and tap Save again.';m2.hidden=false}}});
   });
   document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('wfe')){e.preventDefault();e.target.click()}
     else if(e.key==='Enter'&&e.target.closest&&e.target.closest('.wfed')&&e.target.tagName==='INPUT'){e.target.closest('.wfed').querySelector('.wfs').click()}});
@@ -466,5 +497,5 @@
     if(go) window.open(go,'_blank','noopener');
     (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(text):Promise.reject()).then(done,()=>{m.textContent='Couldn’t copy on this device. Here is the list:\n'+text;m.style.whiteSpace='pre-line';m.hidden=false});
   });
-  window.WhatToOrder=Object.assign(window.WhatToOrder||{},{html,storeOf,arrives,SINK,SINK_PINK,snap,restore});
+  window.WhatToOrder=Object.assign(window.WhatToOrder||{},{html,storeOf,arrives,SINK,SINK_PINK,snap,restore,WASH_RE,backExtra,sinkOf});
 })();

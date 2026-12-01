@@ -14,8 +14,8 @@
 <script src="/g/uploader.js?v=1"></script>
 <script src="../g/topnav.js?v=4"></script>
 <script src="../g/ordering.js?v=5"></script>
-<script src="../g/inventory.js?v=5"></script>
-<script src="../g/whattoorder.js?v=46"></script>
+<script src="../g/inventory.js?v=6"></script>
+<script src="../g/whattoorder.js?v=49"></script>
 <script src="../g/jokes.js?v=2"></script>
 <script src="../g/coach.js?v=1"></script>
 <link rel="stylesheet" href="../g/coach.css?v=1">
@@ -628,8 +628,10 @@ if(window.WhatToOrder)WhatToOrder.gotIt=(date,store,num)=>{
 };
 if(window.WhatToOrder)WhatToOrder.saveCount=(id,item,n)=>{
   if(DEMO){(DESKSTOCK||={})[id]={n,by:'Front Desk',at:'just now'};return Promise.resolve()}
-  return fetch(window.TAFFETA_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'deskstock',key:KEY,id,item,n})})
-    .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error('no');(DESKSTOCK||={})[id]={n,by:'Front Desk',at:'just now'}});
+  const ac=new AbortController(), to=setTimeout(()=>ac.abort(),25000);   // Nov 30 2026: no endless "Saving…"
+  const was=DESKSTOCK&&DESKSTOCK[id]; (DESKSTOCK||={})[id]={n,by:'Front Desk',at:'just now'};
+  return fetch(window.TAFFETA_ENDPOINT,{method:'POST',signal:ac.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'deskstock',key:KEY,id,item,n})})
+    .finally(()=>clearTimeout(to)).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error('no')}).catch(e=>{if(was)DESKSTOCK[id]=was;else delete DESKSTOCK[id];throw e});
 };
 /* Inventory (Oct 29 2026): the weekly Retail Inventory Report, read by the desk script from Drive (g/inventory.js draws it) */
 let invD=null,invAt=0,invBusy=false,invErr=false;
