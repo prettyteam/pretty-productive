@@ -56,7 +56,8 @@
     const G=D.glance||{}, date=String(D.asOf||'').replace(/,\s*\d{4}$/,'');
     let h=css+'<div class="ivr">'+head+(opts.desk?'':'<p class="ivsub">'+n(G.reorder)+' To Reorder</p>')
       +'<p>From the Retail Inventory Report dated '+esc(date)+' (Paired Plus). '+(opts.desk?'To see what to order, use the What To Order square. ':'Reorders are suggestions only; nothing is ordered automatically. ')+'A new report comes in every week.</p>';
-    h+=sec('At a Glance',null,'<p>'+n(G.products)+' retail products and '+n(G.units)+' units on the shelf. '+n(G.out)+' items are out of stock and still selling, '+n(G.low)+' are low (under 4 weeks), and there are '+n(G.reorder)+' reorder suggestions. '
+    /* Alexandra, Dec 1 2026: no At a Glance on the Front Desk (it only repeated the other sections) */
+    if(!opts.desk) h+=sec('At a Glance',null,'<p>'+n(G.products)+' retail products and '+n(G.units)+' units on the shelf. '+n(G.out)+' items are out of stock and still selling, '+n(G.low)+' are low (under 4 weeks), and there are '+n(G.reorder)+' reorder suggestions. '
       +plural(n(G.negative),'item')+' show a negative count and '+plural(n(G.noCost),'product')+' are missing a cost in Paired Plus.</p>',true);
     const oo=D.onOrder||[];
     if(oo.length){const by={};oo.forEach(o=>(by[o[1]+'|'+o[2]+'|'+o[0]]||=[]).push(o));
