@@ -368,7 +368,7 @@ function addBios(){
   const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.id='t-bios';b.setAttribute('aria-controls','p-bios');b.setAttribute('aria-selected','false');b.textContent='Staff Bios';tl.append(b);
   const others=[...tl.querySelectorAll('[role=tab]')].filter(x=>x!==b),last=document.getElementById(others[others.length-1].getAttribute('aria-controls'));
   const pn=document.createElement('section');pn.id='p-bios';pn.setAttribute('role','tabpanel');pn.setAttribute('aria-labelledby','t-bios');pn.hidden=true;
-  pn.innerHTML='<p class="lead">Short bios for team posts, written by Claude from each person’s Meet The Team form. Tap Copy and paste it into your post. A red “Ask first” means check with them before posting.</p><div class="bg"></div>';
+  pn.innerHTML='<p class="lead">Short bios for team posts, written by Claude from each person’s Meet The Team form. Tap Copy and paste it into your post.</p><div class="bg"></div>';
   last.after(pn);
   const pick=on=>{others.forEach(x=>{if(on){x.setAttribute('aria-selected','false');const p=document.getElementById(x.getAttribute('aria-controls'));if(p)p.hidden=true}});
     b.setAttribute('aria-selected',on);pn.hidden=!on;try{if(on)localStorage.setItem('hubtab','bios')}catch(e){}};
@@ -381,9 +381,8 @@ function addBios(){
     if(!ids.length){g.innerHTML='<p class="be">No bios yet. They show up here as the team fills out the form.</p>';return}
     ids.forEach(id=>{let o;try{o=JSON.parse(tx['bio:'+id]||'')}catch(e){}if(!o||!o.b)return;
       const p=document.createElement('article');p.className='post';
-      p.innerHTML='<p class="bl"></p><h4></h4><span class="bp"></span><p class="bb"></p><div class="br"><button type="button" class="copy">Copy</button><a class="copy" target="_blank" rel="noopener" hidden>Photos</a><span class="bm" role="status"></span></div>';
+      p.innerHTML='<p class="bl"></p><h4></h4><p class="bb"></p><div class="br"><button type="button" class="copy">Copy</button><a class="copy" target="_blank" rel="noopener" hidden>Photos</a><span class="bm" role="status"></span></div>';
       p.querySelector('.bl').textContent=[o.r,o.at].filter(Boolean).join(' · ');p.querySelector('h4').textContent=o.n||'';
-      const pill=p.querySelector('.bp');if(o.ok==='Yes')pill.textContent='OK To Post';else{pill.textContent='Ask First';pill.classList.add('ask')}
       p.querySelector('.bb').textContent=o.b;
       const a=p.querySelector('a');if(/^https:\/\/drive\.google\.com\//.test(o.ph||'')){a.href=o.ph;a.hidden=false}
       const m=p.querySelector('.bm');p.querySelector('button').onclick=async()=>{try{await navigator.clipboard.writeText(o.b);m.textContent='Copied!'}catch(e){const r=document.createRange();r.selectNodeContents(p.querySelector('.bb'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);m.textContent='Selected. Tap Copy in the menu.'}setTimeout(()=>m.textContent='',2500)};
