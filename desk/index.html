@@ -620,7 +620,7 @@ function orderDesk(){
   if(!window.WhatToOrder)return window.Ordering?Ordering.html('full',null,GUIDE&&GUIDE.ordering):'';
   if(!DEMO)invDesk();
   loadColor(); loadDeskStock();
-  return WhatToOrder.html({inv:DEMO?invDemo():invD,err:invErr,report:DEMO?colorDemo():COLOR,mode:'full',logins:GUIDE&&GUIDE.ordering,countsHint:'Every shelf count is under Inventory.',counts:DESKSTOCK||{},canCount:true});
+  return WhatToOrder.html({inv:DEMO?invDemo():invD,err:invErr,report:DEMO?colorDemo():COLOR,mode:'full',logins:GUIDE&&GUIDE.ordering,countsHint:'To count the retail shelf, tap Retail, then scroll down to On Retail Shelf. Color bottles are counted under Color.',counts:DESKSTOCK||{},canCount:true});
 }
 /* Count These First (Nov 2 2026): the desk types shelf counts right on the color list; saved to the same Stock Counts tab */
 let DESKSTOCK=null,dsAt=0,dsBusy=false;
