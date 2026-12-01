@@ -128,7 +128,7 @@ migrated.sort(key=lambda x: -(x['addedAt'] or 0))
 payload = json.dumps({'html': html, 'files': files, 'migrated': migrated, 'seed': json.load(open(EDITS))}, ensure_ascii=False).encode()
 open(os.path.join(OUT, 'c', 'page.bin'), 'wb').write(seal(payload)); keep.add('page.bin')
 for f in os.listdir(os.path.join(OUT, 'c')):   # drop pictures no longer used
-    if f not in keep and f != 'meta.json': os.remove(os.path.join(OUT, 'c', f))
+    if f not in keep and f not in ('meta.json', 'ig.bin'): os.remove(os.path.join(OUT, 'c', f))
 json.dump(CACHE, open(CACHE_F, 'w'))
 open(os.path.join(OUT, 'c', 'meta.json'), 'w').write(json.dumps({'salt': SALT, 'iter': ITER}))
 print('media', len(files), 'missing', missing[:10], 'page bytes', len(payload))
