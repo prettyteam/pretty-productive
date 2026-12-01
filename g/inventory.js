@@ -54,15 +54,16 @@
     if(!D) return css+'<div class="ivr">'+head+'<p>'+(opts.err?'Couldn’t open the report right now. Check the Wi-Fi and try again.':'Opening the report…')+'</p></div>';
     if(D.error) return css+'<div class="ivr">'+head+'<p>'+(D.error==='none'?'No inventory report yet. It shows here as soon as this week’s report is saved.':'Couldn’t read the report right now. Try again in a few minutes.')+'</p></div>';
     const G=D.glance||{}, date=String(D.asOf||'').replace(/,\s*\d{4}$/,'');
-    let h=css+'<div class="ivr">'+head+'<p class="ivsub">'+n(G.reorder)+' To Reorder</p>'
-      +'<p>From the Retail Inventory Report dated '+esc(date)+' (Paired Plus). Reorders are suggestions only; nothing is ordered automatically. A new report comes in every week.</p>';
+    let h=css+'<div class="ivr">'+head+(opts.desk?'':'<p class="ivsub">'+n(G.reorder)+' To Reorder</p>')
+      +'<p>From the Retail Inventory Report dated '+esc(date)+' (Paired Plus). '+(opts.desk?'To see what to order, use the What To Order square. ':'Reorders are suggestions only; nothing is ordered automatically. ')+'A new report comes in every week.</p>';
     h+=sec('At a Glance',null,'<p>'+n(G.products)+' retail products and '+n(G.units)+' units on the shelf. '+n(G.out)+' items are out of stock and still selling, '+n(G.low)+' are low (under 4 weeks), and there are '+n(G.reorder)+' reorder suggestions. '
       +plural(n(G.negative),'item')+' show a negative count and '+plural(n(G.noCost),'product')+' are missing a cost in Paired Plus.</p>',true);
     const oo=D.onOrder||[];
     if(oo.length){const by={};oo.forEach(o=>(by[o[1]+'|'+o[2]+'|'+o[0]]||=[]).push(o));
       h+=sec('On Order',oo.length,'<p>Already ordered, from the order emails in info@. Each item drops off once it’s received, or three weeks after the order. When a box comes in, receive it in Paired Plus so the counts catch up.</p>'
         +Object.keys(by).map(k=>{const [st,num,d]=k.split('|'),its=by[k];return '<h3>'+esc(st)+' · '+esc(day(d))+(num?' · #'+esc(num):'')+(its[0][5]&&its[0][5]!=='Ordered'?' · '+esc(its[0][5]):'')+'</h3>'+its.map(o=>row(o[3],'',o[4]?'Qty '+o[4]:'','g')).join('')}).join(''),true);}
-    h+=sec('Reorder List',(D.reorder||[]).length,'<p>Biggest first. Enough for about 8 weeks at the current pace.</p>'+(D.reorder||[]).slice().sort((a,b)=>b[6]-a[6]).map(r=>{
+    /* Alexandra, Dec 1 2026: the Front Desk uses the What To Order square for all ordering, so no Reorder List there */
+    if(!opts.desk) h+=sec('Reorder List',(D.reorder||[]).length,'<p>Biggest first. Enough for about 8 weeks at the current pace.</p>'+(D.reorder||[]).slice().sort((a,b)=>b[6]-a[6]).map(r=>{
       const [br,it,oh,ytd,d30,w,q,note]=r, cnt=oh<0||/count/i.test(note||''), oo=onOrder(br+' '+it,D.onOrder);
       return row(it,br+' · '+left(oh,w)+', '+ytd+' sold this year'+(d30?', '+d30+' in the last 30 days':'')+'.'+(oo?' '+ooTxt(oo)+'.':''),oo?'On order':cnt?'Count, then '+q:'Order '+q,oo?'g':cnt?'b':'')}).join(''));
     /* Alexandra, Dec 1 2026: "under out or low can all those things be on a drop down list per category": one closed drop-down per brand */
@@ -70,7 +71,8 @@
      h+=sec('Out or Low',ol.length,'<p>Tap a brand to see what is out or running low.</p>'+Object.keys(g).sort((a,b)=>a.localeCompare(b)).map(b=>{const rs=g[b],out=rs.filter(r=>r[2]==='Out').length;
        return sub('Out or Low|'+b,b,rs.length+(rs.length===1?' item':' items')+(out?' · '+out+' out':''),rs.map(([br,it,st,oh,ytd,w])=>{const oo=onOrder(br+' '+it,D.onOrder);
          return row(it,(st==='Out'?'Out':left(oh,w))+', '+ytd+' sold this year.'+(oo?' '+ooTxt(oo)+'.':''),oo?'On order':st,oo?'g':st==='Out'?'r':'')}).join(''))}).join(''));}
-    h+=sec('Counts to Fix',(D.negative||[]).length,'<p>These sold but were never received, so Paired Plus shows a negative count. Count the shelf, then fix it in Paired Plus (Inventory Adjustments).</p>'
+    /* Alexandra, Dec 1 2026: on the Front Desk, Counts to Fix lives on the To Do list instead */
+    if(!opts.desk) h+=sec('Counts to Fix',(D.negative||[]).length,'<p>These sold but were never received, so Paired Plus shows a negative count. Count the shelf, then fix it in Paired Plus (Inventory Adjustments).</p>'
       +(D.negative||[]).map(([br,it,oh])=>row(it,br,'Shows '+oh,'b')).join(''));
     const nc=D.noCost||[], by={};nc.forEach(r=>(by[r[0]]||=[]).push(r));
     h+=sec('Products Missing a Cost',nc.length,'<p>Their cost is blank in Paired Plus, so the inventory value reads low. Open each product in Paired Plus, type the cost from the vendor invoice or the vendor’s site, and save.'+(opts.desk?' They’re also on the To Do list so you can check them off.':'')+'</p>'
