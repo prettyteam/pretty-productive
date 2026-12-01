@@ -402,6 +402,27 @@ function inject(html,ph){
     else{n.querySelectorAll&&[...n.querySelectorAll('script')].forEach(x=>{const s=document.createElement('script');s.textContent=photosCode(x.textContent,ph);x.replaceWith(s)});document.body.append(n)}
   });
 }
+/* Instagram stats (Alexandra, Dec 1 2026: the box was stuck on Nov 2-8). c/ig.bin is sealed by tools/ig-stats.py from
+   Meta Business Suite numbers every morning; this fills the "Newest Instagram insights" box when Proofs opens. */
+async function addIg(){
+  const box=document.getElementById('oct-insights');if(!box)return;
+  let r;try{r=await fetch('c/ig.bin?t='+Date.now(),{cache:'no-store'})}catch(e){return}
+  if(!r.ok)return;let d;try{d=JSON.parse(new TextDecoder().decode(await dec(await r.arrayBuffer())))}catch(e){return}
+  const n=x=>Number(x||0).toLocaleString('en-US');
+  const chg=(a,b)=>{if(!b)return'';const p=Math.round((a-b)*100/b);return p>0?' (up '+p+'%)':p<0?' (down '+(-p)+'%)':' (same)'};
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const note=box.querySelector('p.note');box.textContent='';
+  box.append(el('p','lbl','Newest Instagram insights ('+d.week+')'));
+  box.append(el('p',null,'From '+d.source+', updated '+d.when+'. This box updates on its own every morning.'));
+  const ul=el('ul','tl');
+  d.accounts.forEach(a=>{const w=a.weeks||[],c=w[w.length-1],p=w[w.length-2];if(!c)return;
+    const li=el('li');li.append(el('strong',null,a.name+':'));
+    li.append(' '+n(c.views)+' views'+(p?chg(c.views,p.views):'')+', '+c.new_follows+' new follower'+(c.new_follows==1?'':'s')+', '+c.profile_visits+' profile visits, '+n(a.followers)+' followers.');
+    if(w.length>1)li.append(el('span','sm',' Weeks before: '+w.slice(0,-1).map(x=>x.week.replace('-',' to ')+' '+n(x.views)+' views, '+x.new_follows+' new').join('; ')+'.'));
+    ul.append(li)});
+  ul.append((()=>{const li=el('li');li.append(el('strong',null,'Goals by Dec 7:'));li.append(' 25+ new followers a week and 5+ saves on each teaching post.');return li})());
+  box.append(ul);if(note)box.append(note);
+}
 async function open(code,remember){
   MK._key=await keyFor(code);
   let r;try{r=await fetch('c/page.bin?t='+Date.now(),{cache:'no-store'})}catch(e){throw new Error('offline')}
@@ -410,7 +431,7 @@ async function open(code,remember){
   MK.code=code;MK.files=P.files||{};MK.migrated=P.migrated||[];
   try{localStorage.setItem('mkt-code',remember?code:'')}catch(e){}
   const ph=await fetch('../tools/mkt-photos.js?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.text():'').catch(()=>'');
-  inject(P.html,ph);MK.scan(document);addSave();addSwap();try{addFdx()}catch(e){console.warn(e)}try{addBios()}catch(e){console.warn(e)}
+  inject(P.html,ph);MK.scan(document);addSave();addSwap();try{addFdx()}catch(e){console.warn(e)}try{addBios()}catch(e){console.warn(e)}addIg().catch(e=>console.warn(e));
   const s=await MK.api('state').catch(()=>null);
   if(s&&!s.rev&&P.seed){const t=await MK.api('seed',{edits:P.seed}).catch(()=>null);MK.applyState(t||s)}else if(s)MK.applyState(s);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')MK.refresh()});
