@@ -141,13 +141,10 @@ select.input{background:transparent url("data:image/svg+xml,%3Csvg xmlns='http:/
 </section>
 
 <section class="step card" data-step="4" hidden>
-  <h2>Your Photo And&nbsp;OK</h2>
+  <h2>Your&nbsp;Photo</h2>
   <div class="slot"><div class="row"><div><b>Your favorite photo of you</b><small>A clear, happy photo. Up to 3. <span class="opt">(optional)</span></small></div>
     <label class="add">+ ADD<input type="file" accept="image/*" multiple id="pics"></label></div><div class="thumbs" id="thumbs"></div></div>
   <div class="field"><label for="ig">Your Instagram <span class="opt">(optional)</span></label><input class="input" id="ig" autocomplete="off" autocapitalize="off" placeholder="@yourname"></div>
-  <div class="field"><span class="lbl">Can we post your bio and photo?</span>
-    <div class="pills"><label><input type="radio" name="ok" value="Yes"><span>Yes, Post Away!</span></label>
-      <label><input type="radio" name="ok" value="Ask me first"><span>Ask Me First</span></label></div></div>
 </section>
 
 <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -193,7 +190,6 @@ function check(n){
     if(!roles().length)return bad(document.querySelector('input[name=role][value=Other]').checked?'Please type what you do.':'Please pick what you do.');
     if(!v('years'))return bad('Please pick your years in beauty.','years');
   }
-  if(n===4&&!document.querySelector('input[name=ok]:checked'))return bad('Please pick if we can post your bio.');
   return true;
 }
 /** Photos shrink to 1800px JPEG so they send fast from a phone. */
@@ -210,7 +206,7 @@ $('#f').addEventListener('submit',async e=>{
   if(step<LAST){show(step+1);return}
   const d={action:'staffBioStart',first:v('first'),last:v('last'),goesBy:v('goesBy'),roles:roles(),years:v('years'),
     known:v('known'),favService:v('favService'),product:v('product'),why:v('why'),fun:v('fun'),words:v('words'),school:v('school'),certs:v('certs'),chair:v('chair'),love:v('love'),guest:v('guest'),
-    ig:v('ig'),ok:document.querySelector('input[name=ok]:checked').value,website:v('website')};
+    ig:v('ig'),ok:'Yes',website:v('website')};
   const b=$('#go'),bar=$('#bar');b.disabled=true;b.textContent='SENDING…';bar.hidden=false;
   try{
     const s=await post(d);if(!s.ok)throw new Error(s.error||'not_ok');
