@@ -390,6 +390,29 @@
     const loading=!D?'<p>'+(o.err?'Couldn’t open the inventory report right now. Check the Wi-Fi and try again.':'Opening the inventory report…')+'</p>':'';
     /* Alexandra, Dec 1 2026: "can the retail list that we can adjust counts on be under the INVENTORY tab": o.only==='shelf'
        returns just the On Retail Shelf count list (same rows, same tap-to-edit and Save) for the Inventory page */
+    /* Alexandra, Dec 1 2026: "can the retail shelf count list look same ... have it all categorized same way so i can just go
+       down list and add shelf count": the Inventory page's Shelf Count list is grouped by store like What To Order's Retail,
+       with the brands inside, and every product has its own count box right on the row. A count saves as soon as you leave
+       the box (same 'r:Brand|Item' save as the tap-to-edit rows), and the box keeps the number you typed. */
+    if(o.only==='shelf'){
+      if(!D) return css+'<div class="wto"><p>'+(o.err?'Couldn’t open the inventory report right now. Check the Wi-Fi and try again.':'Opening the retail list…')+'</p></div>';
+      const all=Object.values(shelfG).flat();
+      if(!all.length) return css+'<div class="wto"><p>No retail products in today’s report.</p></div>';
+      const done=all.filter(r=>r.cnt).length;
+      const scRow=r=>'<div class="wsc"><span><b'+(r.pk?' class="w'+r.pk+'"':'')+'>'+esc(r.nm)+'</b><small class="wscs">'+(r.cnt?'Counted'+(r.cnt.at?' '+esc(r.cnt.at):''):'Paired Plus shows '+esc(r.raw))+'</small></span>'
+        +(o.canCount?'<input type="number" inputmode="numeric" min="0" max="9999" placeholder="Count" aria-label="Shelf count for '+esc(r.nm)+'" data-cid="'+esc(r.cid)+'" data-nm="'+esc(r.nm)+'" value="'+(r.cnt?esc(r.cnt.n):'')+'">':'<span class="wfv">'+(r.oh==null?'–':fmt(r.oh))+'</span>')+'</div>';
+      const g={};all.forEach(r=>{((g[r.st]||={})[r.br]||=[]).push(r)});
+      const stores=Object.keys(g).sort((a,b)=>(a===ASK)-(b===ASK)||a.localeCompare(b));
+      const body=stores.map(st=>{const brs=g[st],rs=Object.values(brs).flat(),k='shelf|'+st,c=rs.filter(r=>r.cnt).length;
+        return '<details class="wmore wfam" data-wk="'+esc(k)+'"'+(OPEN.has(k)?' open':'')+'><summary>'+esc(st===ASK?'Other Stores':st)+'<span class="q '+(c===rs.length?'g':'wfn')+'">'+c+' of '+rs.length+' counted</span></summary><div>'
+          +Object.keys(brs).sort((a,b)=>a.localeCompare(b)).map(b=>'<h3 class="wsch">'+esc(b)+'</h3>'+brs[b].sort((x,y)=>x.nm.localeCompare(y.nm,'en',{sensitivity:'base'})).map(scRow).join('')).join('')+'</div></details>'}).join('');
+      return css+'<style>.wto .wsc{display:grid;grid-template-columns:1fr 84px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line,#e2ded5);font-size:14px}.wto .wsc>span{min-width:0}'
+        +'.wto .wsc small{display:block;color:var(--soft,#5f5b55);font-size:12px}.wto .wsc small.ok{color:#2f5d46;font-weight:600}.wto .wsc small.err{color:#8a2a22;font-weight:600}'
+        +'.wto .wsc input{width:84px;box-sizing:border-box;font:inherit;font-size:18px;padding:8px;border:1px solid var(--line,#e2ded5);border-radius:6px;text-align:center;background:var(--card,#fff);color:var(--ink,#121212)}'
+        +'.wto .wsc input:focus{border-color:var(--ink,#121212);outline:none}.wto .wsch{margin:14px 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--green,#2f5d46)}</style>'
+        +'<div class="wto"><h2 class="wfh">Shelf Count</h2><p>Grouped by where we buy it, the same as What To Order. Tap a store, then go down the list and type how many are on the retail shelf. Each count saves by itself when you move to the next box. Fix the count in Paired Plus too, or it goes back with tomorrow’s report.</p>'
+        +'<p class="wsct"><b>'+done+' of '+all.length+'</b> counted since the last report.</p>'+body+'</div>';
+    }
     if(o.only==='shelf') return css+'<div class="wto">'+(D?(shelfList||'<p>No retail products in today’s report.</p>'):'<p>'+(o.err?'Couldn’t open the inventory report right now. Check the Wi-Fi and try again.':'Opening the retail list…')+'</p>')+'</div>';
     let h=css+'<div class="wto"><div><h1>What To Order</h1><p>'+(D&&D.asOf?'Retail from the inventory report dated '+esc(String(D.asOf).replace(/,\s*\d{4}$/,''))+'. ':'')
       +(R&&R.week?'Color from the week of '+esc(R.week)+'. ':'')+'A new report comes in every week, so Monday is the day to order.</p></div>'
@@ -422,6 +445,18 @@
       .then(()=>{done.textContent='Counted '+n+' · just now'})
       .catch(()=>{r.classList.add('err');done.textContent='Didn’t save. Check the Wi-Fi and tap Save again.';btn.hidden=true;inBox.hidden=false;inp.value=String(n)});
   });
+  /* Shelf Count boxes (Dec 1 2026): save when the box loses focus; Enter jumps to the next box */
+  document.addEventListener('change',e=>{const i=e.target;if(!i||!i.matches||!i.matches('.wsc input'))return;
+    const s=i.parentNode.querySelector('.wscs'),v=i.value;if(v==='')return;const n=Number(v);
+    if(!(n>=0&&n<=9999)||Math.floor(n)!==n){s.textContent='Type a whole number';s.className='wscs err';return}
+    if(!window.WhatToOrder.saveCount){s.textContent='Can’t save here';s.className='wscs err';return}
+    s.textContent='Saving '+n+'…';s.className='wscs';
+    const cid=i.dataset.cid,again=()=>[...document.querySelectorAll('.wsc input')].find(x=>x.dataset.cid===cid)||i;
+    Promise.resolve(window.WhatToOrder.saveCount(cid,i.dataset.nm,n)).then(()=>{const x=again(),t=x.parentNode.querySelector('.wscs');t.textContent='Saved '+n;t.className='wscs ok'})
+      .catch(()=>{const x=again(),t=x.parentNode.querySelector('.wscs');x.value=String(n);t.textContent='Didn’t save. Check the Wi-Fi, then tap the box and try again.';t.className='wscs err'});
+  });
+  document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches||!e.target.matches('.wsc input'))return;e.preventDefault();
+    const all=[...document.querySelectorAll('.wsc input')].filter(x=>x.offsetParent),k=all.indexOf(e.target);if(all[k+1])all[k+1].focus();else e.target.blur()});
   /* Full Color List edits (Alexandra, Nov 27 2026: "an option for us to adjust those counts when we want"): tap a shade to
      type a new shelf count (saved as 'b:Brand|Line|Shade', same as Backbar counts) or change its Keep (saved as
      'k:Brand|Line|Shade'; the color refresh orders up to exactly that number). To Order updates here right away. */

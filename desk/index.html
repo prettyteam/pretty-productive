@@ -14,8 +14,8 @@
 <script src="/g/uploader.js?v=1"></script>
 <script src="../g/topnav.js?v=4"></script>
 <script src="../g/ordering.js?v=5"></script>
-<script src="../g/inventory.js?v=8"></script>
-<script src="../g/whattoorder.js?v=50"></script>
+<script src="../g/inventory.js?v=9"></script>
+<script src="../g/whattoorder.js?v=51"></script>
 <script src="../g/jokes.js?v=2"></script>
 <script src="../g/coach.js?v=1"></script>
 <link rel="stylesheet" href="../g/coach.css?v=1">
@@ -617,7 +617,7 @@ function render(){
   if(!g)guests();
   todoCount();
   if(home)deskHome();
-  const f=document.activeElement; if(f&&f.classList&&(f.classList.contains('tdaddr')||(f.classList.contains('rxq')&&!RX_TYPING)||(f.closest&&f.closest('.wcin,.wfed')))&&$('#body').contains(f)) return;   // don't wipe an address or a count being typed
+  const f=document.activeElement; if(f&&f.classList&&(f.classList.contains('tdaddr')||(f.classList.contains('rxq')&&!RX_TYPING)||(f.closest&&f.closest('.wcin,.wfed,.wsc')))&&$('#body').contains(f)) return;   // don't wipe an address or a count being typed
   /* Nov 30 2026 (Alexandra: editing counts kept jumping back): on a redraw of the same page, keep the scroll spot and any open count box */
   const sig=area+'|'+tab, same=sig===RSIG, bd=$('#body'); RSIG=sig;
   const keep=same&&window.WhatToOrder&&WhatToOrder.snap?{y:scrollY,w:WhatToOrder.snap(bd)}:null;
@@ -651,9 +651,9 @@ if(window.WhatToOrder)WhatToOrder.gotIt=(date,store,num)=>{
     .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error('no');drop()});
 };
 if(window.WhatToOrder)WhatToOrder.saveCount=(id,item,n)=>{
-  if(DEMO){(DESKSTOCK||={})[id]={n,by:'Front Desk',at:'just now'};return Promise.resolve()}
+  if(DEMO){(DESKSTOCK||={})[id]={n,by:'Front Desk',at:'just now',ts:Date.now()};return Promise.resolve()}
   const ac=new AbortController(), to=setTimeout(()=>ac.abort(),25000);   // Nov 30 2026: no endless "Saving…"
-  const was=DESKSTOCK&&DESKSTOCK[id]; (DESKSTOCK||={})[id]={n,by:'Front Desk',at:'just now'};
+  const was=DESKSTOCK&&DESKSTOCK[id]; (DESKSTOCK||={})[id]={n,by:'Front Desk',at:'just now',ts:Date.now()};
   return fetch(window.TAFFETA_ENDPOINT,{method:'POST',signal:ac.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'deskstock',key:KEY,id,item,n})})
     .finally(()=>clearTimeout(to)).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error('no')}).catch(e=>{if(was)DESKSTOCK[id]=was;else delete DESKSTOCK[id];throw e});
 };
@@ -678,13 +678,13 @@ function colorDemo(){return{week:'Oct 26 – Nov 1',order:[['DePasquale','Topchi
 function invDesk(){
   if(!window.Inventory)return '';
   /* Alexandra, Dec 1 2026: the On Retail Shelf count list (from What To Order) sits at the top of Inventory too */
-  const shelf=()=>window.WhatToOrder?WhatToOrder.html({inv:DEMO?invDemo():invD,err:invErr,counts:DESKSTOCK||{},canCount:true,only:'shelf'})+'<div style="height:28px"></div>':'';
-  if(DEMO)return shelf()+Inventory.html(invDemo(),{desk:true});
+  const shelf=()=>window.WhatToOrder?WhatToOrder.html({inv:DEMO?invDemo():invD,err:invErr,counts:DESKSTOCK||{},canCount:true,only:'shelf'}):'';   // Dec 1 2026: Shelf Count sits where On Order was
+  if(DEMO)return Inventory.html(invDemo(),{desk:true,shelf:shelf()});
   loadDeskStock();
   if(!invBusy&&Date.now()-invAt>10*60000&&window.TAFFETA_ENDPOINT&&KEY){invBusy=true;
     fetch(window.TAFFETA_ENDPOINT+'?key='+encodeURIComponent(KEY)+'&inv=1&t='+Date.now(),{cache:'no-store'}).then(r=>r.json())
       .then(j=>{invD=j;invErr=false;invAt=Date.now()}).catch(()=>{invErr=true}).then(()=>{invBusy=false;if(area==='I'||area==='O'||area==='T')render()})}
-  return shelf()+Inventory.html(invD,{desk:true,err:invErr});
+  return Inventory.html(invD,{desk:true,err:invErr,shelf:invD&&!invD.error?shelf():''});
 }
 /* Call Coach (Coach.gs on the bridal app): front desk calls graded from Granola, read with the desk key */
 const COACH_API='https://script.google.com/macros/s/AKfycbze_BgM8UcSG68HIo2sxBvomk4MKsuWkyT3JltEXBWLTQCb4ymJSYaG8OV8Msv2beX2/exec';
