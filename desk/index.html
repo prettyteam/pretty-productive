@@ -14,8 +14,8 @@
 <script src="/g/uploader.js?v=1"></script>
 <script src="../g/topnav.js?v=4"></script>
 <script src="../g/ordering.js?v=5"></script>
-<script src="../g/inventory.js?v=6"></script>
-<script src="../g/whattoorder.js?v=49"></script>
+<script src="../g/inventory.js?v=7"></script>
+<script src="../g/whattoorder.js?v=50"></script>
 <script src="../g/jokes.js?v=2"></script>
 <script src="../g/coach.js?v=1"></script>
 <link rel="stylesheet" href="../g/coach.css?v=1">
@@ -519,11 +519,21 @@ function showTodo(on){}   // To Do is always a square on the homepage now
 /* To Do: tasks Claude adds to the "To Do" tab of the guest Sheet (e.g. thank-you card addresses). A tap marks it done for every desk device. */
 function todoCount(){const n=(data.todo||[]).filter(r=>st(r)!=='Done').length;const el=$('#nT');if(el)el.textContent=n||'';return n}
 const drafts={};
+/* Alexandra, Dec 1 2026: "can the counts to fix tab live on the front desk to do list": Paired Plus negative counts from the
+   daily inventory report. Each one leaves the list once it is fixed in Paired Plus and the next daily report comes in. */
+function countsToFix(){
+  if(!DEMO)invDesk();
+  const WR=window.WhatToOrder&&WhatToOrder.WASH_RE, neg=((DEMO?invDemo():invD)||{}).negative||[];
+  const rows=neg.filter(r=>!(WR&&WR.test(String(r[1]||''))));
+  if(!rows.length)return '';
+  return `<div class="sec"><span class="lbl">To do</span><h2 class="tdh">Counts to Fix</h2><p class="note2" style="margin:0 0 10px">These sold but were never received, so Paired Plus shows a negative count. Count the shelf, then fix it in Paired Plus (Inventory Adjustments). Each one leaves this list the day after it’s fixed.</p>
+    <div class="todo">${rows.map(([br,it,oh])=>`<div class="tdw"><div class="td" style="cursor:default"><span class="bx"></span><span><b>${esc(it)}</b><small>${esc(br)} · Paired Plus shows ${esc(oh)}</small></span></div></div>`).join('')}</div>
+    <p class="status" style="margin:10px 0 0">${rows.length} to fix</p></div>`}
 function todoView(){
-  const all=data.todo||[], groups=[];
+  const all=data.todo||[], groups=[], ctf=countsToFix();
   all.forEach(r=>{let g=groups.find(x=>x.name===(r.group||r.task));if(!g)groups.push(g={name:r.group||r.task,task:r.task,items:[]});g.items.push(r)});
-  if(!groups.length)return '<p class="empty">Nothing on the to-do list. Nice work!</p>';
-  return groups.map(g=>{const open=g.items.filter(r=>st(r)!=='Done'), done=g.items.length-open.length;
+  if(!groups.length)return ctf||'<p class="empty">Nothing on the to-do list. Nice work!</p>';
+  return ctf+groups.map(g=>{const open=g.items.filter(r=>st(r)!=='Done'), done=g.items.length-open.length;
     return `<div class="sec"><span class="lbl">To do</span><h2 class="tdh">${esc(g.name)}</h2>${g.task&&g.task!==g.name?`<p class="note2" style="margin:0 0 10px">${esc(g.task)}</p>`:''}
     <div class="todo">${[...open,...g.items.filter(r=>st(r)==='Done')].map(r=>{const on=st(r)==='Done';
       const ty=/thank-you/i.test(g.name), k=r.row+':'+r.at;
@@ -620,14 +630,14 @@ function orderDesk(){
   if(!window.WhatToOrder)return window.Ordering?Ordering.html('full',null,GUIDE&&GUIDE.ordering):'';
   if(!DEMO)invDesk();
   loadColor(); loadDeskStock();
-  return WhatToOrder.html({inv:DEMO?invDemo():invD,err:invErr,report:DEMO?colorDemo():COLOR,mode:'full',logins:GUIDE&&GUIDE.ordering,countsHint:'To count the retail shelf, tap Retail, then scroll down to On Retail Shelf. Color bottles are counted under Color.',counts:DESKSTOCK||{},canCount:true});
+  return WhatToOrder.html({inv:DEMO?invDemo():invD,err:invErr,report:DEMO?colorDemo():COLOR,mode:'full',logins:GUIDE&&GUIDE.ordering,countsHint:'To count the retail shelf, go to Inventory (the On Retail Shelf list is at the top), or tap Retail here and scroll down. Color bottles are counted under Color.',counts:DESKSTOCK||{},canCount:true});
 }
 /* Count These First (Nov 2 2026): the desk types shelf counts right on the color list; saved to the same Stock Counts tab */
 let DESKSTOCK=null,dsAt=0,dsBusy=false;
 function loadDeskStock(){
   if(DEMO||dsBusy||Date.now()-dsAt<5*60000||!window.TAFFETA_ENDPOINT||!KEY)return; dsBusy=true;
   fetch(window.TAFFETA_ENDPOINT+'?key='+encodeURIComponent(KEY)+'&stock=1&t='+Date.now(),{cache:'no-store'}).then(r=>r.json())
-    .then(j=>{if(j.ok&&j.stock){DESKSTOCK=j.stock;dsAt=Date.now();if(area==='O')render()}}).catch(()=>{}).then(()=>{dsBusy=false});
+    .then(j=>{if(j.ok&&j.stock){DESKSTOCK=j.stock;dsAt=Date.now();if(area==='O'||area==='I')render()}}).catch(()=>{}).then(()=>{dsBusy=false});
 }
 if(window.WhatToOrder)WhatToOrder.notHere=(date,store,num)=>{
   if(DEMO)return Promise.resolve();
@@ -667,11 +677,14 @@ function colorDemo(){return{week:'Oct 26 – Nov 1',order:[['DePasquale','Topchi
   fastest:[['Shades EQ','09V',3.2],['Colorance','6N',2.1]],onHand:[['Shades EQ','09V',6,4,2,3.2,0.6],['Colorance','6N',5,2,3,2.1,1.4]]}}
 function invDesk(){
   if(!window.Inventory)return '';
-  if(DEMO)return Inventory.html(invDemo(),{desk:true});
+  /* Alexandra, Dec 1 2026: the On Retail Shelf count list (from What To Order) sits at the top of Inventory too */
+  const shelf=()=>window.WhatToOrder?WhatToOrder.html({inv:DEMO?invDemo():invD,err:invErr,counts:DESKSTOCK||{},canCount:true,only:'shelf'})+'<div style="height:28px"></div>':'';
+  if(DEMO)return shelf()+Inventory.html(invDemo(),{desk:true});
+  loadDeskStock();
   if(!invBusy&&Date.now()-invAt>10*60000&&window.TAFFETA_ENDPOINT&&KEY){invBusy=true;
     fetch(window.TAFFETA_ENDPOINT+'?key='+encodeURIComponent(KEY)+'&inv=1&t='+Date.now(),{cache:'no-store'}).then(r=>r.json())
-      .then(j=>{invD=j;invErr=false;invAt=Date.now()}).catch(()=>{invErr=true}).then(()=>{invBusy=false;if(area==='I'||area==='O')render()})}
-  return Inventory.html(invD,{desk:true,err:invErr});
+      .then(j=>{invD=j;invErr=false;invAt=Date.now()}).catch(()=>{invErr=true}).then(()=>{invBusy=false;if(area==='I'||area==='O'||area==='T')render()})}
+  return shelf()+Inventory.html(invD,{desk:true,err:invErr});
 }
 /* Call Coach (Coach.gs on the bridal app): front desk calls graded from Granola, read with the desk key */
 const COACH_API='https://script.google.com/macros/s/AKfycbze_BgM8UcSG68HIo2sxBvomk4MKsuWkyT3JltEXBWLTQCb4ymJSYaG8OV8Msv2beX2/exec';
