@@ -838,6 +838,7 @@ function adminGet_(p) {
   if (p.admin !== ADMIN_KEY) return json_({ ok: false, error: 'key' });
   if (p.mphotos) return json_(mphotoAlbum_());
   if (p.alerts) return json_({ ok: true, alerts: teamPushStatus_() });   // who has guest alerts on (TeamPush.gs)
+  if (p.annpush) return json_(annPush_(p));   // post an announcement + ping every team phone (TeamPush.gs)
   if (p.mpfull) return json_(mphotoFull_(p.mpfull));
   const now = new Date();
   const wk = /^\d{4}-\d{2}-\d{2}$/.test(p.week || '') ? p.week : weekStart_(now);
