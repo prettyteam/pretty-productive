@@ -171,7 +171,7 @@
     ]
   },
   "pk": {
-    "week": "Nov 30",
+    "week": "Dec 2",
     "groups": [
       {
         "name": "Hair Care",
@@ -255,11 +255,11 @@
           },
           {
             "name": "Biologique Recherche",
-            "title": "BR Opens in New York",
-            "blurb": "Inside the new SoHo home for BR facials and skin care, close to home.",
-            "url": "https://www.wallpaper.com/fashion-beauty/skincare/biologique-recherche-new-york-city-store",
+            "title": "New: Sérum Vivant",
+            "blurb": "For blemish-prone skin: 2-3 drops at night on breakouts, pairs with Masque Vivant. 0.3 oz $85, 1 oz $195.",
+            "url": "https://www.biologique-recherche.com/en-us/products/serum-vivant",
             "cta": "Read",
-            "week": "Nov 28"
+            "week": "Dec 2"
           }
         ]
       },
@@ -303,7 +303,8 @@
       "https://www.whowhatwear.com/beauty/makeup/winter-makeup-trends-2026",
       "https://www.igkhair.com/products/good-behavior-4-in-1-prep-spray",
       "https://aluram.com/collections/curl-1",
-      "https://www.k18hair.com/pages/haircare-holiday-gift-guide-2026"
+      "https://www.k18hair.com/pages/haircare-holiday-gift-guide-2026",
+      "https://www.biologique-recherche.com/en-us/products/serum-vivant"
     ],
     "newProducts": [
       {
