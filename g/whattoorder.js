@@ -346,8 +346,9 @@
       const id=br+'|'+it, c=typed('r:'+id,made), k=C['rk:'+id], no=NO_REORDER.test(br+' '+it);
       const ohv=c?+c.n:+oh||0;
       if(no&&ohv<=0)return;   /* Skinny Dip: on the list until it sells out */
-      const keep=k?+k.n:no?0:SHELF_KEEP, wq=wayQty(br+' '+it);   /* Alexandra, Nov 28 2026: keep 3 of every product on the retail shelf */
-      if(!(ohv>0)&&!(+ytd>0)&&!k&&!NEW_ON_SHELF.test(br+' '+it))return;   /* none on the shelf and none sold this year: not carried any more (type a Keep to bring one back) */
+      const gone=!(ohv>0)&&!(+ytd>0)&&!k&&!NEW_ON_SHELF.test(br+' '+it);   /* none on the shelf and none sold this year: not carried any more (type a Keep to bring one back) */
+      if(gone&&!o.canCount)return;   /* Dec 2 2026 fix: counters still see every Paired Plus product (travel sizes were missing), with Keep 0 so nothing is ordered */
+      const keep=k?+k.n:(no||gone)?0:SHELF_KEEP, wq=wayQty(br+' '+it);   /* Alexandra, Nov 28 2026: keep 3 of every product on the retail shelf */
       const ord0=ohv<0?-1:Math.max(0,keep-ohv), ord=ord0>0?Math.max(0,ord0-wq):ord0;   /* on-the-way rule (Nov 28 2026) */
       (shelfG[br]||=[]).push({br,st:storeOf(br+' '+it),raw:ohv,nm:it,sub:[storeOf(br+' '+it)===ASK?'':storeOf(br+' '+it),wq&&ord0>0?Math.min(wq,ord0)+' on the way':'',+ytd?ytd+' sold this year':''].filter(Boolean).join(' · '),
         oh:ohv<0?null:ohv,keep,ord,way:!!wq&&ord0>0&&ord===0,wq:ord0>0?Math.min(wq,ord0):0,pk:'bk',cid:'r:'+id,kid:'rk:'+id,cnt:c,note:'Fix the count in Paired Plus too, or it goes back with tomorrow’s report.'})});
