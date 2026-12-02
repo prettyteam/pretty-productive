@@ -336,7 +336,7 @@
             +'<div class="wfr wfhd"><span>'+head+'</span><span>In stock</span><span>Keep</span><span>To order</span></div>'+rs.map(xrow).join('')+'</div></details>'}).join('')};
     const made=+(D&&D.made)||0, typed=(id,since)=>{const x=C[id];return x&&(!since||+x.ts>since)?x:null};
     /* Alexandra, Nov 28 2026: "K18 Future Society Leave In Mask 1.7" and "K18 Leave In Mask 1.7oz" are the same mask: one row */
-    const SAME=[[/future society leave in mask/i,'K18 Leave In Mask 1.7oz']];
+    const SAME=[[/future society leave in mask/i,'K18 Leave In Mask 1.7oz'],[/^love shampoo$/i,'Love Smooth Shampoo']];   /* Alexandra, Dec 2 2026: Davines Love Shampoo (SKU 180) and Love Smooth Shampoo (460) are one product */
     const shelfIn=[];((D&&D.shelf)||[]).forEach(r=>{const m=SAME.find(([re])=>re.test(r[1]));const nm=m?m[1]:r[1];
       const had=shelfIn.find(x=>x[0]===r[0]&&x[1]===nm);if(had){had[2]=(+had[2]||0)+(+r[2]||0);had[3]=(+had[3]||0)+(+r[3]||0)}else shelfIn.push([r[0],nm,r[2],r[3],r[4]])});
     const shelfG={};shelfIn.forEach(([br,it,oh,ytd,pace])=>{
