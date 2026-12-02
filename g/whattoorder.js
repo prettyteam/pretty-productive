@@ -55,7 +55,7 @@
     return Object.keys(g).sort((a,b)=>a.localeCompare(b)).map(b=>[b,g[b].sort((x,y)=>x.localeCompare(y,'en',{sensitivity:'base'}))])};
   /* New retail just added to Paired Plus (0 on hand, 0 sold yet) still shows so the desk can count it. Alexandra, Dec 2 2026: BR Serum Vivant .3oz + 1oz */
   /* Dec 2 2026 (Adriana's request): EHP Metal Tip Hair Extension Brush + EHP Wet/Dry Detangling Brush */
-  const NEW_ON_SHELF=/^biologique recherche serum vivant|^ehp (metal tip|wet\/dry detangling)/i;
+  const NEW_ON_SHELF=/^biologique recherche serum vivant|^ehp (metal tip|wet.?dry detangling)/i;
   const SHELF_KEEP=3, BACK_KEEP=3;   /* Alexandra, Nov 28 2026: "3 on retail shelf as desired amt to keep in stock and then we need 3 on backbar" */
   const storeOf=t=>{const m=STORE_OF.find(([re])=>re.test(t));return m?m[1]:ASK};
   const n=x=>Number(x)||0;
