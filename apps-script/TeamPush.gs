@@ -174,7 +174,7 @@ function pkNewCheck() {
     if (!fresh.length) return { ok: true, sent: 0 };
     sent = sent.concat(fresh.map(x => x.id)).slice(-300);
     props.setProperty('PK_NEW_SENT', JSON.stringify(sent));   // mark first, so a slow send is never sent twice
-    const out = fresh.map(x => ({ id: x.id, phones: pkNewPing_(x), emails: pkNewEmail_(x) }));
+    const out = fresh.map(x => ({ id: x.id, phones: pkNewPing_(x), emails: pkNewEmail_(x), members: poNewDraft_(x) }));
     return { ok: true, sent: out.length, out: out };
   } catch (e) { console.warn(e); return { ok: false, error: String(e).slice(0, 200) }; }
   finally { lock.releaseLock(); }
@@ -238,5 +238,41 @@ function pkNewEmail_(x) {
       try { MailApp.sendEmail({ to: l.to, subject: 'New Products To Learn: ' + brand, body: text, htmlBody: html, name: 'Taffeta' }); sent++; } catch (e) { console.warn(e); }
     });
     return sent - 1;   // team emails (info@ copy not counted)
+  } catch (e) { console.warn(e); return 0; }
+}
+
+
+/* -------------------------------------------------------------------------------------------
+ * Pretty Obsessed "It's On Its Way" (Alexandra, Nov 30 2026): every time new products are added, members hear first
+ * and get first dibs on free samples. Same source as the team alert above (pk.newProducts).
+ * Nothing goes to members from here: Alexandra gets a ready-to-approve members-only email + text draft
+ * (to OWNER_EMAIL and PO_DRAFT_TO), and it goes into Marketing Proofs / the week's member email only after her OK.
+ * Rules: "Members Only" line, first name merge tag, one idea, one perk line, one button, "With love, Alexandra";
+ * text starts "Pretty Obsessed:", no emojis, one link, under 160 characters, matching picture attached in Textedly.
+ * ------------------------------------------------------------------------------------------- */
+const PO_DRAFT_TO = 'alexandraleejenkins@gmail.com';
+const PO_BOOK_URL = 'https://ppweb.prosoinc.com/?ac=16288';
+
+function poNewCopy_(x) {
+  const brand = String(x.brand || 'Taffeta'), names = pkNewNames_(x);
+  const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : (names[0] || 'new goodies');
+  const subject = 'Members First: New ' + brand + ' Is On Its Way';
+  const email = 'MEMBERS ONLY\n\nHi {first name},\n\nYou get to hear this first. New ' + brand + ' is on its way to the salon: ' + list + '.\n\n' +
+    'We are saving free samples for our Pretty Obsessed members. Just ask for yours at your next visit. First come, first served.\n\n' +
+    'Love it? Members get 15% off this new product for its first month with us. And you always get 10% off everything else.\n\n[Button: Book My Next Visit] ' + PO_BOOK_URL + '\n\nWith love,\nAlexandra';
+  let text = 'Pretty Obsessed: New ' + brand + ' is on its way! Members get first free samples + 15% off it the first month: ' + PO_BOOK_URL;
+  if (text.length > 160) text = 'Pretty Obsessed: New ' + brand + ' is coming! Members: free sample + 15% off: ' + PO_BOOK_URL;
+  return { subject: subject, email: email, text: text };
+}
+
+/** Emails Alexandra the members-only draft for one batch of new products. Returns 1 when sent. Never throws. */
+function poNewDraft_(x) {
+  try {
+    const c = poNewCopy_(x);
+    const body = 'New products were just added, so here is your Pretty Obsessed "It\'s On Its Way" draft.\n' +
+      'Nothing has been sent to members. Reply OK (or tell Claude in Pretty Life) and it goes into Marketing Proofs and this week\'s member email and text.\n\n' +
+      '--- EMAIL ---\nSubject: ' + c.subject + '\n\n' + c.email + '\n\n--- TEXT (' + c.text.length + ' characters, add the product picture) ---\n' + c.text;
+    MailApp.sendEmail({ to: OWNER_EMAIL + ',' + PO_DRAFT_TO, subject: 'For your OK: Pretty Obsessed "On Its Way" (' + String(x.brand || 'new products') + ')', body: body, name: 'Taffeta' });
+    return 1;
   } catch (e) { console.warn(e); return 0; }
 }

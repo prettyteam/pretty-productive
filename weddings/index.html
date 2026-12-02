@@ -2869,7 +2869,8 @@ function openEdit(id){
   const m=profiles.find(x=>x._id===id);if(!m)return;
   edId=id;$("#ed-who").textContent=m.preferredName||m.legalName||"";
   ED_KEYS.forEach(k=>{$("#ed-"+k).value=m[k]||""});$("#ed-status").textContent="";
-  const c=$("#ed-card");c.hidden=false;c.scrollIntoView({behavior:"smooth",block:"start"});$("#ed-phone").focus();
+  const c=$("#ed-card");c.hidden=false;if(c.classList.contains("closed"))c.querySelector(":scope > h2").click();   // the card folds like the others; Edit must open it (Dec 1 2026: Dom saw nothing)
+  c.scrollIntoView({behavior:"smooth",block:"start"});$("#ed-phone").focus();
 }
 $("#ed-cancel").onclick=()=>{edId=null;$("#ed-card").hidden=true};
 $("#ed-save").onclick=async()=>{
