@@ -410,7 +410,7 @@
         +'.wto .wsc small{display:block;color:var(--soft,#5f5b55);font-size:12px}.wto .wsc small.ok{color:#2f5d46;font-weight:600}.wto .wsc small.err{color:#8a2a22;font-weight:600}'
         +'.wto .wsc input{width:84px;box-sizing:border-box;font:inherit;font-size:18px;padding:8px;border:1px solid var(--line,#e2ded5);border-radius:6px;text-align:center;background:var(--card,#fff);color:var(--ink,#121212)}'
         +'.wto .wsc input:focus{border-color:var(--ink,#121212);outline:none}.wto .wsch{margin:14px 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--green,#2f5d46)}</style>'
-        +'<div class="wto"><h2 class="wfh">Shelf Count</h2><p>Grouped by where we buy it, the same as What To Order. Tap a store, then go down the list and type how many are on the retail shelf. Each count saves by itself when you move to the next box. Fix the count in Paired Plus too, or it goes back with tomorrow’s report.</p>'
+        +'<div class="wto"><h2 class="wfh">Shelf Count</h2><p>Grouped by where we buy it, the same as What To Order. Tap a store, then go down the list and type how many are on the retail shelf. Each count saves by itself a second after you type it. No Save button needed. Fix the count in Paired Plus too, or it goes back with tomorrow’s report.</p>'
         +'<p class="wsct"><b>'+done+' of '+all.length+'</b> counted since the last report.</p>'+body+'</div>';
     }
     if(o.only==='shelf') return css+'<div class="wto">'+(D?(shelfList||'<p>No retail products in today’s report.</p>'):'<p>'+(o.err?'Couldn’t open the inventory report right now. Check the Wi-Fi and try again.':'Opening the retail list…')+'</p>')+'</div>';
@@ -446,14 +446,20 @@
       .catch(()=>{r.classList.add('err');done.textContent='Didn’t save. Check the Wi-Fi and tap Save again.';btn.hidden=true;inBox.hidden=false;inp.value=String(n)});
   });
   /* Shelf Count boxes (Dec 1 2026): save when the box loses focus; Enter jumps to the next box */
+  /* Dec 2 2026 fix: the last box typed before leaving never lost focus, so it never saved (Alexandra's Dec 1 count).
+     Now a box also saves 1.5 seconds after typing stops, and any unsaved box saves when the app is closed or hidden. */
+  const scT=new Map(),scSave=i=>{clearTimeout(scT.get(i));scT.delete(i);if(i.value===''||i.dataset.sv===i.value)return;i.dispatchEvent(new Event('change',{bubbles:true}))};
+  document.addEventListener('input',e=>{const i=e.target;if(!i||!i.matches||!i.matches('.wsc input'))return;clearTimeout(scT.get(i));scT.set(i,setTimeout(()=>scSave(i),1500))});
+  const scFlush=()=>{[...scT.keys()].forEach(scSave)};
+  window.addEventListener('pagehide',scFlush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')scFlush()});
   document.addEventListener('change',e=>{const i=e.target;if(!i||!i.matches||!i.matches('.wsc input'))return;
-    const s=i.parentNode.querySelector('.wscs'),v=i.value;if(v==='')return;const n=Number(v);
+    const s=i.parentNode.querySelector('.wscs'),v=i.value;if(v===''||i.dataset.sv===v)return;clearTimeout(scT.get(i));scT.delete(i);const n=Number(v);
     if(!(n>=0&&n<=9999)||Math.floor(n)!==n){s.textContent='Type a whole number';s.className='wscs err';return}
     if(!window.WhatToOrder.saveCount){s.textContent='Can’t save here';s.className='wscs err';return}
     s.textContent='Saving '+n+'…';s.className='wscs';
     const cid=i.dataset.cid,again=()=>[...document.querySelectorAll('.wsc input')].find(x=>x.dataset.cid===cid)||i;
-    Promise.resolve(window.WhatToOrder.saveCount(cid,i.dataset.nm,n)).then(()=>{const x=again(),t=x.parentNode.querySelector('.wscs');t.textContent='Saved '+n;t.className='wscs ok'})
-      .catch(()=>{const x=again(),t=x.parentNode.querySelector('.wscs');x.value=String(n);t.textContent='Didn’t save. Check the Wi-Fi, then tap the box and try again.';t.className='wscs err'});
+    i.dataset.sv=v;Promise.resolve(window.WhatToOrder.saveCount(cid,i.dataset.nm,n)).then(()=>{const x=again(),t=x.parentNode.querySelector('.wscs');x.dataset.sv=v;t.textContent='Saved '+n;t.className='wscs ok'})
+      .catch(()=>{const x=again(),t=x.parentNode.querySelector('.wscs');delete i.dataset.sv;delete x.dataset.sv;x.value=String(n);t.textContent='Didn’t save. Check the Wi-Fi, then tap the box and try again.';t.className='wscs err'});
   });
   document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches||!e.target.matches('.wsc input'))return;e.preventDefault();
     const all=[...document.querySelectorAll('.wsc input')].filter(x=>x.offsetParent),k=all.indexOf(e.target);if(all[k+1])all[k+1].focus();else e.target.blur()});
