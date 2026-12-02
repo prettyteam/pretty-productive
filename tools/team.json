@@ -307,6 +307,22 @@
     ],
     "newProducts": [
       {
+        "id": "br-serum-vivant-2026-12-02",
+        "brand": "Biologique Recherche",
+        "added": "2026-12-02",
+        "items": [
+          {
+            "n": "Sérum Vivant (0.3 oz)",
+            "p": "$85"
+          },
+          {
+            "n": "Sérum Vivant (1 oz)",
+            "p": "$195"
+          }
+        ],
+        "note": "BR's new serum for skin that breaks out. It helps clear blemishes and oil without drying the skin. Pair it with Masque Vivant."
+      },
+      {
         "id": "bb-2026-11-29",
         "brand": "Brazilian Blowout",
         "added": "2026-11-29",
