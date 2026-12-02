@@ -14,8 +14,8 @@
     [/blondor|wella/i,'CosmoProf'],[/rossano|ferretti/i,'Rossano Ferretti'],
     /* Alexandra, Nov 28 2026: BR items come from BR; Cool As A Cucumber from its own website; brow pencils from Jordane (NOC Cosmetics, the shop Alyssa set up in March) */
     [/biologique|recherche|biokiss/i,'Biologique Recherche'],[/cool (as a )?cucumber/i,'Cool As A Cucumber'],[/brow pencil|brown pencil/i,'Jordane'],
-    /* Alexandra, Nov 28 2026: Oribe from Salon Alliance; Aluram and Jolie from DePasquale; Kenra from SalonCentric */
-    [/oribe/i,'Salon Alliance'],[/aluram|jolie/i,'DePasquale'],[/kenra/i,'SalonCentric'],
+    /* Alexandra, Nov 28 2026: Oribe from Salon Alliance (Dec 2 2026: the list says ORIBE so Rose isn't confused); Aluram and Jolie from DePasquale; Kenra from SalonCentric */
+    [/oribe/i,'ORIBE'],[/aluram|jolie/i,'DePasquale'],[/kenra/i,'SalonCentric'],
     /* Alexandra, Nov 28 2026: T3 tools come from Image Beauty (Kyle Eisenberg, General Manager) */
     [/\bt3\b/i,'Image Beauty']];
   const STORE_NOTE={'Image Beauty':'Order through Kyle Eisenberg, General Manager: keisenberg@imagebeauty.com · 856-335-0412 x104. Pro account is on ForStylists.'};
