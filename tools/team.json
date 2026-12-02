@@ -308,6 +308,22 @@
     ],
     "newProducts": [
       {
+        "id": "ehp-brushes-2026-12-02",
+        "brand": "EHP (Easihair Pro)",
+        "added": "2026-12-02",
+        "items": [
+          {
+            "n": "Metal Tip Hair Extension Brush",
+            "p": "$45"
+          },
+          {
+            "n": "Wet/Dry Detangling Brush",
+            "p": "$30"
+          }
+        ],
+        "note": "Two new extension-safe brushes. The Metal Tip brush has a soft, bendy base and straight metal tips that glide past wefts and bonds, great for thick hair or many rows. The Wet/Dry brush has flexible bristles that gently detangle wet or dry hair without pulling extensions."
+      },
+      {
         "id": "br-serum-vivant-2026-12-02",
         "brand": "Biologique Recherche",
         "added": "2026-12-02",
