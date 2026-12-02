@@ -53,6 +53,8 @@
       if(!(+oh>0)&&!(+ytd>0)&&!C['k:'+br+'|'+it])return;add(br,it)});
     Object.keys(C).forEach(k=>{if(k.slice(0,2)!=='k:')return;const [br,it]=k.slice(2).split('|');if(!it||(SINK.find(([b])=>b===br)||[0,[]])[1].indexOf(it)>=0)return;add(br,it)});
     return Object.keys(g).sort((a,b)=>a.localeCompare(b)).map(b=>[b,g[b].sort((x,y)=>x.localeCompare(y,'en',{sensitivity:'base'}))])};
+  /* New retail just added to Paired Plus (0 on hand, 0 sold yet) still shows so the desk can count it. Alexandra, Dec 2 2026: BR Serum Vivant .3oz + 1oz */
+  const NEW_ON_SHELF=/^biologique recherche serum vivant/i;
   const SHELF_KEEP=3, BACK_KEEP=3;   /* Alexandra, Nov 28 2026: "3 on retail shelf as desired amt to keep in stock and then we need 3 on backbar" */
   const storeOf=t=>{const m=STORE_OF.find(([re])=>re.test(t));return m?m[1]:ASK};
   const n=x=>Number(x)||0;
@@ -344,7 +346,7 @@
       const ohv=c?+c.n:+oh||0;
       if(no&&ohv<=0)return;   /* Skinny Dip: on the list until it sells out */
       const keep=k?+k.n:no?0:SHELF_KEEP, wq=wayQty(br+' '+it);   /* Alexandra, Nov 28 2026: keep 3 of every product on the retail shelf */
-      if(!(ohv>0)&&!(+ytd>0)&&!k)return;   /* none on the shelf and none sold this year: not carried any more (type a Keep to bring one back) */
+      if(!(ohv>0)&&!(+ytd>0)&&!k&&!NEW_ON_SHELF.test(br+' '+it))return;   /* none on the shelf and none sold this year: not carried any more (type a Keep to bring one back) */
       const ord0=ohv<0?-1:Math.max(0,keep-ohv), ord=ord0>0?Math.max(0,ord0-wq):ord0;   /* on-the-way rule (Nov 28 2026) */
       (shelfG[br]||=[]).push({br,st:storeOf(br+' '+it),raw:ohv,nm:it,sub:[storeOf(br+' '+it)===ASK?'':storeOf(br+' '+it),wq&&ord0>0?Math.min(wq,ord0)+' on the way':'',+ytd?ytd+' sold this year':''].filter(Boolean).join(' · '),
         oh:ohv<0?null:ohv,keep,ord,way:!!wq&&ord0>0&&ord===0,wq:ord0>0?Math.min(wq,ord0):0,pk:'bk',cid:'r:'+id,kid:'rk:'+id,cnt:c,note:'Fix the count in Paired Plus too, or it goes back with tomorrow’s report.'})});
