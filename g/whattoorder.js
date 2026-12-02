@@ -13,14 +13,14 @@
   const STORE_OF=[[/k18/i,'SalonCentric'],[/davines/i,'Ethos'],[/igk/i,'DePasquale'],[/hot like me|\bhlm\b/i,'DePasquale'],[/goldwell|alter ego/i,'DePasquale'],[/brazilian blowout/i,'Paramount'],
     [/blondor|wella/i,'CosmoProf'],[/rossano|ferretti/i,'Rossano Ferretti'],
     /* Alexandra, Nov 28 2026: BR items come from BR; Cool As A Cucumber from its own website; brow pencils from Jordane (NOC Cosmetics, the shop Alyssa set up in March) */
-    [/biologique|recherche|biokiss/i,'Biologique Recherche'],[/cool (as a )?cucumber/i,'Cool As A Cucumber'],[/brow pencil|brown pencil/i,'Jordane'],
+    [/biologique|recherche|biokiss/i,'Biologique Recherche'],[/cool (as a )?cucumber/i,'Cool As A Cucumber'],[/brow pencil|brown pencil/i,'Jordane'],[/^ehp\b|easihair/i,'Easihair Pro'],
     /* Alexandra, Nov 28 2026: Oribe from Salon Alliance (Dec 2 2026: the list says ORIBE so Rose isn't confused); Aluram and Jolie from DePasquale; Kenra from SalonCentric */
     [/oribe/i,'ORIBE'],[/aluram|jolie/i,'DePasquale'],[/kenra/i,'SalonCentric'],
     /* Alexandra, Nov 28 2026: T3 tools come from Image Beauty (Kyle Eisenberg, General Manager) */
     [/\bt3\b/i,'Image Beauty']];
   const STORE_NOTE={'Image Beauty':'Order through Kyle Eisenberg, General Manager: keisenberg@imagebeauty.com · 856-335-0412 x104. Pro account is on ForStylists.'};
   const URL={DePasquale:'https://cl.depasqualesalonsystems.com',SalonCentric:'https://www.saloncentric.com',Paramount:'https://www.paramountbeauty.com',
-    Ethos:'https://www.ethosbeauty.com',CosmoProf:'https://www.cosmoprofbeauty.com/login','Biologique Recherche':'https://biologiquerechercheusa.b2bwave.com/',Jordane:'https://jordane.com','Image Beauty':'https://www.forstylists.com'};
+    Ethos:'https://www.ethosbeauty.com',CosmoProf:'https://www.cosmoprofbeauty.com/login','Biologique Recherche':'https://biologiquerechercheusa.b2bwave.com/',Jordane:'https://jordane.com','Image Beauty':'https://www.forstylists.com','Easihair Pro':'https://www.easihairpro.com'};
   /* not reordered (Alexandra, Nov 28 2026): Davines dry texture spray (not carried) and Skinny Dip lip gloss (discontinued, sell what is left) */
   /* Alexandra, Nov 28 2026: all makeup except brow pencils is discontinued, and so are the Taffeta shine brush and the hats.
      They are never on a list to reorder (Keep 0); what is left stays on the shelf list until it sells out. */
@@ -54,7 +54,8 @@
     Object.keys(C).forEach(k=>{if(k.slice(0,2)!=='k:')return;const [br,it]=k.slice(2).split('|');if(!it||(SINK.find(([b])=>b===br)||[0,[]])[1].indexOf(it)>=0)return;add(br,it)});
     return Object.keys(g).sort((a,b)=>a.localeCompare(b)).map(b=>[b,g[b].sort((x,y)=>x.localeCompare(y,'en',{sensitivity:'base'}))])};
   /* New retail just added to Paired Plus (0 on hand, 0 sold yet) still shows so the desk can count it. Alexandra, Dec 2 2026: BR Serum Vivant .3oz + 1oz */
-  const NEW_ON_SHELF=/^biologique recherche serum vivant/i;
+  /* Dec 2 2026 (Adriana's request): EHP Metal Tip Hair Extension Brush + EHP Wet/Dry Detangling Brush */
+  const NEW_ON_SHELF=/^biologique recherche serum vivant|^ehp (metal tip|wet\/dry detangling)/i;
   const SHELF_KEEP=3, BACK_KEEP=3;   /* Alexandra, Nov 28 2026: "3 on retail shelf as desired amt to keep in stock and then we need 3 on backbar" */
   const storeOf=t=>{const m=STORE_OF.find(([re])=>re.test(t));return m?m[1]:ASK};
   const n=x=>Number(x)||0;
