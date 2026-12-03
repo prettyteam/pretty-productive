@@ -521,26 +521,43 @@ function todoCount(){const n=(data.todo||[]).filter(r=>st(r)!=='Done').length;co
 const drafts={};
 /* Alexandra, Dec 1 2026: "can the counts to fix tab live on the front desk to do list": Paired Plus negative counts from the
    daily inventory report. Each one leaves the list once it is fixed in Paired Plus and the next daily report comes in. */
+/* Dec 3 2026 (Alexandra: done things must drop off): each line has a Fixed tap. A fixed line leaves the list right away
+   for every desk device. If the next daily report (made after the tap) still shows it negative, it comes back with a note. */
+const ctPend={};
+function ctFixedMap(){return Object.assign({},data.ctfixed||{},ctPend)}
 function countsToFix(){
   if(!DEMO)invDesk();
-  const WR=window.WhatToOrder&&WhatToOrder.WASH_RE, neg=((DEMO?invDemo():invD)||{}).negative||[];
+  const WR=window.WhatToOrder&&WhatToOrder.WASH_RE, rep=(DEMO?invDemo():invD)||{}, neg=rep.negative||[], made=Number(rep.made)||0, fx=ctFixedMap();
   const rows=neg.filter(r=>!(WR&&WR.test(String(r[1]||''))));
   if(!rows.length)return '';
-  return `<div class="sec"><span class="lbl">To do</span><h2 class="tdh">Counts to Fix</h2><p class="note2" style="margin:0 0 10px">These sold but were never received, so Paired Plus shows a negative count. Count the shelf, then fix it in Paired Plus (Inventory Adjustments). Each one leaves this list the day after it’s fixed.</p>
-    <div class="todo">${rows.map(([br,it,oh])=>`<div class="tdw"><div class="td" style="cursor:default"><span class="bx"></span><span><b>${esc(it)}</b><small>${esc(br)} · Paired Plus shows ${esc(oh)}</small></span></div></div>`).join('')}</div>
-    <p class="status" style="margin:10px 0 0">${rows.length} to fix</p></div>`}
+  const open=[], fixed=[];
+  rows.forEach(r=>{const f=fx[r[1]];if(f&&f.t&&!(made>f.t))fixed.push(r);else open.push([r,f&&f.t?f:null])});
+  const line=([br,it,oh],f)=>`<div class="tdw"><button class="td ctf" data-ct="${esc(it)}" data-oh="${esc(oh)}" aria-label="Fixed: ${esc(it)}"><span class="bx"></span><span><b>${esc(it)}</b><small>${esc(br)} · Paired Plus shows ${esc(oh)}${f?' · Marked fixed, but the newest report still shows it. Check it saved in Paired Plus.':''}</small></span></button></div>`;
+  const back=([br,it])=>`<div class="tdw"><button class="td on ctf" data-ct="${esc(it)}" data-undo="1" aria-label="Undo fixed: ${esc(it)}"><span class="bx">✓</span><span><b>${esc(it)}</b><small>${esc(br)} · Tap to undo</small></span></button></div>`;
+  return `<div class="sec"><span class="lbl">To do</span><h2 class="tdh">Counts to Fix</h2><p class="note2" style="margin:0 0 10px">These sold but were never received, so Paired Plus shows a negative count. Count the shelf, fix it in Paired Plus (Inventory Adjustments), then tap the circle.</p>
+    <div class="todo">${open.length?open.map(([r,f])=>line(r,f)).join(''):'<p class="note2" style="margin:0">All fixed. Nice work!</p>'}</div>
+    ${fixed.length?`<details class="more" style="margin-top:10px"><summary>Fixed (${fixed.length}) +</summary><div class="todo">${fixed.map(back).join('')}</div></details>`:''}
+    <p class="status" style="margin:10px 0 0">${open.length} to fix</p></div>`}
+/* one To Do line (open or done) */
+const tdItem=g=>r=>{const on=st(r)==='Done';
+  const ty=/thank-you/i.test(g.name), k=r.row+':'+r.at;
+  /* thank-you card addresses: type it here and it goes straight to Adriana's Thank-you cards tab */
+  const box=ty&&!on&&!r.address&&('address' in r)?`<div class="tda"><textarea class="tdaddr" data-k="${k}" rows="2" placeholder="Mailing address (street, city, state, zip)" aria-label="Mailing address for ${esc(r.guest)}">${esc(drafts[k]||'')}</textarea><button class="tdsave" data-td="${r.row}" data-a="${r.at}">Save address</button></div>`:'';
+  return `<div class="tdw"><button class="td${on?' on':''}" data-td="${r.row}" data-a="${r.at}" data-s="${on?'Open':'Done'}" aria-label="${on?'Undo ':'Done: '}${esc(r.guest)}"><span class="bx">${on?'✓':''}</span><span><b>${esc(r.guest)}</b>${r.detail?`<small>${esc(r.detail)}</small>`:''}${r.address?`<small style="display:block">Address sent to Adriana: ${esc(r.address)}</small>`:''}</span></button>${box}</div>`};
+/* Dec 3 2026 (Alexandra: done things must drop off): a done line leaves the list right away and folds into "Done (n) +",
+   where it can still be undone. A group with nothing left to do leaves the page altogether (the sheet keeps it 3 days for undo). */
 function todoView(){
   const all=data.todo||[], groups=[], ctf=countsToFix();
   all.forEach(r=>{let g=groups.find(x=>x.name===(r.group||r.task));if(!g)groups.push(g={name:r.group||r.task,task:r.task,items:[]});g.items.push(r)});
-  if(!groups.length)return ctf||'<p class="empty">Nothing on the to-do list. Nice work!</p>';
-  return ctf+groups.map(g=>{const open=g.items.filter(r=>st(r)!=='Done'), done=g.items.length-open.length;
+  const live=groups.filter(g=>g.items.some(r=>st(r)!=='Done')), fin=groups.filter(g=>!live.includes(g));
+  let h=ctf+live.map(g=>{const open=g.items.filter(r=>st(r)!=='Done'), dn=g.items.filter(r=>st(r)==='Done');
     return `<div class="sec"><span class="lbl">To do</span><h2 class="tdh">${esc(g.name)}</h2>${g.task&&g.task!==g.name?`<p class="note2" style="margin:0 0 10px">${esc(g.task)}</p>`:''}
-    <div class="todo">${[...open,...g.items.filter(r=>st(r)==='Done')].map(r=>{const on=st(r)==='Done';
-      const ty=/thank-you/i.test(g.name), k=r.row+':'+r.at;
-      /* thank-you card addresses: type it here and it goes straight to Adriana's Thank-you cards tab */
-      const box=ty&&!on&&!r.address&&('address' in r)?`<div class="tda"><textarea class="tdaddr" data-k="${k}" rows="2" placeholder="Mailing address (street, city, state, zip)" aria-label="Mailing address for ${esc(r.guest)}">${esc(drafts[k]||'')}</textarea><button class="tdsave" data-td="${r.row}" data-a="${r.at}">Save address</button></div>`:'';
-      return `<div class="tdw"><button class="td${on?' on':''}" data-td="${r.row}" data-a="${r.at}" data-s="${on?'Open':'Done'}" aria-label="${on?'Undo ':'Done: '}${esc(r.guest)}"><span class="bx">${on?'✓':''}</span><span><b>${esc(r.guest)}</b>${r.detail?`<small>${esc(r.detail)}</small>`:''}${r.address?`<small style="display:block">Address sent to Adriana: ${esc(r.address)}</small>`:''}</span></button>${box}</div>`}).join('')}
-    <p class="status" style="margin:10px 0 0">${done} of ${g.items.length} done</p></div></div>`}).join('')}
+    <div class="todo">${open.map(tdItem(g)).join('')}</div>
+    ${dn.length?`<details class="more" style="margin-top:10px"><summary>Done (${dn.length}) +</summary><div class="todo">${dn.map(tdItem(g)).join('')}</div></details>`:''}
+    <p class="status" style="margin:10px 0 0">${dn.length} of ${g.items.length} done</p></div>`}).join('');
+  if(!h)h='<p class="empty">Nothing on the to-do list. Nice work!</p>';
+  if(fin.length)h+=`<details class="more" style="margin-top:14px"><summary>Finished lists (${fin.length}) +</summary>${fin.map(g=>`<div class="sec"><h2 class="tdh">${esc(g.name)}</h2><div class="todo">${g.items.map(tdItem(g)).join('')}</div></div>`).join('')}</details>`;
+  return h}
 
 const LISTS={opening:'Opening',midday:'Midday',closing:'Closing'};
 function checks(key,items){
@@ -758,8 +775,9 @@ async function load(){
     const r=await fetch(window.TAFFETA_ENDPOINT+'?key='+encodeURIComponent(KEY)+'&t='+Date.now(),{cache:'no-store'});
     const j=await r.json();
     if(!j.ok){if(j.error==='key')lockView();return}
-    data={concierge:j.concierge||[],consult:j.consult||[],profiles:j.profiles||[],todo:j.todo||[],regimen:j.regimen||[],rx:j.rx||[],seen:j.seen||{},blast:j.blast||[]};showTodo(Array.isArray(j.todo));lastOk=Date.now();deskDing();
+    data={concierge:j.concierge||[],consult:j.consult||[],profiles:j.profiles||[],todo:j.todo||[],regimen:j.regimen||[],rx:j.rx||[],seen:j.seen||{},blast:j.blast||[],ctfixed:j.ctfixed||{}};showTodo(Array.isArray(j.todo));lastOk=Date.now();deskDing();
     const np=Object.keys(pending).length;
+    for(const k in ctPend){const v=(data.ctfixed||{})[k];if(ctPend[k].t?(v&&v.t):!v)delete ctPend[k]}
     for(const k in pending){const [row,at]=k.split(':');const all=[...data.concierge,...data.consult,...data.profiles,...(data.todo||[]),...(data.regimen||[]),...(data.blast||[])];const m=all.find(x=>String(x.row)===row&&String(x.at)===at);if(m&&m.status===pending[k])delete pending[k]}
     /* Nov 30 2026: the 30-second check only redraws the page when something really changed */
     const raw=JSON.stringify(j); if(raw!==LOADRAW||np||Date.now()-LOADAT>10*60000){LOADRAW=raw;LOADAT=Date.now();render()}
@@ -781,8 +799,13 @@ document.addEventListener('click',e=>{
     if(!DEMO&&window.TAFFETA_ENDPOINT&&KEY)fetch(window.TAFFETA_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
       body:JSON.stringify({type:'todoAddr',key:KEY,row:Number(sv.dataset.td),at:Number(sv.dataset.a),address:v})}).then(()=>setTimeout(load,2500)).catch(()=>{});
     return}
+  const cf=e.target.closest('.ctf');
+  if(cf){const it=cf.dataset.ct, undo=!!cf.dataset.undo;ctPend[it]=undo?{t:0}:{t:Date.now(),oh:Number(cf.dataset.oh)||0};render();
+    if(!DEMO&&window.TAFFETA_ENDPOINT&&KEY)fetch(window.TAFFETA_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({type:'ctfix',key:KEY,item:it,oh:Number(cf.dataset.oh)||0,undo:undo?1:0})}).then(()=>setTimeout(load,2500)).catch(()=>{});
+    return}
   const td=e.target.closest('.td');
-  if(td){pending[td.dataset.td+':'+td.dataset.a]=td.dataset.s;render();
+  if(td&&td.dataset.td){pending[td.dataset.td+':'+td.dataset.a]=td.dataset.s;render();
     if(!DEMO&&window.TAFFETA_ENDPOINT&&KEY)fetch(window.TAFFETA_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
       body:JSON.stringify({type:'status',key:KEY,tab:'todo',row:Number(td.dataset.td),at:Number(td.dataset.a),status:td.dataset.s})}).then(()=>setTimeout(load,2500)).catch(()=>{});
     return}
