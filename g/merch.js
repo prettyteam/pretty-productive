@@ -20,7 +20,7 @@
     '#merch .msb .nm{font-weight:500;line-height:1.3}#merch .msb .dt{font-size:14px;color:var(--muted)}' +
     '#merch .mnum{font:500 22px/1 var(--display);white-space:nowrap;text-align:right}#merch .mnum small{display:block;font:12px var(--body);color:var(--muted)}' +
     '#merch table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 12px}' +
-    '#merch th{font-weight:500;font-size:12px;color:var(--muted);text-align:right;padding:6px;border-bottom:1px solid var(--line)}' +
+    '#merch th{font-weight:500;font-size:11px;white-space:nowrap;letter-spacing:.04em;color:var(--muted);text-align:right;padding:6px;border-bottom:1px solid var(--line)}' +
     '#merch th:first-child,#merch td:first-child{text-align:left}' +
     '#merch td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}' +
     '#merch tr.msz{cursor:pointer}#merch .z{color:var(--blush-ink)}#merch .ord{color:var(--warn);font-weight:500}' +
