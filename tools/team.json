@@ -171,7 +171,7 @@
     ]
   },
   "pk": {
-    "week": "Dec 2",
+    "week": "Dec 3",
     "groups": [
       {
         "name": "Hair Care",
@@ -255,11 +255,11 @@
         "brands": [
           {
             "name": "Cool as a Cucumber",
-            "title": "Hydration vs. Moisture",
-            "blurb": "Every skin type needs water and oil, even oily, acne-prone guests.",
-            "url": "https://www.becoolasacucumber.com/blogs/news/hydrating-ingredients-101",
+            "title": "A Guide to Ceramides",
+            "blurb": "Ceramides seal the skin barrier and stop water loss. A great winter talking point for guests with dry, tight skin.",
+            "url": "https://www.becoolasacucumber.com/blogs/news/guide-to-ceramides",
             "cta": "Read",
-            "week": "Nov 23"
+            "week": "Dec 3"
           },
           {
             "name": "Biologique Recherche",
@@ -316,7 +316,8 @@
       "https://www.easihairpro.com/blogs/hair-extension-care-a-stylists-guide",
       "https://www.oribe.com/products/protect-and-texturize-travel-duo",
       "https://www.igkhair.com/products/never-miss-root-and-scalp-touch-up-spray",
-      "https://aluram.com/products/aluram-golden-glow"
+      "https://aluram.com/products/aluram-golden-glow",
+      "https://www.becoolasacucumber.com/blogs/news/guide-to-ceramides"
     ],
     "newProducts": [
       {
