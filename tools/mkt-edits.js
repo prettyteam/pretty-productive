@@ -39,5 +39,7 @@ setTimeout(function(){const css=document.createElement('style');css.textContent=
   let n=h.nextElementSibling;while(n&&n.tagName!=='H3'&&n.tagName!=='H2'){const x=n.nextElementSibling;d.append(n);n=x}h.replaceWith(d)});
  /* This month's emails start open, so new pictures are never hidden behind a + (Alexandra, Dec 3 2026: "i didnt see new garlands"). */
  {const mo=new Date().toLocaleString('en-US',{month:'long'});document.querySelectorAll('#p-email details.wk').forEach(d=>{if(d.querySelector('summary').textContent.trim().indexOf(mo)===0)d.open=true})}
+ /* The newest Blasts & Signs group starts open, so the newest designs show without a tap (Dec 3 2026, 12 Days of Taffeta Christmas Stories for Dom). */
+ {const b=document.querySelector('#p-blasts details.wk');if(b)b.open=true}
  function openTo(){const id=decodeURIComponent(location.hash.slice(1));const el=id&&document.getElementById(id);const d=el&&el.closest('details.wk');if(d){d.open=true;el.scrollIntoView()}}
  addEventListener('hashchange',openTo);openTo()},0);   // after the page's own scripts, which move older weeks into Archive first
