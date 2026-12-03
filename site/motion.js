@@ -102,6 +102,7 @@ var X = {
   .tm-gar b{position:absolute;top:0;bottom:0;width:50%;background:url(${IMG}rgar.webp) repeat-x 0 0/auto 72px}
   .tm-gar b.hl{left:0}.tm-gar b.hr{right:0;transform:scaleX(-1)}
   .tm-gar i{position:absolute;inset:0;background-repeat:repeat-x;background-size:auto 72px}
+  .tm-bow{position:fixed;left:50%;top:calc(var(--tm-top,64px) + 27px - var(--bh,92px) * .07);height:var(--bh,92px);width:auto;transform:translateX(-50%);pointer-events:none;z-index:61;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
   .tm-gs{position:fixed;top:calc(var(--tm-top,64px) + 8px);width:var(--gw,60px);height:var(--gh,130px);pointer-events:none;z-index:59;background:url(${IMG}rgarv.webp) repeat-y 0 0/var(--gw,60px) auto;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18));-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 54px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 54px),transparent)}
   .tm-gs.l{left:-6px}.tm-gs.r{right:-6px;transform:scaleX(-1)}
   .tm-gs i{position:absolute;inset:0;background-repeat:repeat-y;background-size:var(--gw,60px) auto;background-position:inherit}
@@ -179,6 +180,11 @@ var X = {
     // Phone: the garland hangs from the bottom edge of the sticky header, below the logo
     g.style.setProperty('--tm-top',(innerWidth<769?Math.round(innerWidth*.31)-8:58)+'px');
     document.body.appendChild(g);
+    // Her striped red bow sits still in the center of the top garland (same bow as the December emails and texts)
+    var bow=new Image();bow.className='tm-bow';bow.alt='';bow.setAttribute('aria-hidden','true');bow.src=IMG+'bow.webp';
+    bow.style.setProperty('--tm-top',g.style.getPropertyValue('--tm-top'));bow.style.setProperty('--bh',(innerWidth<769?70:96)+'px');
+    if(innerWidth>=769)bow.style.zIndex='25';
+    document.body.appendChild(bow);
     // Computer: garland sits just behind the header, so the logo and menu show in front of it
     var LOGO=168; // computer: the garland starts just past the logo, and the left side starts under it
     if(innerWidth>=769){g.style.zIndex='24';g.style.webkitMaskImage=g.style.maskImage='linear-gradient(90deg,transparent 150px,#000 205px)'}
