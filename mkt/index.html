@@ -44,7 +44,7 @@ body{font:16px/1.5 "Libertinus Sans","Gill Sans",system-ui,sans-serif}
 (function(){
 const EP='https://script.google.com/macros/s/AKfycbze_BgM8UcSG68HIo2sxBvomk4MKsuWkyT3JltEXBWLTQCb4ymJSYaG8OV8Msv2beX2/exec';
 const enc=new TextEncoder(),hex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
-const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',mp4:'video/mp4'};
+const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',mp4:'video/mp4'};
 const MK=window.MK={files:{},migrated:[],code:'',_key:null,_subs:[],_state:null,_urls:new Map(),_thumbs:new Map(),_q:new Set(),_t:0};
 async function keyFor(code){
   const meta=await (await fetch('c/meta.json?t='+Date.now(),{cache:'no-store'})).json();
