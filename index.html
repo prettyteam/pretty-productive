@@ -2920,7 +2920,31 @@ function payrollView(){
       h('p',{class:'soft',style:'font-size:13px'},'Only people who clock in appear here. From the time clock in each person’s app. Tap a name for each day. “Fixed by hand” means she typed that time in with Forgot to clock in or out. Sunday evening each person gets an email to confirm her hours; her answer shows next to her name. To fix a punch, edit the Time Clock tab in the ',
         ADM.data&&ADM.data.sheet?h('a',{href:ADM.data.sheet,target:'_blank',rel:'noopener',style:'color:inherit'},'Team Hub sheet'):'Team Hub sheet','.'),
       null)));
+  out.push(setHoursSection(ws,people));
   return out;
+}
+/* Set hours (Rick, Dec 2 2026): each clock-in person's scheduled days and times from Paired Plus (board/schedule)
+   next to what she clocked, so payroll can see who worked more or less than her set hours. */
+function setMin(t){const m=/(\d+)(?::(\d+))?\s*([AP])M\s*[–-]\s*(\d+)(?::(\d+))?\s*([AP])M/i.exec(t||'');if(!m)return 0;
+  const v=(h,mi,ap)=>((+h)%12+(ap.toUpperCase()==='P'?12:0))*60+(+mi||0);return Math.max(0,v(m[4],m[5],m[6])-v(m[1],m[2],m[3]))}
+function setHoursSection(ws,people){
+  const SC=S.schedule&&S.schedule.people||{}, wk=ymd(ws);
+  const slugOf=n=>String(n||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-');
+  const list=(S.hoursList&&S.hoursList.length?S.hoursList:Object.keys(SC));
+  const nameOf=s=>{const q=people&&people.find(p=>slugOf(p.name)===s);return q?q.name:s.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())};
+  const rows=list.map(s=>{const w=(SC[s]||[]).find(x=>x.start===wk);const q=people&&people.find(p=>slugOf(p.name)===s);
+    const set=w?w.days.reduce((a,t)=>a+setMin(t),0):null;return {s,name:nameOf(s),w,q,set,clk:q?q.min:null}});
+  const any=rows.some(r=>r.w);
+  const upd=S.schedule&&S.schedule.updated;
+  const diff=r=>{if(r.set==null||r.clk==null)return null;const d=r.clk-r.set;return Math.abs(d)<15?h('span',{class:'soft'},'on target'):h('span',{class:'flag'},(d>0?'+':'−')+hrs(Math.abs(d))+' h '+(d>0?'over':'under'))};
+  return h('section',{class:'section'},h('h2',{},'Set Hours'),
+    any?h('div',{},rows.map(r=>h('details',{class:'days lrow',style:'display:block'},
+      h('summary',{},h('div',{style:'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap'},h('b',{},r.name),
+        h('span',{class:'num'},r.set==null?'No set hours':hrs(r.set)+' h set · '+(r.clk==null?'–':hrs(r.clk))+' h clocked ',r.set!=null?diff(r):null))),
+      h('div',{class:'daysgrid'},[0,1,2,3,4,5,6].map(i=>{const d=new Date(ws.getTime()+i*864e5),k=ymd(d),t=r.w&&r.w.days[i];
+        return h('div',{},d.toLocaleDateString('en-US',{weekday:'short'}),h('b',{style:'font-size:12px'},t?t.replace(/ ([AP])M/g,(m,x)=>x.toLowerCase()).replace(/ – /,'–'):'Off'),h('small',{class:'soft',style:'display:block'},r.q&&r.q.days[k]?hrs(r.q.days[k])+' h':''))}))))):
+      h('p',{class:'soft'},'This week’s set hours aren’t in yet.'),
+    h('p',{class:'soft',style:'font-size:13px'},'Set hours are each person’s work schedule in Paired Plus. Tap a name to see each day: set time on top, clocked hours under it.'+(upd?' Updated '+niceDay(upd)+'.':'')));
 }
 /* Send the App Guide (Alexandra, Oct 23 2026): pick a team member, Messages opens with her note and guide links filled in.
    No cell numbers live in this app, so she picks the person in Messages. Or Share sends the PDF itself. PDFs are in guides/. */
@@ -3356,7 +3380,7 @@ function setHead(name){
 }
 function apply(P){
   S.daily=P.daily||null;
-  if(EDITION==='team'){S.isAdmin=true;S.pages=(P.pages||[]).filter(isGoalsPerson);S.week=P.week||null;S.hubKey=P.hub&&P.hub.admin;S.payroll=P.payroll||[];S.rates=P.rates||{};S.hoursList=P.hoursList||[];S.retailRate=P.retailRate==null?10:P.retailRate;S.month=P.month||null;S.trends=P.trends||null;S.guideUrl=P.guideUrl||null;S.docs=P.docs||null;S.access=P.access||null;if(!window.__goDesk&&new URLSearchParams(location.search).get('go')==='desk'&&S.access&&S.access.desk){window.__goDesk=1;location.replace(S.access.desk);return};S.inv=P.inv||null;S.rtab=S.rtab||'home';setHead()}
+  if(EDITION==='team'){S.isAdmin=true;S.pages=(P.pages||[]).filter(isGoalsPerson);S.week=P.week||null;S.hubKey=P.hub&&P.hub.admin;S.payroll=P.payroll||[];S.rates=P.rates||{};S.hoursList=P.hoursList||[];S.retailRate=P.retailRate==null?10:P.retailRate;S.month=P.month||null;S.trends=P.trends||null;S.schedule=P.schedule||null;S.guideUrl=P.guideUrl||null;S.docs=P.docs||null;S.access=P.access||null;if(!window.__goDesk&&new URLSearchParams(location.search).get('go')==='desk'&&S.access&&S.access.desk){window.__goDesk=1;location.replace(S.access.desk);return};S.inv=P.inv||null;S.rtab=S.rtab||'home';setHead()}
   else{S.mine=P.mine||null;setHead(S.mine&&S.mine.name);
     if(S.mine&&KIND==='s'){try{const u=new URL(location.href);u.search='';store.set('pp-me',u.href)}catch(e){}}   // remembered so email links open her own app (Nov 29 2026)
     if(S.mine&&!S.tab){const st=S.mine.staff||{}, ask=new URLSearchParams(location.search).get('tab');S.tab=(ask&&staffTabs().some(x=>x[0]===ask)?ask:'')||store.get('pp-tab:'+ID)||(st.clock?'home':isGoalsPerson(S.mine)?'today':'home')}

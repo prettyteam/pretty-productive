@@ -330,6 +330,10 @@ if (!access) {
 // Sunday Trends (Nov 1 2026): data.trends (from board/trends) when given, otherwise kept from the last publish.
 const trends = data.trends || (data.team && data.team.trends) || (prevBoard && prevBoard.trends) || null;
 if (!data.trends && trends) console.log('Sunday Trends: kept from the last publish.');
+// Set hours (Rick, Dec 2 2026): the team's scheduled days and times from Paired Plus (board/schedule), shown on the Payroll tab.
+// data.schedule when a run passes it, otherwise kept from the last publish.
+const schedule = data.schedule || (prevBoard && prevBoard.schedule) || null;
+if (!data.schedule && schedule) console.log('Set hours: kept from the last publish.');
 // Payroll tab (Nov 4 2026): a week the Weekly CR task finished but the Monday payroll report never stored in board/team.payroll
 // used to show nothing for Rick. Fill it from the Weekly CR totals (real rates, model services and 40/80 ML mixes already $0),
 // and fill a missing take-home on a stored row when that row's service and retail match the Weekly CR.
@@ -398,7 +402,7 @@ const payroll = (() => {
     } catch (e) { console.warn('Desk color list: could not read the color report, so the Front Desk color list was not updated.'); }
   }
 }
-const board = { access: access ? { ...access, stylists: pages.map((p) => ({ name: p.name, link: linkFor('s', keys.stylists[p.slug]), pin: keys.stylists[p.slug].pin })).sort((a, b) => a.name.localeCompare(b.name)) } : null, daily: data.daily || null, week: data.week || null, payroll, hoursList: (data.team && data.team.hoursList) || [], rates: (data.team && data.team.commission) || {}, retailRate: (data.team && data.team.retailRate) || 10, month: data.month || null, trends, hub: { admin: keys.team.admin }, guideUrl: guideUrl || null, docs: docsFor('', true), inv: keys.inv && keys.inv.file ? { k: keys.inv.key, file: keys.inv.file, updated: keys.inv.updated } : null, pages: pages.map((p) => ({ ...strip(p), link: linkFor('s', keys.stylists[p.slug]) })) };
+const board = { access: access ? { ...access, stylists: pages.map((p) => ({ name: p.name, link: linkFor('s', keys.stylists[p.slug]), pin: keys.stylists[p.slug].pin })).sort((a, b) => a.name.localeCompare(b.name)) } : null, daily: data.daily || null, week: data.week || null, payroll, hoursList: (data.team && data.team.hoursList) || [], rates: (data.team && data.team.commission) || {}, retailRate: (data.team && data.team.retailRate) || 10, month: data.month || null, trends, schedule, hub: { admin: keys.team.admin }, guideUrl: guideUrl || null, docs: docsFor('', true), inv: keys.inv && keys.inv.file ? { k: keys.inv.key, file: keys.inv.file, updated: keys.inv.updated } : null, pages: pages.map((p) => ({ ...strip(p), link: linkFor('s', keys.stylists[p.slug]) })) };
 fs.writeFileSync(path.join(outDir, keys.leadership.id + '.json'), JSON.stringify(await seal(board, keys.leadership.secret, keys.leadership.pin)));
 fs.writeFileSync(args.keys, JSON.stringify(keys, null, 1));
 console.log(`Sealed ${n} stylist files + The Pretty Report into d/.`);
