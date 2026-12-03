@@ -178,11 +178,11 @@
         "brands": [
           {
             "name": "Oribe",
-            "title": "Holiday Gift Sets Are Here",
-            "blurb": "The new mosaic gift sets: easy holiday add-ons for every guest in your chair.",
-            "url": "https://www.oribe.com/pages/holiday",
+            "title": "New: Protect and Texturize Duo",
+            "blurb": "Travel Gold Lust Heat Spray plus Dry Texturizing Spray, $42. Great gift add-on.",
+            "url": "https://www.oribe.com/products/protect-and-texturize-travel-duo",
             "cta": "Read",
-            "week": "Nov 28"
+            "week": "Dec 2"
           },
           {
             "name": "K18",
@@ -218,11 +218,11 @@
           },
           {
             "name": "IGK",
-            "title": "New: Prep, Mask and Root Spray",
-            "blurb": "Antisocial Mask $16, 4-in-1 Prep $16, Root Touch Up $24. Balm now $35.",
-            "url": "https://www.igkhair.com/products/good-behavior-4-in-1-prep-spray",
+            "title": "New: Two More Root Spray Shades",
+            "blurb": "Never Miss Root Touch Up now in Auburn and Dark Blonde too. $24 each.",
+            "url": "https://www.igkhair.com/products/never-miss-root-and-scalp-touch-up-spray",
             "cta": "Read",
-            "week": "Nov 29"
+            "week": "Dec 2"
           },
           {
             "name": "Hot Like Me",
@@ -234,11 +234,11 @@
           },
           {
             "name": "Aluram",
-            "title": "New: Curl and Smooth Lineup",
-            "blurb": "Curl Foam $20.99; 2 oz Curl Shampoo or Conditioner $6.99; Blowout Spray $8.99.",
-            "url": "https://aluram.com/collections/curl-1",
+            "title": "New: Golden Glow Travel Size",
+            "blurb": "Golden Glow Body Lotion 2 oz is $6.99. Easy stocking stuffer at checkout.",
+            "url": "https://aluram.com/products/aluram-golden-glow",
             "cta": "Read",
-            "week": "Nov 29"
+            "week": "Dec 2"
           },
           {
             "name": "EHP (Easihair Pro)",
@@ -313,7 +313,10 @@
       "https://aluram.com/collections/curl-1",
       "https://www.k18hair.com/pages/haircare-holiday-gift-guide-2026",
       "https://www.biologique-recherche.com/en-us/products/serum-vivant",
-      "https://www.easihairpro.com/blogs/hair-extension-care-a-stylists-guide"
+      "https://www.easihairpro.com/blogs/hair-extension-care-a-stylists-guide",
+      "https://www.oribe.com/products/protect-and-texturize-travel-duo",
+      "https://www.igkhair.com/products/never-miss-root-and-scalp-touch-up-spray",
+      "https://aluram.com/products/aluram-golden-glow"
     ],
     "newProducts": [
       {
