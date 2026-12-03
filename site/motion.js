@@ -176,10 +176,13 @@ var X = {
     var g=document.createElement('div');g.className='tm-gar';g.setAttribute('aria-hidden','true');g.innerHTML='<i class="l0"></i><i class="l1"></i><i class="l2"></i>';
     g.style.setProperty('--tm-top',(window.TM_GAR_TOP||(innerWidth<769?50:58))+'px');
     document.body.appendChild(g);
+    // Computer: garland sits just behind the header, so the logo and menu show in front of it
+    var LOGO=168; // computer: the garland starts just past the logo, and the left side starts under it
+    if(innerWidth>=769){g.style.zIndex='24';g.style.webkitMaskImage=g.style.maskImage='linear-gradient(90deg,transparent 150px,#000 205px)'}
     // Garland also hangs down both sides. At the top of the page it runs the length of the first section; as you scroll it pulls up to a short drop and stays with the header.
-    var ph=innerWidth<769, sides=['l','r'].map(function(c){var s=document.createElement('div');s.className='tm-gs '+c;s.setAttribute('aria-hidden','true');s.innerHTML='<i class="l0"></i><i class="l1"></i><i class="l2"></i>';s.style.setProperty('--tm-top',g.style.getPropertyValue('--tm-top'));s.style.setProperty('--gw',(ph?38:60)+'px');document.body.appendChild(s);return s});
+    var ph=innerWidth<769, sides=['l','r'].map(function(c){var s=document.createElement('div');s.className='tm-gs '+c;s.setAttribute('aria-hidden','true');s.innerHTML='<i class="l0"></i><i class="l1"></i><i class="l2"></i>';s.style.setProperty('--tm-top',g.style.getPropertyValue('--tm-top'));s.style.setProperty('--gw',(ph?38:60)+'px');if(innerWidth>=769)s.style.zIndex='23';document.body.appendChild(s);return s});
     var first=[].slice.call(document.querySelectorAll('.shwt-canvas')).find(function(c){return !/header|mobile-nav/.test(c.className)&&c.offsetHeight>300});
-    var tick=0;function hang(){tick=0;var top=parseFloat(g.style.getPropertyValue('--tm-top'))+8,b=first?first.getBoundingClientRect().bottom:innerHeight,h=Math.max(Math.round(innerHeight*(ph?.5:.6)),b-top-(ph?10:24));sides.forEach(function(s){s.style.setProperty('--gh',h+'px')})}
+    var tick=0;function hang(){tick=0;var top=parseFloat(g.style.getPropertyValue('--tm-top'))+8,b=first?first.getBoundingClientRect().bottom:innerHeight,h=Math.max(Math.round(innerHeight*(ph?.5:.6)),b-top-(ph?10:24));sides.forEach(function(s,i){var cut=(!ph&&i===0)?LOGO-top:0;if(cut)s.style.top=LOGO+'px';s.style.setProperty('--gh',Math.max(120,h-cut)+'px')})}
     hang();addEventListener('scroll',function(){if(!tick)tick=requestAnimationFrame(hang)},{passive:true});addEventListener('resize',hang);
   }
 
