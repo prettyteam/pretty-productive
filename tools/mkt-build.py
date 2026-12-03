@@ -77,7 +77,7 @@ left = re.findall(r'"/_blob/([0-9a-f]{32})"', html)
 assert not left, 'download these assets into blobs/ first: ' + ' '.join(sorted(set(left))[:10])
 
 # media: every picture and video is fetched encrypted, so the page asks for it by path (data-e) instead of src
-MEDIA = re.compile(r'\b(src|poster)="((?:img|shoot|full|blobs)/[A-Za-z0-9._-]+\.(?:jpg|jpeg|png|webp|mp4))"')
+MEDIA = re.compile(r'\b(src|poster)="((?:img|shoot|full|blobs)/[A-Za-z0-9._-]+\.(?:jpg|jpeg|png|webp|gif|mp4))"')
 used = set(m.group(2) for m in MEDIA.finditer(html))
 html = MEDIA.sub(lambda m: ('data-e' if m.group(1) == 'src' else 'data-ep') + '="' + m.group(2) + '"', html)
 for p in list(used):
