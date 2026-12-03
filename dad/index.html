@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f1ec"><meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Send To Alexandra</title>
+<meta name="apple-mobile-web-app-title" content="To Alexandra">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="../g/logo.png"><link rel="apple-touch-icon" href="../g/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Libertinus+Sans:wght@400;700&display=swap" rel="stylesheet">
+<script src="../g/config.js"></script>
+<style>
+/* Dad's Requests (Dec 3 2026). Taffeta Design System: ivory + black, Playfair Display titles, Libertinus Sans body,
+   square corners, thin black hairlines, eyebrow labels, lots of empty space. Made extra large and simple for Dad:
+   one box, one button, and a list of what he sent with Waiting / Done. */
+:root{--ivory:#f2f1ec;--white:#fff;--ink:#000;--soft:#555250;--hair:#dcd6cb;--err:#8a2a1a;--ok:#2f5d3a;
+  --display:"Playfair Display",Georgia,serif;--body:"Libertinus Sans","Work Sans",system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--body);font-size:20px;line-height:1.5;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:36px 16px 72px;display:flex;flex-direction:column;gap:28px}
+.top{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.logo{width:110px;height:auto;display:block}
+.eyebrow{font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--soft)}
+h1,h2{font-family:var(--display);font-weight:400;text-align:center;margin:0;text-wrap:balance}
+h1{font-size:36px;line-height:42px}
+h2{font-size:26px;line-height:32px}
+.rule{width:40px;height:1px;background:var(--ink);margin:0 auto}
+.lede{margin:0 auto;max-width:440px;color:var(--soft);font-size:20px;text-align:center}
+.card{background:var(--white);padding:24px 18px;display:flex;flex-direction:column;gap:18px}
+label.lbl{font-size:14px;letter-spacing:.16em;text-transform:uppercase}
+textarea{font:inherit;font-size:22px;line-height:1.45;color:var(--ink);background:var(--ivory);border:1px solid var(--ink);border-radius:0;
+  width:100%;min-height:190px;padding:14px;resize:vertical;-webkit-appearance:none;appearance:none}
+textarea::placeholder{color:#8f8a84}
+textarea:focus{outline:2px solid var(--ink);outline-offset:0}
+.tip{margin:-6px 0 0;font-size:17px;color:var(--soft)}
+.btn{display:block;width:100%;background:var(--ink);color:var(--white);border:0;border-radius:0;font:inherit;font-size:17px;
+  letter-spacing:.2em;text-transform:uppercase;padding:22px 16px;min-height:68px;cursor:pointer}
+.btn:disabled{opacity:.55}
+.btn.line{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.err{color:var(--err);font-size:19px;text-align:center;margin:0}
+.sent{align-items:center;text-align:center;gap:16px;padding:36px 18px}
+.mark{width:72px;height:72px;border:1px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.sent p{margin:0;font-size:20px;color:var(--soft)}
+.list{display:flex;flex-direction:column;gap:0;background:var(--white);padding:6px 18px}
+.item{padding:18px 0;border-bottom:1px solid var(--hair);display:flex;flex-direction:column;gap:8px}
+.item:last-child{border-bottom:0}
+.item q{quotes:none;font-size:20px;white-space:pre-wrap;word-break:break-word}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px;color:var(--soft)}
+.pill{font-size:13px;letter-spacing:.16em;text-transform:uppercase;padding:6px 10px;border:1px solid var(--ink);white-space:nowrap;color:var(--ink)}
+.pill.done{background:var(--ink);color:var(--white)}
+.ans{font-size:18px;background:var(--ivory);padding:10px 12px}
+.ans b{font-weight:700}
+.empty{color:var(--soft);font-size:18px;text-align:center;margin:0;padding:14px 0}
+.fine{font-size:15px;color:var(--soft);text-align:center;margin:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <img class="logo" src="../g/logo.png" alt="Taffeta">
+    <span class="eyebrow">For Dad</span>
+    <h1>Send Alexandra A Note</h1>
+    <div class="rule"></div>
+    <p class="lede">Type what you need. Tap the black button. It goes right to Alexandra.</p>
+  </div>
+
+  <p class="err" id="nokey" hidden>This page needs the link Alexandra sent you. Please open that link again.</p>
+
+  <section class="card" id="form">
+    <label class="lbl" for="note">What Do You Need?</label>
+    <textarea id="note" placeholder="Example: Call the plumber about the kitchen sink by Friday." autocomplete="off"></textarea>
+    <p class="tip">Tip: tap the little microphone on your keyboard to talk instead of type.</p>
+    <button class="btn" id="send" type="button">Send To Alexandra</button>
+    <p class="err" id="err" hidden></p>
+  </section>
+
+  <section class="card sent" id="sent" hidden>
+    <div class="mark" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.6"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+    <h2>Sent To Alexandra</h2>
+    <p>She has it now. You will see it marked <b>Done</b> below when she takes care of it.</p>
+    <button class="btn line" id="again" type="button">Send Another Note</button>
+  </section>
+
+  <section id="mine">
+    <h2 style="margin-bottom:16px">What You Sent</h2>
+    <div class="list" id="list"><p class="empty">Loading…</p></div>
+  </section>
+
+  <p class="fine">Only you and Alexandra can see this page.</p>
+</main>
+<script>
+(function(){
+  var API = window.TAFFETA_ENDPOINT, KEY = '';
+  var m = location.hash.match(/k\.([\w-]{12,})/);
+  try { if (m) localStorage.setItem('dad-key', m[1]); KEY = (m && m[1]) || localStorage.getItem('dad-key') || ''; } catch (e) { KEY = m ? m[1] : ''; }
+  var $ = function (id) { return document.getElementById(id); };
+  var note = $('note'), send = $('send'), err = $('err');
+  try { note.value = localStorage.getItem('dad-draft') || ''; } catch (e) {}
+  note.addEventListener('input', function () { try { localStorage.setItem('dad-draft', note.value); } catch (e) {} });
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function day(t) { return t ? new Date(t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : ''; }
+  function show(list) {
+    var box = $('list');
+    if (!list || !list.length) { box.innerHTML = '<p class="empty">Nothing yet. Your notes will show here.</p>'; return; }
+    box.innerHTML = list.map(function (x) {
+      var done = x.status === 'Done';
+      return '<div class="item"><q>' + esc(x.note) + '</q>' +
+        (x.answer ? '<div class="ans"><b>Alexandra:</b> ' + esc(x.answer) + '</div>' : '') +
+        '<div class="meta"><span>Sent ' + esc(day(x.sent)) + (done && x.updated ? ' · Done ' + esc(day(x.updated)) : '') + '</span>' +
+        '<span class="pill' + (done ? ' done' : '') + '">' + (done ? '&#10003; Done' : 'Waiting') + '</span></div></div>';
+    }).join('');
+  }
+  async function call(body) {
+    body.type = 'dad'; body.key = KEY;
+    var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    var j = await r.json(); if (!j || !j.ok) throw new Error(j && j.error || 'x'); return j;
+  }
+  function load() { call({ op: 'list' }).then(function (j) { show(j.reqs); }).catch(function () { $('list').innerHTML = '<p class="empty">Could not load your notes right now.</p>'; }); }
+  if (!KEY || !API) { $('nokey').hidden = false; $('form').hidden = true; $('mine').hidden = true; return; }
+  send.addEventListener('click', async function () {
+    var t = note.value.trim();
+    err.hidden = true;
+    if (!t) { err.textContent = 'Please type your note in the box first.'; err.hidden = false; note.focus(); return; }
+    send.disabled = true; send.textContent = 'Sending…';
+    try {
+      var j = await call({ op: 'send', note: t });
+      note.value = ''; try { localStorage.removeItem('dad-draft'); } catch (e) {}
+      $('form').hidden = true; $('sent').hidden = false; show(j.reqs); window.scrollTo(0, 0);
+    } catch (e) {
+      err.textContent = 'That did not send. Your note is still in the box. Check your internet and tap the button again.'; err.hidden = false;
+    }
+    send.disabled = false; send.textContent = 'Send To Alexandra';
+  });
+  $('again').addEventListener('click', function () { $('sent').hidden = true; $('form').hidden = false; note.focus(); });
+  load();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') load(); });
+})();
+</script>
+</body></html>

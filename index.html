@@ -3221,7 +3221,7 @@ function reqsView(){
   const D=RQ.data, list=D?D.reqs:[], open=list.filter(x=>x.status!=='Done'), done=list.filter(x=>x.status==='Done');
   const set=(x,st)=>rqLoad('&reqset='+encodeURIComponent(x.id)+'&s='+st+'&by='+encodeURIComponent(prWho()||'Alexandra'));
   const card=x=>h('div',{class:'askreq'},
-    h('div',{class:'top'},h('span',{class:'tag'},RQ_TAG[x.kind]+(x.app==='Weddings'?' · Weddings':'')),h('span',{class:'stat'+(x.status==='Sent'?'':' ok')},x.status==='Sent'?'New':x.status)),
+    h('div',{class:'top'},h('span',{class:'tag'},(x.app==='Dad'?'From Dad':RQ_TAG[x.kind]+(x.app==='Weddings'?' · Weddings':''))),h('span',{class:'stat'+(x.status==='Sent'?'':' ok')},x.status==='Sent'?'New':x.status)),
     h('b',{},x.kind==='ask'?'“'+x.note+'”':(x.item||'Easi Hair Pro order')+(x.qty?' ×'+x.qty:'')),
     h('small',{},[x.name+(x.for?' · for '+x.for:''),x.phone,x.paid,x.color&&'Color '+x.color,x.length,x.type,x.need&&'Need by '+x.need].filter(Boolean).join(' · ')),
     x.kind!=='ask'&&x.note?h('small',{},x.note):null,
