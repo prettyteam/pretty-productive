@@ -6,11 +6,12 @@ The owner Inventory tab's Retail list, the Hi Pretty Merch list and the esthetic
 (about 140 old names and 40 wrong counts by Dec 2). This script rebuilds them from the newest daily
 "Retail Inventory Report" (FULL STOCK LIST section) every refresh, so every app shows what Paired Plus shows.
 
-  python3 tools/retail-sync.py --inv inv.json --csv retail.csv [--prices prices.csv]
+  python3 tools/retail-sync.py --inv inv.json --csv retail.csv [--prices prices.csv] [--remove sku,sku]
     inv.json    the decrypted inventory doc (tools/inv-open.mjs); rewritten in place
     retail.csv  the newest "Retail Inventory Report – <date>" Google Sheet exported as CSV
     prices.csv  optional Paired Plus retail price list (sku,brand,product,retail_price); saved into the doc as
                 doc.prices {sku: price} so later runs don't need it
+    --remove    SKUs the owner took off our lists; saved as doc.removed and skipped on every later run
 
 Row format kept: [brand, item, store, cost, source, retail, onHand, ytdUnits, sku]. For a product already on the list
 the store, retail price and receipt costs are kept; name, brand, on hand, YTD and the Paired Plus cost come from the
@@ -22,6 +23,7 @@ from collections import Counter
 
 a = argparse.ArgumentParser()
 a.add_argument('--inv', required=True); a.add_argument('--csv', required=True); a.add_argument('--prices')
+a.add_argument('--remove', help='comma list of SKUs taken off every app list for good (saved in doc.removed)')
 A = a.parse_args()
 
 doc = json.load(open(A.inv))
@@ -58,6 +60,12 @@ for r in rows[start + 2:]:
         continue
     rep.append(dict(br=r[col['Brand']].strip(), item=r[col['Product']].strip(), sku=r[col['SKU']].strip(),
                     oh=num(r[col['On Hand']], int), cost=num(r[col['Cost Each']]), ytd=num(r[col['YTD Units']], int) or 0))
+# ---- SKUs the owner took off our lists (kept in the doc so daily runs keep them off)
+removed = set(str(x) for x in (doc.get('removed') or []))
+if A.remove:
+    removed |= set(x.strip() for x in A.remove.split(',') if x.strip())
+doc['removed'] = sorted(removed)
+rep = [x for x in rep if x['sku'] not in removed]
 if len(rep) < 100:
     raise SystemExit('only %d stock rows found; not changing the list' % len(rep))
 bysku = {x['sku']: x for x in rep}
