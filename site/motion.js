@@ -98,10 +98,12 @@ var X = {
   .tm-iw{overflow:hidden}
   .tm-i{opacity:0;transform:scale(1.06);transition:opacity 1.2s ease,transform 2.2s cubic-bezier(.22,.61,.36,1);transition-delay:var(--tm-d,0s)}
   .tm-in{opacity:1!important;transform:none!important}
-  .tm-gar{position:fixed;left:0;right:0;top:var(--tm-top,64px);height:72px;pointer-events:none;z-index:60;background:url(${IMG}rgar.webp) repeat-x 0 0/auto 72px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
+  .tm-gar{position:fixed;left:0;right:0;top:var(--tm-top,64px);height:72px;pointer-events:none;z-index:60;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
+  .tm-gar b{position:absolute;top:0;bottom:0;width:50%;background:url(${IMG}rgar.webp) repeat-x 0 0/auto 72px}
+  .tm-gar b.hl{left:0}.tm-gar b.hr{right:0;transform:scaleX(-1)}
   .tm-gar i{position:absolute;inset:0;background-repeat:repeat-x;background-size:auto 72px}
   .tm-gs{position:fixed;top:calc(var(--tm-top,64px) + 8px);width:var(--gw,60px);height:var(--gh,130px);pointer-events:none;z-index:59;background:url(${IMG}rgarv.webp) repeat-y 0 0/var(--gw,60px) auto;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18));-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 54px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 54px),transparent)}
-  .tm-gs.l{left:-6px}.tm-gs.r{right:-6px;transform:scaleX(-1);background-position:0 -310px}
+  .tm-gs.l{left:-6px}.tm-gs.r{right:-6px;transform:scaleX(-1)}
   .tm-gs i{position:absolute;inset:0;background-repeat:repeat-y;background-size:var(--gw,60px) auto;background-position:inherit}
   .tm-gs .l0{background-image:url(${IMG}rgarv-l0.webp);animation:tmtw 2.6s ease-in-out infinite}
   .tm-gs .l1{background-image:url(${IMG}rgarv-l1.webp);animation:tmtw 3.1s .9s ease-in-out infinite}
@@ -173,8 +175,9 @@ var X = {
 
   // 2. Holiday garland across the top, with twinkling lights
   if(HOLIDAY && HOME){
-    var g=document.createElement('div');g.className='tm-gar';g.setAttribute('aria-hidden','true');g.innerHTML='<i class="l0"></i><i class="l1"></i><i class="l2"></i>';
-    g.style.setProperty('--tm-top',(window.TM_GAR_TOP||(innerWidth<769?50:58))+'px');
+    var g=document.createElement('div');g.className='tm-gar';g.setAttribute('aria-hidden','true');var L3='<i class="l0"></i><i class="l1"></i><i class="l2"></i>';g.innerHTML='<b class="hl">'+L3+'</b><b class="hr">'+L3+'</b>';
+    // Phone: the garland hangs from the bottom edge of the sticky header, below the logo
+    g.style.setProperty('--tm-top',(innerWidth<769?Math.round(innerWidth*.31)-8:58)+'px');
     document.body.appendChild(g);
     // Computer: garland sits just behind the header, so the logo and menu show in front of it
     var LOGO=168; // computer: the garland starts just past the logo, and the left side starts under it
