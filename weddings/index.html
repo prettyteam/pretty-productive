@@ -489,6 +489,8 @@ input,select,textarea{background:#fff;border-radius:0}
             <label class="f">Contact cell<input id="contactPhone" placeholder="(856) 000-0000"></label>
           </div>
           <label class="f">Notes on the sheet<textarea id="notes" placeholder="e.g. Bride renting extensions, Lexi bringing them"></textarea></label>
+          <label class="chk"><input type="checkbox" id="tipPrepaid"> Gratuity prepaid on her invoice</label>
+          <p class="hint">Checked: her wedding-week email skips the team Venmo list. Not checked: it lists each artist's Venmo.</p>
         </div>
 
         <div class="card">
@@ -1511,6 +1513,7 @@ function fillForm(){
   $("#askedForm").hidden=true;$("#askedNote").textContent="";renderAsked();
   renderAw();
   $("#skinConsult").checked=!!S.skinConsult;
+  $("#tipPrepaid").checked=!!S.tipPrepaid;
 }
 /* an artist's answer: the invite the app sent, else her answer on the wedding's own Google Calendar event
    (artists added straight from the calendar, like Kat on Katie Leyden, Oct 15 2026) */
@@ -2089,7 +2092,7 @@ const PAGE_LABEL={booked:"Booked Weddings",build:"Timeline",team:"Schedule",cal:
 function homeGroups(){
   if(ROLE==="office")return [["Weddings",["booked","build","team","cal"]],["Sales",["pipe","coach","todo","tpl"]],["Bridal Team",["jobs","admin","pay"]],["Preview & Add-Ons",["pvs","prev","addon"]]];   // always an even number of squares (Alexandra, Oct 17 2026)
   PAGE_LABEL.team="My Weddings";PAGE_LABEL.jobs="Job Offers";
-  return [["My Weddings",["team"]],["Job Offers",["jobs"]],["Add-Ons & Gratuity",["addon","tip"]],["Previews",["pvs","prev"]],["Ask The Office",["ask"]],["Get Paid & My Profile",["pay","info"]]];
+  return [["My Weddings",["team"]],["Job Offers",["jobs"]],["Add-Ons & Gratuity",["addon","tip"]],["Previews",["pvs","prev"]],["Ask The Office",["ask"]],["My Gratuity & Profile",["pay","info"]]];
 }
 const NAME_PICS=['adriana','alexandra','alyssa','amanda','angelina','ashley','carolyn','dominique','emily','isabella','jen','jennifer','joanna','kelly','lexi','mia','neva','sara'];
 const OFFICE_PEOPLE=["Alexandra","Dominique","Cherish"];   // Cherish runs payroll (Alexandra, Oct 17 2026)
@@ -3603,6 +3606,8 @@ function renderAw(){
 }
 /* Bridal skin consult booked (Alexandra, Nov 20 2026): saved as d.skinConsult; the Weddings script then stops the Flodesk bridal skin emails */
 $("#skinConsult").addEventListener("change",e=>{S.skinConsult=e.target.checked||null;queueSave()});
+/* Gratuity prepaid (Alexandra, Dec 4 2026): saved as d.tipPrepaid; the wedding-week email (WeddingWeek.js) lists the team Venmos only when it is off */
+$("#tipPrepaid").addEventListener("change",e=>{S.tipPrepaid=e.target.checked||null;queueSave()});
 $("#albumIn").addEventListener("change",e=>{S.albumIn=e.target.checked;renderAw();queueSave();renderAwDue()});
 $("#date").addEventListener("input",()=>renderAw());
 /* one wedding's data, whether it is open on the Timeline or not */
