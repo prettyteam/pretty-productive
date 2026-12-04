@@ -412,8 +412,14 @@ async function addIg(){
   const chg=(a,b)=>{if(!b)return'';const p=Math.round((a-b)*100/b);return p>0?' (up '+p+'%)':p<0?' (down '+(-p)+'%)':' (same)'};
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   const note=box.querySelector('p.note');box.textContent='';
-  box.append(el('p','lbl','Newest Instagram insights ('+d.week+')'));
+  box.append(el('p','lbl','Instagram insights'+(d.this_week?' ('+d.this_week+' so far)':' ('+d.week+')')));
   box.append(el('p',null,'From '+d.source+', updated '+d.when+'. This box updates on its own every morning.'));
+  /* This week so far first (Alexandra, Dec 4 2026: "still from november stats") */
+  if(d.this_week&&d.accounts.some(a=>a.this_week)){const tw=el('ul','tl');
+    d.accounts.forEach(a=>{const t=a.this_week;if(!t)return;const li=el('li');li.append(el('strong',null,a.name+':'));
+      li.append(' '+n(t.views)+' views, '+t.new_follows+' new follower'+(t.new_follows==1?'':'s')+', '+t.profile_visits+' profile visits.');tw.append(li)});
+    box.append(el('p','lbl mk-sub','This week so far ('+d.this_week+')'));box.append(tw);
+    box.append(el('p','lbl mk-sub','Last full week ('+d.week+')'))}
   const ul=el('ul','tl');
   d.accounts.forEach(a=>{const w=a.weeks||[],c=w[w.length-1],p=w[w.length-2];if(!c)return;
     const li=el('li');li.append(el('strong',null,a.name+':'));
@@ -423,6 +429,26 @@ async function addIg(){
   ul.append((()=>{const li=el('li');li.append(el('strong',null,'Goals by Dec 7:'));li.append(' 25+ new followers a week and 5+ saves on each teaching post.');return li})());
   box.append(ul);if(note)box.append(note);
 }
+/* Social tab layout (Alexandra, Dec 4 2026): "can all the stats get moved to the bottom" and "the plan ... listed across
+   top with plus and minus so if i wanna read it i can just hit plus". Growth plan folds (closed), insights box goes last. */
+function tidySocial(){
+  const pan=document.getElementById('p-social');if(!pan||pan.dataset.tidy)return;pan.dataset.tidy='1';
+  if(!document.getElementById('mk-tidy-css')){const st=document.createElement('style');st.id='mk-tidy-css';st.textContent=
+    '#p-social details.mk-fold{padding:0}#p-social details.mk-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;margin:0}'
+   +'#p-social details.mk-fold>summary::-webkit-details-marker{display:none}#p-social details.mk-fold>summary .lbl{margin:0;flex:1}'
+   +'#p-social details.mk-fold>.mk-fb{padding:0 16px 14px}#p-social details.mk-fold>.mk-fb>:first-child{margin-top:0}#p-social details.mk-fold>.mk-fb>:last-child{margin-bottom:0}'
+   +'#p-social .mk-pm{flex:none;width:30px;height:30px;border:1px solid var(--line,#ddd);border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:var(--ink,#111);font-family:var(--display,Georgia,serif);font-size:20px;line-height:1}'
+   +'#p-social .mk-pm::before{content:"+"}#p-social details.mk-fold[open]>summary .mk-pm::before{content:"\\2212"}'
+   +'#p-social details.mk-fold>summary:focus-visible{outline:2px solid var(--gold,#8b6b4c);outline-offset:2px}'
+   +'#p-social #oct-insights.mk-last{margin-top:28px}#oct-insights p.lbl.mk-sub{margin:22px 0 8px}#oct-insights ul.tl{margin-top:0}';document.head.append(st)}
+  const gp=document.getElementById('growth-plan');
+  if(gp){const lbl=gp.querySelector('p.lbl');const det=document.createElement('details');det.className=gp.className+' mk-fold';det.id='growth-plan';
+    const sm=document.createElement('summary');const t=document.createElement('p');t.className='lbl';t.textContent=lbl?lbl.textContent:'Instagram Growth Plan';
+    const pm=document.createElement('span');pm.className='mk-pm';pm.setAttribute('aria-hidden','true');sm.append(t,pm);
+    const body=document.createElement('div');body.className='mk-fb';if(lbl)lbl.remove();while(gp.firstChild)body.append(gp.firstChild);
+    det.append(sm,body);gp.replaceWith(det);pan.prepend(det)}
+  const ib=document.getElementById('oct-insights');if(ib){ib.classList.add('mk-last');pan.append(ib)}
+}
 async function open(code,remember){
   MK._key=await keyFor(code);
   let r;try{r=await fetch('c/page.bin?t='+Date.now(),{cache:'no-store'})}catch(e){throw new Error('offline')}
@@ -430,11 +456,8 @@ async function open(code,remember){
   let P;try{P=JSON.parse(new TextDecoder().decode(await dec(await r.arrayBuffer())))}catch(e){throw new Error('code')}
   MK.code=code;MK.files=P.files||{};MK.migrated=P.migrated||[];
   try{localStorage.setItem('mkt-code',remember?code:'')}catch(e){}
-  const [ph,ord]=await Promise.all(['mkt-photos','mkt-order'].map(n=>fetch('../tools/'+n+'.js?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.text():'').catch(()=>'')));
-  inject(P.html,ph);MK.scan(document);addSave();addSwap();try{addFdx()}catch(e){console.warn(e)}try{addBios()}catch(e){console.warn(e)}addIg().catch(e=>console.warn(e));
-  /* Newest first (Dec 4 2026): past months move into Archive and what still needs a check goes on top. Not private, so it
-     loads from tools/mkt-order.js like the Photos code, and works on every rebuild without the passcode. */
-  if(ord){const s=document.createElement('script');s.textContent=ord;document.body.append(s)}
+  const ph=await fetch('../tools/mkt-photos.js?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.text():'').catch(()=>'');
+  inject(P.html,ph);MK.scan(document);addSave();addSwap();try{addFdx()}catch(e){console.warn(e)}try{addBios()}catch(e){console.warn(e)}try{tidySocial()}catch(e){console.warn(e)}addIg().catch(e=>console.warn(e));
   const s=await MK.api('state').catch(()=>null);
   if(s&&!s.rev&&P.seed){const t=await MK.api('seed',{edits:P.seed}).catch(()=>null);MK.applyState(t||s)}else if(s)MK.applyState(s);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')MK.refresh()});
