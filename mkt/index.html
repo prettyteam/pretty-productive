@@ -430,8 +430,11 @@ async function open(code,remember){
   let P;try{P=JSON.parse(new TextDecoder().decode(await dec(await r.arrayBuffer())))}catch(e){throw new Error('code')}
   MK.code=code;MK.files=P.files||{};MK.migrated=P.migrated||[];
   try{localStorage.setItem('mkt-code',remember?code:'')}catch(e){}
-  const ph=await fetch('../tools/mkt-photos.js?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.text():'').catch(()=>'');
+  const [ph,ord]=await Promise.all(['mkt-photos','mkt-order'].map(n=>fetch('../tools/'+n+'.js?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.text():'').catch(()=>'')));
   inject(P.html,ph);MK.scan(document);addSave();addSwap();try{addFdx()}catch(e){console.warn(e)}try{addBios()}catch(e){console.warn(e)}addIg().catch(e=>console.warn(e));
+  /* Newest first (Dec 4 2026): past months move into Archive and what still needs a check goes on top. Not private, so it
+     loads from tools/mkt-order.js like the Photos code, and works on every rebuild without the passcode. */
+  if(ord){const s=document.createElement('script');s.textContent=ord;document.body.append(s)}
   const s=await MK.api('state').catch(()=>null);
   if(s&&!s.rev&&P.seed){const t=await MK.api('seed',{edits:P.seed}).catch(()=>null);MK.applyState(t||s)}else if(s)MK.applyState(s);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')MK.refresh()});
