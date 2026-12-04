@@ -504,17 +504,23 @@ async function fillNJ(){
   return b64(doc);
 }
 async function fillI9(){
-  /* The current I-9 (edition 01/20/25, expires 05/31/2027). Rick's copy was the 2019 edition, which can't be used anymore. */
-  const L=await lib(),bytes=await fetch('forms/i9-2025.pdf').then(r=>{if(!r.ok)throw new Error('noform');return r.arrayBuffer()}),doc=await L.PDFDocument.load(bytes),form=doc.getForm();
-  const I9=window.I9_FIELDS||{};const t=(k,v)=>{if(!I9[k])return;try{form.getTextField(I9[k]).setText(String(v||''))}catch(e){console.warn(k,e)}};
-  t('last',me.last);t('first',me.first);t('mi',(me.mi||'').toUpperCase());t('oln',me.oln||'N/A');t('street',me.street);t('apt',me.apt);t('city',me.city);
-  t('state',String(me.state||'').toUpperCase());t('zip',me.zip);const dob=String(me.dob||'').split('-');t('dob',dob.length===3?dob[1]+'/'+dob[2]+'/'+dob[0]:'');
-  t('ssn',digits(me.ssn));t('email',me.email);t('phone',me.phone);
-  if(I9['cit'+me.cit])try{form.getCheckBox(I9['cit'+me.cit]).check()}catch(e){}
-  if(me.cit==='3')t('anum3',me.anum);
-  if(me.cit==='4'){const w=String(me.wexp||'').split('-');t('wexp',me.wna?'N/A':w.length===3?w[1]+'/'+w[2]+'/'+w[0]:'');t('anum4',me.anum);t('i94',me.i94);t('pp',[me.pp,me.ppc].filter(Boolean).join(', '))}
-  const pg=doc.getPages()[0],font=await doc.embedFont(L.StandardFonts.Helvetica),S=I9.sig||[40,330,300,20];
-  await sigOn(doc,pg,S[0],S[1],S[2],S[3]);pg.drawText(today(),{x:S[4]||420,y:S[1]+4,size:10,font});
+  /* The current I-9 (edition 01/20/25, expires 05/31/2027), downloaded from USCIS. Rick's copy was the 2019 edition,
+     which can't be used anymore. Section 1 only; Rick or Alexandra fill Section 2 after seeing the real ID. */
+  const L=await lib(),bytes=await fetch('forms/i9-2025.pdf').then(r=>r.arrayBuffer()),doc=await L.PDFDocument.load(bytes),form=doc.getForm();
+  try{form.deleteXFA()}catch(e){}
+  const t=(n,v)=>{try{form.getTextField(n).setText(String(v||''))}catch(e){console.warn(n,e)}};
+  const us=v=>{const d=String(v||'').split('-');return d.length===3?d[1]+'/'+d[2]+'/'+d[0]:''};
+  t('Last Name (Family Name)',me.last);t('First Name Given Name',me.first);t('Employee Middle Initial (if any)',(me.mi||'').toUpperCase());
+  t('Employee Other Last Names Used (if any)',me.oln||'N/A');t('Address Street Number and Name',me.street);t('Apt Number (if any)',me.apt||'N/A');
+  t('City or Town',me.city);t('ZIP Code',me.zip);
+  try{const st=form.getDropdown('State'),v=String(me.state||'').toUpperCase();if(st.getOptions().includes(v))st.select(v)}catch(e){console.warn('state',e)}
+  t('Date of Birth mmddyyyy',us(me.dob));t('US Social Security Number',digits(me.ssn));t('Employees E-mail Address',me.email);t('Telephone Number',me.phone);
+  try{form.getCheckBox('CB_'+me.cit).check()}catch(e){console.warn('cit',e)}
+  if(me.cit==='3')t('3 A lawful permanent resident Enter USCIS or ANumber',me.anum);
+  if(me.cit==='4'){t('Exp Date mmddyyyy',me.wna?'N/A':us(me.wexp));t('USCIS ANumber',me.anum);t('Form I94 Admission Number',me.i94);
+    t('Foreign Passport Number and Country of IssuanceRow1',[me.pp,me.ppc].filter(Boolean).join(', '))}
+  t("Today's Date mmddyyy",today());
+  const pg=doc.getPages()[0];await sigOn(doc,pg,46,422,300,12);
   return b64(doc);
 }
 
