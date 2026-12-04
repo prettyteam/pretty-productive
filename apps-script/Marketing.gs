@@ -34,6 +34,7 @@ function mkt_(d) {
   if (d.op === 'thumbs') return mktThumbs_(mktRead_(), d);   // read-only, so it doesn't queue behind uploads (Oct 23 2026)
   if (d.op === 'addPhoto') return mktAddPhoto_(d);            // saves to Drive first, takes the lock only to list it (Oct 24 2026)
   if (d.op === 'sort') return mktSort_(d);                    // asks Claude first, takes the lock only to save the moves
+  if (d.op === 'retail') return mktRetail_(d);                // Dec 4 2026: retail bottles to Salon Retail / Spa Retail
   if (d.op === 'vidStart') return mktVidStart_(d);            // Videos tab (Nov 9 2026): opens a Drive upload for one video
   if (d.op === 'vidCheck') return mktVidCheck_(d);            // asks Drive how much of the video arrived
   if (d.op === 'vidChunk') return mktVidChunk_(d);            // the rest of the video, in pieces, if the straight send fell short
@@ -129,7 +130,11 @@ function mktSortAlbums_(s) {
     { id: 'branding', name: 'Hi Pretty Branding Shoot', about: 'the Hi Pretty brand photo shoot: styled model portraits, beauty and lifestyle shots, Hi Pretty products' },
     { id: 'bridal', name: 'Taffeta Bridal', about: 'weddings: brides, bridesmaids and bridal parties, wedding day hair and makeup, veils, getting-ready moments' },
     { id: 'salon', name: 'Taffeta Salon & Spa', about: 'the salon and spa: everyday hair color, cuts and styling, facials and skin care, the salon space, retail products, the team at work' }
-  ].concat(s.albums.filter(a => !a.parent && !a.model).map(a => ({ id: a.id, name: a.name, about: '' })));
+  ].concat(s.albums.filter(a => !a.parent && !a.model).map(a => ({ id: a.id, name: a.name, about: mktRetailAbout_(a.name) })));
+}
+function mktRetailAbout_(name) {   // Dec 4 2026: helps auto-sort send retail bottles to the retail albums
+  return name === 'Salon Retail' ? 'retail hair care products for sale: shampoo, conditioner and styling product bottles, jars and tubes'
+    : name === 'Spa Retail' ? 'retail skin care products for sale: serums, creams, cleansers and masks in bottles and jars' : '';
 }
 function mktSort_(d) {
   const key = mktSortKey_();
@@ -181,6 +186,76 @@ function mktSort_(d) {
       if (!p || !a || p.album !== q.album) return;   // someone moved or deleted it meanwhile
       p.sorted = 1;
       if (a.sure && a.album !== p.album) { moves.push({ id: p.id, from: p.album, to: a.album }); p.album = a.album; }
+    });
+    if (Object.keys(picks).length) mktWrite_(s);
+    return Object.assign(mktPublic_(s), { moves: moves });
+  } finally { lock.releaseLock(); }
+}
+
+// Retail albums (Alexandra, Dec 4 2026): "Salon Retail" (inside Salon) and "Spa Retail" (inside Spa). After the team adds
+// photos or videos to a Salon or Spa album, the page sends their ids here. Claude looks at each one's small copy (a video's
+// cover picture) and retail product bottles move to the right retail album. Each item is checked once (rsorted).
+function mktRetailAlbums_(s) {
+  const out = {};
+  s.albums.forEach(a => { if (a.name === 'Salon Retail') out.salon = a.id; if (a.name === 'Spa Retail') out.spa = a.id; });
+  return out;
+}
+function mktRetail_(d) {
+  const key = mktSortKey_();
+  if (!key) return { ok: false, error: 'nokey' };
+  let s = mktRead_();
+  const R = mktRetailAlbums_(s), targets = {};
+  Object.keys(R).forEach(k => { targets[R[k]] = 1; });
+  if (!Object.keys(targets).length) return Object.assign(mktPublic_(s), { moves: [] });
+  const skip = id => { const a = s.albums.find(x => x.id === id); return id === 'bridal' || id === 'branding' || !!(a && (a.parent === 'bridal' || a.model || a.wid)); };
+  const list = (d.ids || []).slice(0, 12).map(id => s.photos.find(x => x.id === id))
+    .filter(p => p && !p.rsorted && !targets[p.album] && !skip(p.album));
+  const reqs = [], todo = [];
+  list.forEach(p => {
+    let b = null;
+    try { const f = DriveApp.getFileById(p.t); b = /^image\//.test(f.getMimeType()) && f.getSize() <= 4 * 1048576 ? f.getBlob() : f.getThumbnail(); } catch (e) {}
+    if (!b) return;
+    todo.push(p);
+    reqs.push({
+      url: 'https://api.anthropic.com/v1/messages', method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' },
+      payload: JSON.stringify({
+        model: 'claude-opus-5-5', max_tokens: 1024, fallbacks: 'default',
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: {
+          type: 'object', properties: { kind: { type: 'string', enum: ['salon', 'spa', 'none'] }, sure: { type: 'boolean' } },
+          required: ['kind', 'sure'], additionalProperties: false } } },
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: b.getContentType() || 'image/jpeg', data: Utilities.base64Encode(b.getBytes()) } },
+          { type: 'text', text: 'This ' + (p.kind === 'video' ? 'is the cover picture of a video' : 'photo is') + ' from Taffeta, a hair salon and skin care spa. ' +
+            'Is its main subject a retail product that guests can buy, like a bottle, jar, tube or box of shampoo, conditioner, hair styling product or skin care, ' +
+            'shown on its own, held in a hand, on a shelf, or on a product sign? Professional hair color bottles used behind the chair, nail polish, ' +
+            'merch like sweatshirts, and people getting services do NOT count.\nkind: "salon" for hair care retail, "spa" for skin or body care retail, "none" otherwise. ' +
+            'Set sure to true only if it is clearly a retail product photo.' }
+        ] }]
+      })
+    });
+  });
+  const picks = {};
+  if (reqs.length) UrlFetchApp.fetchAll(reqs).forEach((r, i) => {
+    try {
+      const j = JSON.parse(r.getContentText());
+      if (r.getResponseCode() !== 200 || j.stop_reason === 'refusal') return;
+      const t = (j.content || []).find(c => c.type === 'text');
+      const a = t && JSON.parse(t.text);
+      if (a && a.kind) picks[todo[i].id] = a;
+    } catch (e) {}
+  });
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    s = mktRead_();
+    const moves = [];
+    todo.forEach(q => {
+      const p = s.photos.find(x => x.id === q.id), a = picks[q.id];
+      if (!p || !a || p.album !== q.album) return;   // someone moved or deleted it meanwhile
+      p.rsorted = 1;
+      const to = a.sure && R[a.kind];
+      if (to && to !== p.album) { moves.push({ id: p.id, from: p.album, to: to }); p.album = to; }
     });
     if (Object.keys(picks).length) mktWrite_(s);
     return Object.assign(mktPublic_(s), { moves: moves });
