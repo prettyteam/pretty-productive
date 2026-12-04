@@ -4,7 +4,7 @@
    and Rose can send requests and add events. Server: taffeta-apps-scripts desk/Calendar.js.
    Uses the app's own h(), render(), HUB, API(), S, ymd(), niceDay() at call time. */
 (function(){
-const TC={month:'',sel:'',past:false,form:null,busy:'',msg:'',ans:false};
+const TC={month:'',sel:'',past:false,form:null,busy:'',msg:'',ans:false,open:false};
 const ADM={data:null,err:null,busy:false,msg:''};
 const KINDS=['Class','Training','Meeting','Event','Save The Date','Update'];
 const ASK_KINDS=['Class','Training','Meeting'];
@@ -122,10 +122,23 @@ function section(D,o){
   if(!D) return null;
   const t=today(), events=D.events||[], ups=D.updates||[];
   const fresh=ups.filter(u=>!u.old), old=ups.filter(u=>u.old);
-  const out=[h('div',{class:'tc-head'},h('h2',{},'Taffeta Calendar'),h('span',{class:'tc-sub'},'Updates From Alex & Events'))];
+  /* Plus / minus (Alexandra, Dec 4 2026: the open calendar felt confusing). The staff app shows just the title, starting
+     closed; tap it to open, tap again to close. Invites that need her answer still show, so nobody misses one. */
+  const head=h('div',{class:'tc-head'},h('h2',{},'Taffeta Calendar'),h('span',{class:'tc-sub'},'Updates From Alex & Events'));
+  const out=[];
+  if(o.admin) out.push(head);
+  else out.push(h('button',{type:'button',class:'tc-fold','aria-expanded':String(TC.open),'aria-controls':'tcal-body',
+    onclick:()=>{TC.open=!TC.open;render()}},h('span',{class:'pm','aria-hidden':'true',style:'visibility:hidden'}),head,h('span',{class:'pm','aria-hidden':'true'})));
   if(TC.msg&&!TC.form) out.push(h('p',{class:'toast'},TC.msg));
   // waiting on her answer
   if(!o.admin) events.filter(e=>e.ask&&!e.mine&&e.date>=t).forEach(e=>out.push(inviteBox(e,o.send)));
+  if(!o.admin&&!TC.open){
+    const next=events.filter(e=>e.date>=t)[0], bits=[];
+    if(fresh.length) bits.push(fresh.length+' new update'+(fresh.length>1?'s':''));
+    if(next) bits.push('Next: '+next.title+', '+dOf(next.date).toLocaleDateString('en-US',{month:'short',day:'numeric'}));
+    if(bits.length) out.push(h('p',{class:'soft tc-peek'},bits.join(' · ')));
+    return h('div',{class:'card2 tcal',id:'tcal'},out);
+  }
   // updates
   out.push(h('div',{class:'tc-ups'},h('span',{class:'lbl'},'Updates'),
     fresh.length?fresh.map(u=>h('div',{class:'ann'},h('p',{},u.details||u.title),h('small',{},(u.by||'Alexandra')+' · '+niceDay(ymd(new Date(u.sent)))))):h('p',{class:'soft',style:'margin:0'},'No new updates.'),

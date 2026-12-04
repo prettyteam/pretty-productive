@@ -27,6 +27,7 @@ const PR_MENU=[
     ['Full set acrylic','$100+'],['Acrylic rebalance','$55+'],['Soft gel overlay','$100+'],['Soft gel rebalance','$70+'],['Add gel polish','$10']]]
 ];
 let PR_Q='', PR_SIDE='svc';
+const PR_GRP_OPEN=new Set();   // which service groups are open (they all start closed)
 function pricesView(){
   rxPull();
   const q=PR_Q.trim().toLowerCase(), hit=t=>!q||t.toLowerCase().includes(q);
@@ -39,8 +40,15 @@ function pricesView(){
   const row=(n,p)=>h('div',{class:'rxl'},h('div',{class:'rxn'},h('span',{},n)),h('b',{class:'num',style:'font-weight:500;white-space:nowrap'},p));
   let body;
   if(PR_SIDE==='svc'){
+    /* Plus / minus groups (Alexandra, Dec 4 2026: "a long way down to get to the nails"). Every group starts closed;
+       tap a group to open it, tap again to close it. Searching opens the groups that match. */
+    const fold=(key,title,count,inner)=>{const d=h('details',{class:'invg prg'},
+      h('summary',{},h('h2',{},title),count!=null?h('span',{class:'soft invc'},String(count)):null,h('span',{class:'pm','aria-hidden':'true'})),
+      h('div',{class:'sec2'},...inner));
+      if(q||PR_GRP_OPEN.has(key))d.open=true;
+      d.addEventListener('toggle',()=>{if(q)return;d.open?PR_GRP_OPEN.add(key):PR_GRP_OPEN.delete(key)});return d};
     const groups=PR_MENU.map(([g,items,note])=>{const shown=items.filter(([n])=>hit(n)||hit(g));if(!shown.length)return null;
-      return h('section',{class:'card2'},h('span',{class:'lbl'},g),...shown.map(([n,p])=>row(prTitle(n),p)),note?h('small',{class:'soft'},note):null)});
+      return fold(g,prTitle(g),shown.length,[...shown.map(([n,p])=>row(prTitle(n),p)),note?h('small',{class:'soft'},note):null])});
     /* Extension Cost Guide (Alexandra, Nov 19 2026): the Canva "Extension Consult & Cost Guide" numbers, the same ones the
        Extension Quote card uses, so anyone can look up hair cost by method, length and color right here. */
     const G=window.EXQ_GUIDE;
@@ -53,7 +61,7 @@ function pricesView(){
       const look=G.look.map(([n,l,a,r])=>h('div',{class:'exg-r'},h('span',{},n,h('small',{class:'soft',style:'display:block'},BOX[n]||'')),h('b',{class:'num'},rg(a)),h('b',{class:'num'},rg(r))));
       const hasExt=typeof staffTabs==='function'&&staffTabs().some(x=>x[0]==='ext');
       /* Alexandra, Nov 22 2026: guests are quoted per LOOK, never per box, so the card leads with the look. */
-      const card=h('section',{class:'card2 exg'},h('span',{class:'lbl'},'Extension Cost Guide'),
+      const card=fold('Extension Cost Guide','Extension Cost Guide',null,[
         h('div',{class:'exg-look'},h('h3',{},'Quote Per Look, Never Per Box'),
           h('ol',{},h('li',{},'Pick her look (see below).'),h('li',{},'Add the hair: the price per box times the boxes her look needs.'),
             h('li',{},'Add the application for that look, plus the $'+G.kit+' Home Maintenance Kit.')),
@@ -65,11 +73,12 @@ function pricesView(){
         h('div',{class:'exg-m'},h('h3',{},'Color Pops'),tr('1 sandwich','$25',''),tr('Bundle of 6','$125',''),tr('Application','$0–$100',''),tr('Re-application','$50–$150','')),
         h('div',{class:'exg-m'},h('h3',{},'Good To Know'),tr('Home Maintenance Kit','$'+G.kit,''),tr('Deposit to order new hair','$'+G.dep,''),tr('Extension removal','$75','')),
         h('small',{class:'soft'},'A suggested guideline. The final price depends on the look she wants.'),
-        hasExt?h('button',{type:'button',class:'obtn',style:'width:100%',onclick:()=>{S.tab='ext';render();window.scrollTo(0,0)}},'Build An Extension Quote'):null);
+        hasExt?h('button',{type:'button',class:'obtn',style:'width:100%',onclick:()=>{S.tab='ext';render();window.scrollTo(0,0)}},'Build An Extension Quote'):null]);
+      card.classList.add('exg');
       const i=groups.findIndex(g=>g&&g.textContent.startsWith('Extensions'));
       groups.splice(i>=0?i+1:groups.length,0,card);
     }
-    body=groups.some(Boolean)?groups:[h('p',{class:'soft',style:'text-align:center'},'Nothing matches “'+PR_Q+'”.')];
+    body=groups.some(Boolean)?[h('div',{class:'prgs'},...groups.filter(Boolean))]:[h('p',{class:'soft',style:'text-align:center'},'Nothing matches “'+PR_Q+'”.')];
     body.push(h('small',{class:'soft',style:'text-align:center'},'Starting prices from our website menu. “+” means starting at; final price depends on time, length and product.'));
   } else {
     /* Home Care (Alexandra, Oct 23 2026): the Maintenance list moved here from the RX card builder. Stars flip in place so
