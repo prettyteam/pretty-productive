@@ -50,7 +50,7 @@ li.check .subj{font-family:var(--body);font-style:italic;font-size:14px;color:va
 </main>
 <script>
 /* Keep this list matching Flodesk. Any thread that changes a Flodesk workflow updates it here (rule saved 2026-11-20). */
-var UPDATED='November 20, 2026';
+var UPDATED='December 4, 2026';
 var FD='https://app.flodesk.com/workflow/';
 var FLOWS=[
 {group:'Brides',name:'Booked Brides Welcome Series',status:'on',id:'6ae3c00ca8d91e98de401cfa',
@@ -73,6 +73,11 @@ var FLOWS=[
  what:'Asks for her final bridal party headcount.',
  who:'A bride whose preview is 2 days away and who has not sent her final headcount yet.',
  steps:[['2 days before','Just A Friendly Reminder 🤍','A button to send her final headcount.']]},
+{group:'Brides',name:'Wedding Week Email',status:'on',id:'',
+ what:'Her plan for the morning, reminders for her bridal party, the team\u2019s Venmos if gratuity was not prepaid, add-ons and room setup. Sent by the Weddings App, not Flodesk.',
+ who:'Every booked bride with an email. Monday of her wedding week at 9 AM (a Monday wedding gets it the Monday before).',
+ steps:[['Monday of wedding week, 9 AM','Your Wedding Week Is Here! \ud83e\udd0d','Team arrival and start times, team, services, parking, tips, add-ons, setup (stools, table space, outlets). December adds the garland.']],
+ note:'Check the Gratuity prepaid box on her Timeline to leave out the Venmo list. Log: Wedding Week Emails tab in the Weddings App sheet.'},
 {group:'Website Quizzes',name:'Hair Quiz',status:'on',id:'69170d822588f3da15f8f6cd',
  what:'Thanks people for taking the hair quiz.',
  who:'Anyone who finishes the hair quiz on the website.',
@@ -118,7 +123,7 @@ groups.forEach(function(g){
     html+='<article class="flow"><div class="head"><h3>'+esc(f.name)+'</h3><span class="tag '+t[0]+'">'+t[1]+'</span></div>'
       +'<p class="what">'+esc(f.what)+'</p><p class="who"><b>Who gets it:</b> '+esc(f.who)+'</p><ol>';
     f.steps.forEach(function(s){html+='<li><span class="when">'+esc(s[0])+'</span><div><div class="subj">'+esc(s[1])+'</div>'+(s[2]?'<div class="sum">'+esc(s[2])+'</div>':'')+'</div></li>'});
-    html+='</ol>'+(f.note?'<p class="note">'+esc(f.note)+'</p>':'')+'<a class="open" href="'+FD+f.id+'/build" target="_blank" rel="noopener">Open In Flodesk</a></article>';
+    html+='</ol>'+(f.note?'<p class="note">'+esc(f.note)+'</p>':'')+(f.id?'<a class="open" href="'+FD+f.id+'/build" target="_blank" rel="noopener">Open In Flodesk</a>':'')+'</article>';
   });
   html+='</section>';
 });
