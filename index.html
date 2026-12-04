@@ -3273,7 +3273,7 @@ function deskLogView(){
     D&&D.notSignedIn?h('p',{class:'soft',style:'text-align:center;font-size:13px'},D.notSignedIn+' thing'+(D.notSignedIn===1?' was':'s were')+' done this week with no one signed in (an old copy of the app).'):null,
     h('p',{class:'soft',style:'text-align:center;font-size:13px'},'Things done = guest requests, consultations, profiles, RX and home care cards, To Do, counts and orders marked on the desk. Time signed in runs from her code until the app locks or she signs out.'))];
 }
-/* The Pretty Report → New Hire → Checklist (Alexandra, Dec 4 2026). Each new hire's 3 items: Payroll Info, W-4, I-9.
+/* The Pretty Report → New Hire → Checklist (Alexandra, Dec 4 2026). Each new hire's 4 items: Payroll Info, W-4, I-9, NJ-W4.
    Names, dates and checkmarks only (desk ?newhires=1 asks the Weddings app's private sheet). The signed forms sit in
    each person's private Drive folder (Google sign-in needed). "Text Their Link" sends their personal checklist link. */
 let NHL={data:null,err:null,busy:false};
@@ -3288,19 +3288,19 @@ function newHiresView(){
   if(!NHL.data&&!NHL.err&&!NHL.busy) nhlLoad();
   const D=NHL.data, msg=NHL.err?'Can’t reach the new hire list right now.':'Loading…';
   const md=v=>{const m=String(v||'').match(/(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''};
-  const card=p=>{const items=[['Payroll Info',p.pay],['W-4',p.w4],['I-9 (Section 1)',p.i9]],n=items.filter(x=>x[1]).length;
+  const card=p=>{const items=[['Payroll Info',p.pay],['W-4',p.w4],['I-9 (Section 1)',p.i9],['NJ-W4',p.nj]],n=items.filter(x=>x[1]).length,all=items.length;
     const link='https://prettyteam.taffetadesign.com/welcome/#k.'+p.key, first=String(p.name).split(' ')[0];
     return h('div',{class:'askreq'},
-      h('div',{style:'display:flex;justify-content:space-between;align-items:baseline;gap:12px'},h('b',{},p.name),h('small',{class:'soft'},n+' of 3 done')),
+      h('div',{style:'display:flex;justify-content:space-between;align-items:baseline;gap:12px'},h('b',{},p.name),h('small',{class:'soft'},n+' of '+all+' done')),
       h('div',{style:'display:flex;flex-direction:column;gap:6px;margin:12px 0'},items.map(([t,v])=>h('div',{style:'display:flex;justify-content:space-between;gap:12px;font-size:15px'},
         h('span',{},(v?'✓  ':'○  ')+t),h('small',{class:'soft'},v?'Done '+md(v):'Not yet')))),
-      n===3?h('small',{class:'soft',style:'display:block;margin-bottom:12px'},'Last step for you: look at their real ID in person and fill in I-9 Section 2 by their 3rd day.'):null,
+      n===all?h('small',{class:'soft',style:'display:block;margin-bottom:12px'},'Last step for you: look at their real ID in person and fill in I-9 Section 2 by their 3rd day.'):null,
       h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},
         p.folder?h('button',{type:'button',class:'obtn sm',onclick:()=>window.open(p.folder,'_blank','noopener')},'Signed Forms'):null,
-        n<3?h('button',{type:'button',class:'obtn sm',onclick:()=>{location.href='sms:?&body='+encodeURIComponent('Hi '+first+'! Please finish your Taffeta new hire checklist here: '+link)}},'Text Their Link'):null));
+        n<all?h('button',{type:'button',class:'obtn sm',onclick:()=>{location.href='sms:?&body='+encodeURIComponent('Hi '+first+'! Please finish your Taffeta new hire checklist here: '+link)}},'Text Their Link'):null));
   };
   return [h('div',{class:'hub'},h('h1',{style:'font-size:28px;text-align:center'},'New Hire Checklist'),
-    h('p',{class:'soft',style:'text-align:center;margin:-14px 0 0'},D?(D.people.length?'Payroll info, W-4 and I-9 for each new person. Signed forms open in Google Drive.':'No new hires yet.'):msg),
+    h('p',{class:'soft',style:'text-align:center;margin:-14px 0 0'},D?(D.people.length?'Payroll info, W-4, I-9 and NJ-W4 for each new person. Signed forms open in Google Drive.':'No new hires yet.'):msg),
     D?D.people.map(card):null)];
 }
 /* The Pretty Report homepage, like the Employee Experience App (Alexandra, Oct 17 2026): the wreath with her photo,
@@ -3356,7 +3356,7 @@ function reportHome(){
     if(end&&row.includes(PR_OPEN)){const o=gs.find(([x])=>x===PR_OPEN);cells.push(h('div',{class:'hpages'},o[1].map(p=>h('button',{type:'button',onclick:()=>prGo(p)},PR_LABEL[p]))))}
   });
   /* New Hire (Alexandra, Nov 23 2026): text new team members the private new hire form (welcome/). Answers go only to Alexandra + Rick. */
-  const NH='https://prettyteam.taffetadesign.com/welcome/', nhMsg='Welcome to Taffeta! Please finish your new hire checklist (payroll info, W-4 and I-9) before your first day: '+NH;
+  const NH='https://prettyteam.taffetadesign.com/welcome/', nhMsg='Welcome to Taffeta! Please finish your new hire checklist (payroll info, W-4, I-9 and NJ-W4) before your first day: '+NH;
   cells.push(h('button',{type:'button','aria-expanded':String(PR_OPEN==='__nh'),onclick:()=>{PR_OPEN=PR_OPEN==='__nh'?'':'__nh';render()}},'New Hire'));
   if(PR_OPEN==='__nh')cells.push(h('div',{class:'hpages'},
     h('button',{type:'button',onclick:()=>prGo('newhires')},'Checklist'),

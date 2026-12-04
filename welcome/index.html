@@ -5,7 +5,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Taffeta · Welcome To The Team</title>
 <meta property="og:title" content="Welcome To The Team">
-<meta property="og:description" content="Your new hire checklist for Taffeta: payroll info, W-4 and I-9.">
+<meta property="og:description" content="Your new hire checklist for Taffeta: payroll info, W-4, I-9 and NJ-W4.">
 <meta property="og:site_name" content="Taffeta Salon &amp; Spa">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://prettyteam.taffetadesign.com/welcome/">
@@ -99,6 +99,7 @@ input[type=date].input{min-height:42px}
 .money{display:flex;align-items:center;gap:8px}.money .input{flex:1}
 .calc{font-size:13.5px;color:var(--soft);margin:-12px 0 0}
 .more{border-top:1px solid var(--hair);padding-top:16px;display:flex;flex-direction:column;gap:20px}
+.more:not([open]){gap:0}
 .more>summary{cursor:pointer;font-size:11px;letter-spacing:.16em;text-transform:uppercase;list-style:none}
 .more>summary::-webkit-details-marker{display:none}
 .legal{font-size:13.5px;color:var(--soft);background:var(--ivory);padding:14px 16px;margin:0}
@@ -120,13 +121,13 @@ input[type=date].input{min-height:42px}
   <img class="logo" src="../g/logo.png" alt="Taffeta Salon and Spa" width="360" height="360">
   <h1>Welcome To The&nbsp;Team</h1>
   <div class="rule"></div>
-  <p class="lede" id="lede">We’re so happy you’re here. Please finish these 3 quick steps before your first&nbsp;day.</p>
+  <p class="lede" id="lede">We’re so happy you’re here. Please finish these 4 quick steps before your first&nbsp;day.</p>
 </div>
 
-<!-- Onboarding checklist (Alexandra, Dec 4 2026): 1 Payroll Info, 2 W-4, 3 I-9 (forms from her dad Rick).
+<!-- Onboarding checklist (Alexandra, Dec 4 2026): 1 Payroll Info, 2 W-4, 3 I-9 (forms from her dad Rick), 4 NJ-W4 (her pick).
      Each person has a personal link #k.<key>. The status call only returns their first name and checkmarks. -->
 <section class="hub" id="hub" hidden>
-  <div class="prog"><span class="eyebrow" id="progTx">0 OF 3 DONE</span><div class="bar2"><i id="progBar" style="width:0"></i></div></div>
+  <div class="prog"><span class="eyebrow" id="progTx">0 OF 4 DONE</span><div class="bar2"><i id="progBar" style="width:0"></i></div></div>
   <div id="items"></div>
   <p class="err" id="hubErr" role="alert"></p>
 </section>
@@ -322,24 +323,26 @@ const digits=v=>String(v||'').replace(/\D/g,''), clean=v=>String(v||'').trim();
 const post=d=>fetch(window.TW_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(r=>r.json());
 const ITEMS=[['pay','Payroll Info','Your info, direct deposit and license photos','About 5 minutes'],
   ['w4','W-4 Tax Form','So the right amount of tax comes out of your pay','About 3 minutes'],
-  ['i9','I-9 Work Form','Shows you can work in the U.S.','About 3 minutes']];
+  ['i9','I-9 Work Form','Shows you can work in the U.S.','About 3 minutes'],
+  ['nj','NJ-W4 State Tax Form','New Jersey’s version of the W-4','About 2 minutes']];
+const ALL=ITEMS.length, WORD=['zero','one','two','three','four'];
 const KEYRX=/^[0-9a-f]{24}$/;
 let key=(location.hash.match(/k\.([0-9a-f]{24})/)||[])[1]||'';
 try{if(!key)key=localStorage.getItem('tf-nh-key')||''}catch(e){}
 if(!KEYRX.test(key))key='';
-let first='', done={pay:false,w4:false,i9:false};
+let first='', done={pay:false,w4:false,i9:false,nj:false};
 const me={};   // only what was typed on this visit; gone when the page closes
 
 function view(w){['hub','payWrap','taxWrap'].forEach(id=>$('#'+id).hidden=id!==w);$('#lede').hidden=w!=='hub';scrollTo(0,0)}
 function saveKey(k){key=k;try{localStorage.setItem('tf-nh-key',k)}catch(e){}history.replaceState(null,'','#k.'+k)}
 function home(msg){
   const n=ITEMS.filter(([k])=>done[k]).length;
-  $('h1').innerHTML=n===3?'You’re All&nbsp;Set'+(first?', <em>'+esc(first)+'</em>':''):first?'Welcome, <em>'+esc(first)+'</em>':'Welcome To The&nbsp;Team';
-  $('#lede').innerHTML=n===3?'Thank you. Everything is in. Please bring your ID to your first day so we can finish your&nbsp;I-9.'
-    :n?'You’re '+(n===1?'one step':'two steps')+' in. Just '+(3-n===1?'one more':'two more')+' to&nbsp;go.':'We’re so happy you’re here. Please finish these 3 quick steps before your first&nbsp;day.';
-  $('#progTx').textContent=n+' OF 3 DONE';$('#progBar').style.width=Math.round(n/3*100)+'%';
+  $('h1').innerHTML=n===ALL?'You’re All&nbsp;Set'+(first?', <em>'+esc(first)+'</em>':''):first?'Welcome, <em>'+esc(first)+'</em>':'Welcome To The&nbsp;Team';
+  $('#lede').innerHTML=n===ALL?'Thank you. Everything is in. Please bring your ID to your first day so we can finish your&nbsp;I-9.'
+    :n?'You’re '+WORD[n]+' step'+(n>1?'s':'')+' in. Just '+WORD[ALL-n]+' more to&nbsp;go.':'We’re so happy you’re here. Please finish these '+ALL+' quick steps before your first&nbsp;day.';
+  $('#progTx').textContent=n+' OF '+ALL+' DONE';$('#progBar').style.width=Math.round(n/ALL*100)+'%';
   let next=ITEMS.findIndex(([k])=>!done[k]);
-  $('#items').innerHTML=ITEMS.map(([k,t,sub,time],i)=>`<button type="button" class="item${done[k]?' ok':''}" data-go="${k}"${done[k]?' disabled':''} style="margin-bottom:${i<2?12:0}px">
+  $('#items').innerHTML=ITEMS.map(([k,t,sub,time],i)=>`<button type="button" class="item${done[k]?' ok':''}" data-go="${k}"${done[k]?' disabled':''} style="margin-bottom:${i<ALL-1?12:0}px">
     <span class="num">${done[k]?'✓':i+1}</span><span class="tx"><b>${t}</b><small>${done[k]?'Done. Thank you!':sub}</small></span>
     <span class="go">${done[k]?'DONE':i===next?'START':'OPEN'}</span></button>`).join('');
   $('#hubErr').textContent=msg||'';
@@ -381,6 +384,18 @@ const FLOWS={
     </details>`,
    check:()=>true},
   {t:'Sign Your&nbsp;W-4',html:()=>`<p class="legal">Under penalties of perjury, I declare that this certificate, to the best of my knowledge and belief, is true, correct, and&nbsp;complete.</p>${SIGN}
+    <label class="check"><input type="checkbox" id="agree"><span>I agree, and this is my signature.</span></label>`,
+   check:()=>!PAD.has?bad('Please sign in the box.'):!$('#agree').checked?bad('Please check the box to agree.'):true}]},
+ nj:{name:'NJ-W4',steps:[youStep,
+  {t:'New Jersey&nbsp;Taxes',html:()=>`<div class="field"><span class="lbl">Your filing status</span>${PILLS('njfs',[['1','Single'],['2','Married or civil union, filing together'],['3','Married or civil union, filing separately'],['4','Head of household'],['5','Qualifying widow(er) or surviving civil union partner']])}</div>
+    <div class="row2">${F('njal','Allowances',{mode:'numeric',ph:'0',max:2})}<div class="field"><label for="njextra">Extra per paycheck</label><div class="money">$<input class="input" id="njextra" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(me.njextra||'')}"></div></div></div>
+    <p class="hint">Not sure? Leave both blank. Most people&nbsp;do.</p>
+    <details class="more"${me.njrate||me.njexempt?' open':''}><summary>More Options +</summary>
+      ${F('njrate','Wage chart letter (A to E)',{opt:1,max:1})}
+      <label class="check"><input type="checkbox" id="njexempt"${me.njexempt?' checked':''}><span>I’m exempt from NJ income tax this year (only if your total income this year will be very low)</span></label>
+    </details>`,
+   check:()=>!me.njfs?bad('Please pick your filing status.'):me.njrate&&!/^[A-Ea-e]$/.test(me.njrate)?bad('The wage chart letter is A, B, C, D or E.','njrate'):true},
+  {t:'Sign Your&nbsp;NJ-W4',html:()=>`<p class="legal">Under penalties of perjury, I certify that I am entitled to the number of withholding allowances claimed on this certificate or entitled to claim exempt&nbsp;status.</p>${SIGN}
     <label class="check"><input type="checkbox" id="agree"><span>I agree, and this is my signature.</span></label>`,
    check:()=>!PAD.has?bad('Please sign in the box.'):!$('#agree').checked?bad('Please check the box to agree.'):true}]},
  i9:{name:'I-9 Work Form',steps:[youStep,
@@ -426,7 +441,7 @@ $('#tf').addEventListener('submit',async e=>{e.preventDefault();grab();if(!steps
   const b=$('#tGo');b.disabled=true;b.textContent='SENDING…';
   try{
     if(!key)throw new Error('nokey');
-    const pdf=await (flow==='w4'?fillW4():fillI9());
+    const pdf=await (flow==='w4'?fillW4():flow==='nj'?fillNJ():fillI9());
     const r=await post({action:'newHireForm',key,kind:flow,data:pdf});
     if(!r.ok)throw new Error(r.error||'not_ok');
     done=r.done;b.disabled=false;home();
@@ -472,6 +487,20 @@ async function fillW4(){
   if(me.exempt)try{form.getCheckBox(P+'c1_3[0]').check()}catch(e){}
   const pg=doc.getPages()[0],font=await doc.embedFont(L.StandardFonts.Helvetica);
   await sigOn(doc,pg,150,92,250,22);pg.drawText(today(),{x:468,y:95,size:10,font});
+  return b64(doc);
+}
+async function fillNJ(){
+  /* NJ-W4 (1-21). Its box names are mixed up in the state's PDF, so these go by where each box sits on the page. */
+  const L=await lib(),bytes=await fetch('forms/njw4.pdf').then(r=>r.arrayBuffer()),doc=await L.PDFDocument.load(bytes),form=doc.getForm();
+  const t=(n,v)=>{try{form.getTextField(n).setText(String(v||''))}catch(e){console.warn(n,e)}};
+  t('1 SS',ssnFmt(me.ssn));t('Name',me.first+(me.mi?' '+me.mi.toUpperCase()+'.':'')+' '+me.last);t('Address',me.street+(me.apt?', Apt '+me.apt:''));
+  t('Qualifying WidowerSurviving Civil Union Partner',me.city);t('State',String(me.state||'').toUpperCase());
+  t('3 If you have chosen to use the chart from instruction A enter the appropriate letter here',me.zip);
+  try{form.getRadioGroup('Group1').select('Choice'+me.njfs)}catch(e){console.warn('njfs',e)}
+  t('4 Total number of allowances you are claiming see instructions',(me.njrate||'').toUpperCase());
+  t('4_2',me.njexempt?'':digits(me.njal));t('5_2',money(me.njextra));t('6',me.njexempt?'EXEMPT':'');
+  const D='7  Under penalties of perjury I certify that I am entitled to the number of withholding allowances claimed on this certificate or entitled to claim exempt status';t(D,today());
+  const pg=doc.getPages()[0];await sigOn(doc,pg,110,563,250,14);
   return b64(doc);
 }
 async function fillI9(){
