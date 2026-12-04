@@ -428,6 +428,10 @@ async function addIg(){
     ul.append(li)});
   ul.append((()=>{const li=el('li');li.append(el('strong',null,'Goals by Dec 7:'));li.append(' 25+ new followers a week and 5+ saves on each teaching post.');return li})());
   box.append(ul);if(note)box.append(note);
+  /* Insights fold behind +/- too (Alexandra, Dec 4 2026: "can the insights have plus and minus") */
+  const det=document.createElement('details');det.className=box.className+' mk-fold';det.id=box.id;
+  const sm=document.createElement('summary');const t=box.querySelector('p.lbl');const pm=el('span','mk-pm');pm.setAttribute('aria-hidden','true');
+  t.remove();sm.append(t,pm);const body=el('div','mk-fb');while(box.firstChild)body.append(box.firstChild);det.append(sm,body);box.replaceWith(det);
 }
 /* Social tab layout (Alexandra, Dec 4 2026): "can all the stats get moved to the bottom" and "the plan ... listed across
    top with plus and minus so if i wanna read it i can just hit plus". Growth plan folds (closed), insights box goes last. */
@@ -440,13 +444,18 @@ function tidySocial(){
    +'#p-social .mk-pm{flex:none;width:30px;height:30px;border:1px solid var(--line,#ddd);border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:var(--ink,#111);font-family:var(--display,Georgia,serif);font-size:20px;line-height:1}'
    +'#p-social .mk-pm::before{content:"+"}#p-social details.mk-fold[open]>summary .mk-pm::before{content:"\\2212"}'
    +'#p-social details.mk-fold>summary:focus-visible{outline:2px solid var(--gold,#8b6b4c);outline-offset:2px}'
-   +'#p-social #oct-insights.mk-last{margin-top:28px}#oct-insights p.lbl.mk-sub{margin:22px 0 8px}#oct-insights ul.tl{margin-top:0}';document.head.append(st)}
+   +'#p-social details.mk-mfold>summary{padding:0;justify-content:flex-start}#p-social .mk-mt{font-size:15px;color:var(--soft,#5c5c5c)}#p-social details.mk-mfold>p.mnote{margin:12px 0 0}'+'#p-social #oct-insights{margin-top:28px}#oct-insights p.lbl.mk-sub{margin:22px 0 8px}#oct-insights ul.tl{margin-top:0}';document.head.append(st)}
   const gp=document.getElementById('growth-plan');
   if(gp){const lbl=gp.querySelector('p.lbl');const det=document.createElement('details');det.className=gp.className+' mk-fold';det.id='growth-plan';
     const sm=document.createElement('summary');const t=document.createElement('p');t.className='lbl';t.textContent=lbl?lbl.textContent:'Instagram Growth Plan';
     const pm=document.createElement('span');pm.className='mk-pm';pm.setAttribute('aria-hidden','true');sm.append(t,pm);
     const body=document.createElement('div');body.className='mk-fb';if(lbl)lbl.remove();while(gp.firstChild)body.append(gp.firstChild);
     det.append(sm,body);gp.replaceWith(det);pan.prepend(det)}
+  /* Long month notes fold too (Alexandra, Dec 4 2026: "can that big paragraph get minimized ... hit plus sign") */
+  pan.querySelectorAll('.month p.mnote').forEach(nt=>{const det=document.createElement('details');det.className='mk-fold mk-mfold';
+    const sm=document.createElement('summary');const t=document.createElement('span');t.className='mk-mt';t.textContent='About this month';
+    const pm=document.createElement('span');pm.className='mk-pm';pm.setAttribute('aria-hidden','true');sm.append(t,pm);
+    nt.replaceWith(det);det.append(sm,nt)});
   const ib=document.getElementById('oct-insights');if(ib){ib.classList.add('mk-last');pan.append(ib)}
 }
 async function open(code,remember){
