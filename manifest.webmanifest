@@ -6,7 +6,15 @@
   "background_color": "#f2f1ec",
   "theme_color": "#f2f1ec",
   "icons": [
-    { "src": "briefing/icons/employee-experience-180.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "briefing/icons/employee-experience.png", "sizes": "1024x1024", "type": "image/png" }
+    {
+      "src": "icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
