@@ -130,10 +130,11 @@ function mktSortAlbums_(s) {
     { id: 'branding', name: 'Hi Pretty Branding Shoot', about: 'the Hi Pretty brand photo shoot: styled model portraits, beauty and lifestyle shots, Hi Pretty products' },
     { id: 'bridal', name: 'Taffeta Bridal', about: 'weddings: brides, bridesmaids and bridal parties, wedding day hair and makeup, veils, getting-ready moments' },
     { id: 'salon', name: 'Taffeta Salon & Spa', about: 'the salon and spa: everyday hair color, cuts and styling, facials and skin care, the salon space, retail products, the team at work' }
-  ].concat(s.albums.filter(a => !a.parent && !a.model).map(a => ({ id: a.id, name: a.name, about: '' })))
-    .concat(s.albums.filter(a => a.parent && /^(Salon|Spa) Retail$/.test(a.name)).map(a => ({ id: a.id, name: a.name,
-      about: a.name === 'Salon Retail' ? 'retail hair care products for sale: shampoo, conditioner and styling product bottles, jars and tubes'
-        : 'retail skin care products for sale: serums, creams, cleansers and masks in bottles and jars' })));
+  ].concat(s.albums.filter(a => !a.parent && !a.model).map(a => ({ id: a.id, name: a.name, about: mktRetailAbout_(a.name) })));
+}
+function mktRetailAbout_(name) {   // Dec 4 2026: helps auto-sort send retail bottles to the retail albums
+  return name === 'Salon Retail' ? 'retail hair care products for sale: shampoo, conditioner and styling product bottles, jars and tubes'
+    : name === 'Spa Retail' ? 'retail skin care products for sale: serums, creams, cleansers and masks in bottles and jars' : '';
 }
 function mktSort_(d) {
   const key = mktSortKey_();
@@ -196,7 +197,7 @@ function mktSort_(d) {
 // cover picture) and retail product bottles move to the right retail album. Each item is checked once (rsorted).
 function mktRetailAlbums_(s) {
   const out = {};
-  s.albums.forEach(a => { if (a.parent && a.name === 'Salon Retail') out.salon = a.id; if (a.parent && a.name === 'Spa Retail') out.spa = a.id; });
+  s.albums.forEach(a => { if (a.name === 'Salon Retail') out.salon = a.id; if (a.name === 'Spa Retail') out.spa = a.id; });
   return out;
 }
 function mktRetail_(d) {
