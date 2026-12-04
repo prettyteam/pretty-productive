@@ -5,7 +5,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Taffeta · Welcome To The Team</title>
 <meta property="og:title" content="Welcome To The Team">
-<meta property="og:description" content="Your new hire form for Taffeta. It takes about 5 minutes.">
+<meta property="og:description" content="Your new hire checklist for Taffeta: payroll info, W-4, I-9 and NJ-W4.">
 <meta property="og:site_name" content="Taffeta Salon &amp; Spa">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://prettyteam.taffetadesign.com/welcome/">
@@ -77,6 +77,37 @@ input[type=date].input{min-height:42px}
 .bar{height:2px;background:var(--hair)}.bar i{display:block;height:2px;background:var(--ink);width:0;transition:width .3s}
 .done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;padding-top:60px}
 .fine{font-size:12.5px;color:var(--soft);text-align:center;margin:0}
+/* Onboarding checklist (Dec 4 2026) */
+.hub{display:flex;flex-direction:column;gap:16px}
+#payWrap,#taxWrap{display:flex;flex-direction:column;gap:24px}
+.prog{display:flex;flex-direction:column;gap:10px;align-items:center}
+.prog .bar2{width:100%;height:2px;background:var(--hair)}.prog .bar2 i{display:block;height:2px;background:var(--ink)}
+.item{background:var(--white);padding:20px 18px;display:flex;gap:16px;align-items:center;border:0;width:100%;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.item[disabled]{cursor:default}
+.num{flex:none;width:36px;height:36px;border:1px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:17px}
+.item.ok .num{background:var(--ink);color:var(--white)}
+.item .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.item .tx b{font-weight:400;font-family:var(--display);font-size:19px;line-height:24px}
+.item .tx small{color:var(--soft);font-size:13.5px}
+.item .go{flex:none;font-size:11px;letter-spacing:.18em;border:1px solid var(--ink);padding:8px 12px}
+.item.ok .go{border-color:transparent;color:var(--soft)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.stack label{display:block}.stack input{position:absolute;opacity:0;pointer-events:none}
+.stack span{display:block;border:1px solid var(--ink);padding:12px 14px;font-size:15px;cursor:pointer}
+.stack input:checked+span{background:var(--ink);color:var(--white)}
+.stack input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.money{display:flex;align-items:center;gap:8px}.money .input{flex:1}
+.calc{font-size:13.5px;color:var(--soft);margin:-12px 0 0}
+.more{border-top:1px solid var(--hair);padding-top:16px;display:flex;flex-direction:column;gap:20px}
+.more:not([open]){gap:0}
+.more>summary{cursor:pointer;font-size:11px;letter-spacing:.16em;text-transform:uppercase;list-style:none}
+.more>summary::-webkit-details-marker{display:none}
+.legal{font-size:13.5px;color:var(--soft);background:var(--ivory);padding:14px 16px;margin:0}
+.pad{position:relative;border:1px solid var(--ink);background:var(--white);height:150px;touch-action:none}
+.pad canvas{width:100%;height:100%;display:block}
+.pad .ph{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#9a958f;font-size:13px;pointer-events:none}
+.pad .x{position:absolute;left:16px;right:16px;bottom:38px;border-bottom:1px solid var(--hair);pointer-events:none}
+.ids{margin:0;padding-left:18px;color:var(--soft);font-size:14.5px;display:flex;flex-direction:column;gap:6px}
 [hidden]{display:none!important}
 @media (max-width:380px){.row3{grid-template-columns:1fr 1fr}.row3 .city{grid-column:1/-1}}
 </style>
@@ -90,9 +121,18 @@ input[type=date].input{min-height:42px}
   <img class="logo" src="../g/logo.png" alt="Taffeta Salon and Spa" width="360" height="360">
   <h1>Welcome To The&nbsp;Team</h1>
   <div class="rule"></div>
-  <p class="lede" id="lede">We’re so happy you’re here. This quick form sets you up for payroll. It takes about 5&nbsp;minutes.</p>
+  <p class="lede" id="lede">We’re so happy you’re here. Please finish these 4 quick steps before your first&nbsp;day.</p>
 </div>
 
+<!-- Onboarding checklist (Alexandra, Dec 4 2026): 1 Payroll Info, 2 W-4, 3 I-9 (forms from her dad Rick), 4 NJ-W4 (her pick).
+     Each person has a personal link #k.<key>. The status call only returns their first name and checkmarks. -->
+<section class="hub" id="hub" hidden>
+  <div class="prog"><span class="eyebrow" id="progTx">0 OF 4 DONE</span><div class="bar2"><i id="progBar" style="width:0"></i></div></div>
+  <div id="items"></div>
+  <p class="err" id="hubErr" role="alert"></p>
+</section>
+
+<div id="payWrap" hidden>
 <div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <span class="eyebrow" id="stepNo">STEP 1 OF 5</span>
 
@@ -162,8 +202,21 @@ input[type=date].input{min-height:42px}
 <p class="err" id="err" role="alert"></p>
 <button class="btn" id="go" type="submit">NEXT</button>
 <button class="back" id="back" type="button" hidden>Back</button>
-<p class="fine">Questions? Text Alexandra at <a href="sms:+18564986682" style="color:inherit">(856)&nbsp;498-6682</a>.</p>
 </form>
+</div>
+
+<div id="taxWrap" hidden>
+<div class="steps" id="tSteps" aria-hidden="true"></div>
+<span class="eyebrow" id="tStepNo"></span>
+<form id="tf" novalidate autocomplete="on">
+<div id="tBody"></div>
+<p class="err" id="tErr" role="alert"></p>
+<button class="btn" id="tGo" type="submit">NEXT</button>
+<button class="back" id="tBack" type="button">Back</button>
+</form>
+</div>
+
+<p class="fine">Questions? Text Alexandra at <a href="sms:+18564986682" style="color:inherit">(856)&nbsp;498-6682</a>.</p>
 </main>
 <script>
 (function(){
@@ -194,7 +247,7 @@ function show(n){
   document.querySelectorAll('.steps i').forEach((b,i)=>b.classList.toggle('on',i<n));
   $('#stepNo').textContent='STEP '+n+' OF '+LAST;
   $('#go').textContent=n===LAST?'SEND MY FORM':'NEXT';
-  $('#back').hidden=n===1;$('#lede').hidden=n!==1;$('#err').textContent='';
+  $('#back').hidden=false;$('#err').textContent='';
   if(n>1)scrollTo(0,0);
 }
 const v=id=>clean($('#'+id).value);
@@ -233,7 +286,7 @@ function raw(file){return new Promise((ok,no)=>{if(file.size>8e6)return no('big'
   r.onload=()=>ok({data:String(r.result).split(',')[1],type:'application/pdf'});r.onerror=no;r.readAsDataURL(file)})}
 const post=d=>fetch(window.TW_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(r=>r.json());
 
-$('#back').addEventListener('click',()=>show(step-1));
+$('#back').addEventListener('click',()=>step===1?window.NH.home():show(step-1));
 $('#f').addEventListener('submit',async e=>{
   e.preventDefault();$('#err').textContent='';
   if(!check(step))return;
@@ -253,14 +306,236 @@ $('#f').addEventListener('submit',async e=>{
       bar.firstChild.style.width=Math.round((done+failed)/all.length*100)+'%';
     }
     await post({action:'newHireDone',token:s.token,sent:done,failed});
-    const first=d.first.replace(/[<>&"]/g,'');
-    $('#app').innerHTML=`<div class="done"><img class="logo" src="../g/logo.png" alt="Taffeta Salon and Spa" width="360" height="360">
-      <h1>Thank You, <em>${first}</em></h1><div class="rule"></div>
-      <p class="lede">${failed?`Your form is in. ${failed} photo${failed>1?'s':''} didn’t send, so please text it to Alexandra.`:'Your form is in. We can’t wait to work with&nbsp;you.'}</p></div>`;
-    scrollTo(0,0);
+    b.disabled=false;bar.hidden=true;
+    window.NH.paid(s.key,d,failed);
   }catch(x){b.disabled=false;b.textContent='SEND MY FORM';bar.hidden=true;$('#err').textContent='That didn’t go through. Please try again, or text Alexandra.'}
 });
-show(1);
+window.NHpay={start:()=>show(1)};
+})();
+</script>
+<script>
+/* Onboarding checklist (Alexandra, Dec 4 2026). Her dad Rick needs every new hire to sign a W-4 and an I-9 (Section 1).
+   The page fills the official PDFs right here in the phone's browser (pdf-lib), adds the drawn signature and sends the
+   finished PDF to the private folder (NewHire.js newHireForm). Answers are never stored on this phone and never read back. */
+(function(){
+const $=s=>document.querySelector(s), esc=v=>String(v==null?'':v).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+const digits=v=>String(v||'').replace(/\D/g,''), clean=v=>String(v||'').trim();
+const post=d=>fetch(window.TW_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(r=>r.json());
+const ITEMS=[['pay','Payroll Info','Your info, direct deposit and license photos','About 5 minutes'],
+  ['w4','W-4 Tax Form','So the right amount of tax comes out of your pay','About 3 minutes'],
+  ['i9','I-9 Work Form','Shows you can work in the U.S.','About 3 minutes'],
+  ['nj','NJ-W4 State Tax Form','New Jersey’s version of the W-4','About 2 minutes']];
+const ALL=ITEMS.length, WORD=['zero','one','two','three','four'];
+const KEYRX=/^[0-9a-f]{24}$/;
+let key=(location.hash.match(/k\.([0-9a-f]{24})/)||[])[1]||'';
+try{if(!key)key=localStorage.getItem('tf-nh-key')||''}catch(e){}
+if(!KEYRX.test(key))key='';
+let first='', done={pay:false,w4:false,i9:false,nj:false};
+const me={};   // only what was typed on this visit; gone when the page closes
+
+function view(w){['hub','payWrap','taxWrap'].forEach(id=>$('#'+id).hidden=id!==w);$('#lede').hidden=w!=='hub';scrollTo(0,0)}
+function saveKey(k){key=k;try{localStorage.setItem('tf-nh-key',k)}catch(e){}history.replaceState(null,'','#k.'+k)}
+function home(msg){
+  const n=ITEMS.filter(([k])=>done[k]).length;
+  $('h1').innerHTML=n===ALL?'You’re All&nbsp;Set'+(first?', <em>'+esc(first)+'</em>':''):first?'Welcome, <em>'+esc(first)+'</em>':'Welcome To The&nbsp;Team';
+  $('#lede').innerHTML=n===ALL?'Thank you. Everything is in. Please bring your ID to your first day so we can finish your&nbsp;I-9.'
+    :n?'You’re '+WORD[n]+' step'+(n>1?'s':'')+' in. Just '+WORD[ALL-n]+' more to&nbsp;go.':'We’re so happy you’re here. Please finish these '+ALL+' quick steps before your first&nbsp;day.';
+  $('#progTx').textContent=n+' OF '+ALL+' DONE';$('#progBar').style.width=Math.round(n/ALL*100)+'%';
+  let next=ITEMS.findIndex(([k])=>!done[k]);
+  $('#items').innerHTML=ITEMS.map(([k,t,sub,time],i)=>`<button type="button" class="item${done[k]?' ok':''}" data-go="${k}"${done[k]?' disabled':''} style="margin-bottom:${i<ALL-1?12:0}px">
+    <span class="num">${done[k]?'✓':i+1}</span><span class="tx"><b>${t}</b><small>${done[k]?'Done. Thank you!':sub}</small></span>
+    <span class="go">${done[k]?'DONE':i===next?'START':'OPEN'}</span></button>`).join('');
+  $('#hubErr').textContent=msg||'';
+  view('hub');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b||b.disabled)return;
+  const k=b.dataset.go;if(k==='pay'){view('payWrap');window.NHpay.start()}else if(!key)$('#hubErr').textContent='Please start with Payroll Info first.';else startTax(k)});
+
+/* ---------- the W-4 and I-9 steps ---------- */
+const F=(id,label,o={})=>`<div class="field"><label for="t_${id}">${label}${o.opt?' <span class="opt">(if any)</span>':''}</label><input class="input" id="t_${id}"${o.type?` type="${o.type}"`:''}${o.mode?` inputmode="${o.mode}"`:''}${o.ac?` autocomplete="${o.ac}"`:' autocomplete="off"'}${o.ph?` placeholder="${o.ph}"`:''}${o.max?` maxlength="${o.max}"`:''} value="${esc(me[id]||o.val||'')}"></div>`;
+const PILLS=(name,opts)=>`<div class="stack">${opts.map(([v,t])=>`<label><input type="radio" name="${name}" value="${v}"${me[name]===v?' checked':''}><span>${t}</span></label>`).join('')}</div>`;
+const SIGN=`<div class="field"><span class="lbl">Sign with your finger</span><div class="pad" id="pad"><canvas></canvas><div class="x"></div><span class="ph">Sign here</span></div>
+  <button class="show" type="button" id="clearPad">Clear</button></div>`;
+const youStep={t:'Your&nbsp;Info',need:()=>!(me.first&&me.last&&me.street&&me.ssn&&me.dob),html:()=>`
+  <p class="hint" style="margin:-8px 0 0;text-align:center">The form needs these. Nothing is saved on your&nbsp;phone.</p>
+  <div class="row2">${F('first','First name',{ac:'given-name'})}${F('last','Last name',{ac:'family-name'})}</div>
+  ${F('mi','Middle initial',{opt:1,max:1})}
+  ${F('street','Street address',{ac:'address-line1'})}${F('apt','Apt number',{opt:1})}
+  <div class="row3">${F('city','Town',{ac:'address-level2'})}${F('state','State',{ac:'address-level1',val:'NJ',max:2})}${F('zip','Zip',{ac:'postal-code',mode:'numeric',max:10})}</div>
+  ${F('ssn','Social Security number',{type:'password',mode:'numeric',ph:'123-45-6789',max:11})}
+  ${F('dob','Date of birth',{type:'date',ac:'bday'})}
+  <div class="row2">${F('phone','Phone',{type:'tel',mode:'tel',ac:'tel'})}${F('email','Email',{type:'email',mode:'email',ac:'email'})}</div>`,
+  check:()=>{for(const [id,l] of [['first','your first name'],['last','your last name'],['street','your street address'],['city','your town'],['state','your state'],['zip','your zip code'],['ssn','your Social Security number'],['dob','your date of birth']])if(!me[id])return bad('Please add '+l+'.',id);
+    if(digits(me.ssn).length!==9)return bad('A Social Security number has 9 numbers.','ssn');return true}};
+const FLOWS={
+ w4:{name:'W-4 Tax Form',steps:[youStep,
+  {t:'How You’ll&nbsp;File',html:()=>`<div class="field"><span class="lbl">Your filing status</span>${PILLS('fs',[['1','Single, or married filing separately'],['2','Married filing jointly'],['3','Head of household (unmarried, and you pay more than half the cost of a home for you and someone who depends on you)']])}</div>
+    <div class="field"><span class="lbl">Do you have another job, or does your spouse work?</span>${PILLS('jobs',[['no','No, just this job'],['two','Yes, 2 jobs in all (check the box)'],['more','Yes, 3 or more jobs']])}</div>
+    <p class="hint" id="jobsHint"${me.jobs==='more'?'':' hidden'}>For 3 or more jobs, the IRS estimator at irs.gov/W4App gives the best number. Put any extra amount on the next&nbsp;page.</p>`,
+   check:()=>!me.fs?bad('Please pick your filing status.'):!me.jobs?bad('Please answer the job question.'):true},
+  {t:'Kids And&nbsp;Extras',html:()=>`<p class="hint" style="margin:-8px 0 0;text-align:center">Skip anything that isn’t you. Most people leave this page&nbsp;blank.</p>
+    <div class="row2">${F('kids','Kids under 17',{mode:'numeric',ph:'0',max:2})}${F('deps','Other dependents',{mode:'numeric',ph:'0',max:2})}</div>
+    <p class="calc" id="credit"></p>
+    <div class="field"><label for="extra">Extra tax to take out each paycheck <span class="opt">(if you want)</span></label><div class="money">$<input class="input" id="extra" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(me.extra||'')}"></div></div>
+    <details class="more"${me.other||me.ded||me.exempt?' open':''}><summary>More Options +</summary>
+      <div class="field"><label for="other">Other income, not from jobs, for the year</label><div class="money">$<input class="input" id="other" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(me.other||'')}"></div></div>
+      <div class="field"><label for="ded">Deductions (from the IRS worksheet)</label><div class="money">$<input class="input" id="ded" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(me.ded||'')}"></div></div>
+      <label class="check"><input type="checkbox" id="exempt"${me.exempt?' checked':''}><span>I claim exemption from withholding for 2026 (only if you owed no federal tax last year and expect to owe none this year)</span></label>
+    </details>`,
+   check:()=>true},
+  {t:'Sign Your&nbsp;W-4',html:()=>`<p class="legal">Under penalties of perjury, I declare that this certificate, to the best of my knowledge and belief, is true, correct, and&nbsp;complete.</p>${SIGN}
+    <label class="check"><input type="checkbox" id="agree"><span>I agree, and this is my signature.</span></label>`,
+   check:()=>!PAD.has?bad('Please sign in the box.'):!$('#agree').checked?bad('Please check the box to agree.'):true}]},
+ nj:{name:'NJ-W4',steps:[youStep,
+  {t:'New Jersey&nbsp;Taxes',html:()=>`<div class="field"><span class="lbl">Your filing status</span>${PILLS('njfs',[['1','Single'],['2','Married or civil union, filing together'],['3','Married or civil union, filing separately'],['4','Head of household'],['5','Qualifying widow(er) or surviving civil union partner']])}</div>
+    <div class="row2">${F('njal','Allowances',{mode:'numeric',ph:'0',max:2})}<div class="field"><label for="njextra">Extra per paycheck</label><div class="money">$<input class="input" id="njextra" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(me.njextra||'')}"></div></div></div>
+    <p class="hint">Not sure? Leave both blank. Most people&nbsp;do.</p>
+    <details class="more"${me.njrate||me.njexempt?' open':''}><summary>More Options +</summary>
+      ${F('njrate','Wage chart letter (A to E)',{opt:1,max:1})}
+      <label class="check"><input type="checkbox" id="njexempt"${me.njexempt?' checked':''}><span>I’m exempt from NJ income tax this year (only if your total income this year will be very low)</span></label>
+    </details>`,
+   check:()=>!me.njfs?bad('Please pick your filing status.'):me.njrate&&!/^[A-Ea-e]$/.test(me.njrate)?bad('The wage chart letter is A, B, C, D or E.','njrate'):true},
+  {t:'Sign Your&nbsp;NJ-W4',html:()=>`<p class="legal">Under penalties of perjury, I certify that I am entitled to the number of withholding allowances claimed on this certificate or entitled to claim exempt&nbsp;status.</p>${SIGN}
+    <label class="check"><input type="checkbox" id="agree"><span>I agree, and this is my signature.</span></label>`,
+   check:()=>!PAD.has?bad('Please sign in the box.'):!$('#agree').checked?bad('Please check the box to agree.'):true}]},
+ i9:{name:'I-9 Work Form',steps:[youStep,
+  {t:'Other Names',html:()=>`<p class="hint" style="margin:-8px 0 0;text-align:center">Have you ever used a different last name, like a maiden&nbsp;name?</p>${F('oln','Other last names used',{opt:1})}`,check:()=>true},
+  {t:'Your&nbsp;Status',html:()=>`<div class="field"><span class="lbl">I am a…</span>${PILLS('cit',[['1','U.S. citizen'],['2','Noncitizen national of the U.S.'],['3','Lawful permanent resident (green card)'],['4','Noncitizen allowed to work']])}</div>
+    <div id="citMore"></div>`,
+   check:()=>{if(!me.cit)return bad('Please pick one.');if(me.cit==='3'&&!me.anum)return bad('Please add your A-Number or USCIS number.','anum');
+     if(me.cit==='4'){if(!me.wexp&&!me.wna)return bad('Please add the date your work permit ends, or check “No end date”.','wexp');if(!me.anum&&!me.i94&&!me.pp)return bad('Please add one of the numbers.','anum')}return true}},
+  {t:'Sign Your&nbsp;I-9',html:()=>`<p class="legal">I am aware that federal law provides for imprisonment and/or fines for false statements, or the use of false documents, in connection with the completion of this form. I attest, under penalty of perjury, that this information, including my selection of the box attesting to my citizenship or immigration status, is true and&nbsp;correct.</p>${SIGN}
+    <label class="check"><input type="checkbox" id="agree"><span>I agree, and this is my signature.</span></label>
+    <div class="slot"><b>Bring On Your First&nbsp;Day</b><small>Bring the real ones, not copies. One from List A, <em>or</em> one from List B and one from List&nbsp;C.</small>
+    <ul class="ids"><li><b style="display:inline;font-size:14.5px">List A:</b> U.S. passport or passport card, or green card, or work permit card</li>
+      <li><b style="display:inline;font-size:14.5px">List B:</b> driver’s license or state ID</li>
+      <li><b style="display:inline;font-size:14.5px">List C:</b> Social Security card (not marked “not valid for employment”) or birth certificate</li></ul></div>`,
+   check:()=>!PAD.has?bad('Please sign in the box.'):!$('#agree').checked?bad('Please check the box to agree.'):true}]}
+};
+function citMore(){const el=$('#citMore');if(!el)return;
+  el.innerHTML=me.cit==='3'?F('anum','A-Number or USCIS number',{ph:'A123456789'})
+   :me.cit==='4'?`<div class="field" style="gap:12px">${F('wexp','Work permit end date',{type:'date'})}<label class="check"><input type="checkbox" id="wna"${me.wna?' checked':''}><span>No end date</span></label></div>
+     <p class="hint" style="margin:0">Then add just one of these:</p>${F('anum','A-Number or USCIS number',{opt:1})}${F('i94','I-94 number',{opt:1})}
+     <div class="row2">${F('pp','Foreign passport number',{opt:1})}${F('ppc','Country',{opt:1})}</div>`:'';el.style.display=el.innerHTML?'flex':'none';el.style.flexDirection='column';el.style.gap='20px'}
+function credit(){const el=$('#credit');if(!el)return;const a=(+digits(me.kids)||0)*2200,b=(+digits(me.deps)||0)*500;
+  el.textContent=a+b?'That’s $'+(a+b).toLocaleString()+' in credits on the form.':''}
+
+let flow=null,ti=0,steps=[];
+function bad(msg,id){$('#tErr').textContent=msg;const el=id&&($('#t_'+id)||$('#'+id));if(el)el.focus();return false}
+function grab(){document.querySelectorAll('#tBody input').forEach(i=>{if(!i.id&&!i.name)return;
+  if(i.type==='radio'){if(i.checked)me[i.name]=i.value}else if(i.type==='checkbox')me[i.id]=i.checked;else me[i.id.replace(/^t_/,'')]=clean(i.value)})}
+function startTax(k){flow=k;steps=FLOWS[k].steps.filter(s=>!s.need||s.need());ti=0;view('taxWrap');draw()}
+function draw(){const st=steps[ti];
+  $('#tSteps').innerHTML=steps.map((_,i)=>`<i class="${i<=ti?'on':''}"></i>`).join('');$('#tSteps').className='steps';
+  $('#tStepNo').textContent=FLOWS[flow].name.toUpperCase()+' · STEP '+(ti+1)+' OF '+steps.length;
+  $('#tBody').innerHTML=`<section class="card"><h2>${st.t}</h2>${st.html()}</section>`;
+  $('#tGo').textContent=ti===steps.length-1?'SIGN AND SEND':'NEXT';$('#tErr').textContent='';
+  if($('#pad'))PAD.init($('#pad'));citMore();credit();scrollTo(0,0);
+}
+$('#tf').addEventListener('input',e=>{grab();if(e.target.id==='t_ssn'){const d=digits(e.target.value).slice(0,9);e.target.value=d.length>5?d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5):d.length>3?d.slice(0,3)+'-'+d.slice(3):d;me.ssn=e.target.value}
+  if(e.target.name==='cit')citMore();if(e.target.name==='jobs'&&$('#jobsHint'))$('#jobsHint').hidden=me.jobs!=='more';if(/^t_(kids|deps)$/.test(e.target.id))credit()});
+$('#tf').addEventListener('change',()=>grab());
+$('#tBack').addEventListener('click',()=>{grab();if(ti===0)home();else{ti--;draw()}});
+$('#tf').addEventListener('submit',async e=>{e.preventDefault();grab();if(!steps[ti].check())return;
+  if(ti<steps.length-1){ti++;draw();return}
+  const b=$('#tGo');b.disabled=true;b.textContent='SENDING…';
+  try{
+    if(!key)throw new Error('nokey');
+    const pdf=await (flow==='w4'?fillW4():flow==='nj'?fillNJ():fillI9());
+    const r=await post({action:'newHireForm',key,kind:flow,data:pdf});
+    if(!r.ok)throw new Error(r.error||'not_ok');
+    done=r.done;b.disabled=false;home();
+  }catch(x){b.disabled=false;b.textContent='SIGN AND SEND';
+    bad(String(x&&x.message)==='nokey'?'Please do Payroll Info first.':'That didn’t go through. Please try again, or text Alexandra.')}
+});
+
+/* ---------- signature pad ---------- */
+const PAD={has:false,init(box){const c=box.querySelector('canvas'),r=box.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  c.width=r.width*dpr;c.height=r.height*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);g.lineWidth=2.2;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#000';
+  this.c=c;this.has=false;let on=false,last=null;const ph=box.querySelector('.ph');
+  const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  c.onpointerdown=e=>{on=true;last=pt(e);c.setPointerCapture(e.pointerId);ph.hidden=true};
+  c.onpointermove=e=>{if(!on)return;const p=pt(e);g.beginPath();g.moveTo(last[0],last[1]);g.lineTo(p[0],p[1]);g.stroke();last=p;this.has=true};
+  c.onpointerup=c.onpointercancel=()=>{on=false};
+  $('#clearPad').onclick=()=>{g.clearRect(0,0,c.width,c.height);this.has=false;ph.hidden=false}},
+ png(){return this.c.toDataURL('image/png')}};
+
+/* ---------- filling the official forms ---------- */
+let libP=null;
+const lib=()=>libP||(libP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='forms/pdf-lib.min.js';s.onload=()=>ok(window.PDFLib);s.onerror=no;document.head.appendChild(s)}));
+const today=()=>{const d=new Date();return String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+'/'+d.getFullYear()};
+const money=v=>{const n=parseFloat(String(v||'').replace(/[^\d.]/g,''));return n?n.toLocaleString('en-US',{maximumFractionDigits:2}):''};
+const ssnFmt=v=>{const d=digits(v);return d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5,9)};
+const b64=async doc=>{const u8=await doc.save();let s='';for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s)};
+/* the signature, trimmed to just the ink so it fills the line */
+function inkPng(){const c=PAD.c,g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;
+  for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<=x0)return PAD.png();const pad=6,o=document.createElement('canvas');o.width=x1-x0+pad*2;o.height=y1-y0+pad*2;
+  o.getContext('2d').drawImage(c,x0-pad,y0-pad,o.width,o.height,0,0,o.width,o.height);return o.toDataURL('image/png')}
+async function sigOn(doc,page,x,y,w,h){const img=await doc.embedPng(inkPng()),s=Math.min(w/img.width,h/img.height);page.drawImage(img,{x,y,width:img.width*s,height:img.height*s})}
+async function fillW4(){
+  const L=await lib(),bytes=await fetch('forms/fw4-2026.pdf').then(r=>r.arrayBuffer()),doc=await L.PDFDocument.load(bytes),form=doc.getForm();
+  try{form.deleteXFA()}catch(e){}
+  const P='topmostSubform[0].Page1[0].',t=(n,v)=>{try{form.getTextField(P+n).setText(String(v||''))}catch(e){console.warn(n,e)}};
+  t('Step1a[0].f1_01[0]',me.first+(me.mi?' '+me.mi.toUpperCase()+'.':''));t('Step1a[0].f1_02[0]',me.last);
+  t('Step1a[0].f1_03[0]',me.street+(me.apt?', Apt '+me.apt:''));t('Step1a[0].f1_04[0]',me.city+', '+String(me.state||'').toUpperCase()+' '+me.zip);t('f1_05[0]',ssnFmt(me.ssn));
+  const fsBox=form.getField(P+'c1_1['+(+me.fs-1)+']');try{fsBox.check()}catch(e){}
+  if(me.jobs==='two')try{form.getCheckBox(P+'c1_2[0]').check()}catch(e){}
+  const a=(+digits(me.kids)||0)*2200,b=(+digits(me.deps)||0)*500;
+  if(a)t('Step3_ReadOrder[0].f1_06[0]',a.toLocaleString());if(b)t('Step3_ReadOrder[0].f1_07[0]',b.toLocaleString());if(a+b)t('f1_08[0]',(a+b).toLocaleString());
+  t('f1_09[0]',money(me.other));t('f1_10[0]',money(me.ded));t('f1_11[0]',money(me.extra));
+  if(me.exempt)try{form.getCheckBox(P+'c1_3[0]').check()}catch(e){}
+  const pg=doc.getPages()[0],font=await doc.embedFont(L.StandardFonts.Helvetica);
+  await sigOn(doc,pg,150,92,250,22);pg.drawText(today(),{x:468,y:95,size:10,font});
+  return b64(doc);
+}
+async function fillNJ(){
+  /* NJ-W4 (1-21). Its box names are mixed up in the state's PDF, so these go by where each box sits on the page. */
+  const L=await lib(),bytes=await fetch('forms/njw4.pdf').then(r=>r.arrayBuffer()),doc=await L.PDFDocument.load(bytes),form=doc.getForm();
+  const t=(n,v)=>{try{form.getTextField(n).setText(String(v||''))}catch(e){console.warn(n,e)}};
+  t('1 SS',ssnFmt(me.ssn));t('Name',me.first+(me.mi?' '+me.mi.toUpperCase()+'.':'')+' '+me.last);t('Address',me.street+(me.apt?', Apt '+me.apt:''));
+  t('Qualifying WidowerSurviving Civil Union Partner',me.city);t('State',String(me.state||'').toUpperCase());
+  t('3 If you have chosen to use the chart from instruction A enter the appropriate letter here',me.zip);
+  try{form.getRadioGroup('Group1').select('Choice'+me.njfs)}catch(e){console.warn('njfs',e)}
+  t('4 Total number of allowances you are claiming see instructions',(me.njrate||'').toUpperCase());
+  t('4_2',me.njexempt?'':digits(me.njal));t('5_2',money(me.njextra));t('6',me.njexempt?'EXEMPT':'');
+  const D='7  Under penalties of perjury I certify that I am entitled to the number of withholding allowances claimed on this certificate or entitled to claim exempt status';t(D,today());
+  const pg=doc.getPages()[0];await sigOn(doc,pg,110,563,250,14);
+  return b64(doc);
+}
+async function fillI9(){
+  /* The current I-9 (edition 01/20/25, expires 05/31/2027), downloaded from USCIS. Rick's copy was the 2019 edition,
+     which can't be used anymore. Section 1 only; Rick or Alexandra fill Section 2 after seeing the real ID. */
+  const L=await lib(),bytes=await fetch('forms/i9-2025.pdf').then(r=>r.arrayBuffer()),doc=await L.PDFDocument.load(bytes),form=doc.getForm();
+  try{form.deleteXFA()}catch(e){}
+  const t=(n,v)=>{try{form.getTextField(n).setText(String(v||''))}catch(e){console.warn(n,e)}};
+  const us=v=>{const d=String(v||'').split('-');return d.length===3?d[1]+'/'+d[2]+'/'+d[0]:''};
+  t('Last Name (Family Name)',me.last);t('First Name Given Name',me.first);t('Employee Middle Initial (if any)',(me.mi||'').toUpperCase());
+  t('Employee Other Last Names Used (if any)',me.oln||'N/A');t('Address Street Number and Name',me.street);t('Apt Number (if any)',me.apt||'N/A');
+  t('City or Town',me.city);t('ZIP Code',me.zip);
+  try{const st=form.getDropdown('State'),v=String(me.state||'').toUpperCase();if(st.getOptions().includes(v))st.select(v)}catch(e){console.warn('state',e)}
+  t('Date of Birth mmddyyyy',us(me.dob));t('US Social Security Number',digits(me.ssn));t('Employees E-mail Address',me.email);t('Telephone Number',me.phone);
+  try{form.getCheckBox('CB_'+me.cit).check()}catch(e){console.warn('cit',e)}
+  if(me.cit==='3')t('3 A lawful permanent resident Enter USCIS or ANumber',me.anum);
+  if(me.cit==='4'){t('Exp Date mmddyyyy',me.wna?'N/A':us(me.wexp));t('USCIS ANumber',me.anum);t('Form I94 Admission Number',me.i94);
+    t('Foreign Passport Number and Country of IssuanceRow1',[me.pp,me.ppc].filter(Boolean).join(', '))}
+  t("Today's Date mmddyyy",today());
+  const pg=doc.getPages()[0];await sigOn(doc,pg,46,422,300,12);
+  return b64(doc);
+}
+
+/* ---------- after Payroll Info, and the first load ---------- */
+window.NH={home:()=>home(),paid(k,d,failed){
+  if(k)saveKey(k);Object.assign(me,{first:d.first,last:d.last,street:d.street,city:d.city,state:d.state,zip:d.zip,ssn:d.ssn,dob:d.dob,phone:d.phone,email:d.email});
+  first=d.first;done.pay=true;home(failed?failed+' photo'+(failed>1?'s':'')+' didn’t send. Please text '+(failed>1?'them':'it')+' to Alexandra.':'')}};
+async function boot(){
+  if(!key){home();return}
+  $('#items').innerHTML='<p class="fine">Loading your checklist…</p>';view('hub');
+  try{const r=await post({action:'newHireStatus',key});if(!r.ok)throw 0;first=r.first||'';done=r.done;saveKey(key)}
+  catch(e){key='';try{localStorage.removeItem('tf-nh-key')}catch(x){}}
+  home();
+}
+boot();
 })();
 </script>
 </body></html>

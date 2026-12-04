@@ -1014,6 +1014,7 @@ function render(){
   else if(S.rtab==='off') parts=adminOffView();
   else if(S.rtab==='reqs') parts=reqsView();
   else if(S.rtab==='desklog') parts=deskLogView();
+  else if(S.rtab==='newhires') parts=newHiresView();
   else if(S.rtab==='month') parts=monthView();
   else if(S.rtab==='trends') parts=trendsView();
   else if(S.rtab==='color') parts=colorRoomView();
@@ -3272,6 +3273,36 @@ function deskLogView(){
     D&&D.notSignedIn?h('p',{class:'soft',style:'text-align:center;font-size:13px'},D.notSignedIn+' thing'+(D.notSignedIn===1?' was':'s were')+' done this week with no one signed in (an old copy of the app).'):null,
     h('p',{class:'soft',style:'text-align:center;font-size:13px'},'Things done = guest requests, consultations, profiles, RX and home care cards, To Do, counts and orders marked on the desk. Time signed in runs from her code until the app locks or she signs out.'))];
 }
+/* The Pretty Report → New Hire → Checklist (Alexandra, Dec 4 2026). Each new hire's 4 items: Payroll Info, W-4, I-9, NJ-W4.
+   Names, dates and checkmarks only (desk ?newhires=1 asks the Weddings app's private sheet). The signed forms sit in
+   each person's private Drive folder (Google sign-in needed). "Text Their Link" sends their personal checklist link. */
+let NHL={data:null,err:null,busy:false};
+async function nhlLoad(){
+  if(!S.hubKey||!API()){NHL.err='setup';render();return}
+  NHL.busy=true;render();
+  try{const r=await fetch(API()+'?admin='+encodeURIComponent(S.hubKey)+'&newhires=1&_='+Date.now());const j=await r.json();if(!j.ok)throw 0;NHL.data=j;NHL.err=null}
+  catch(e){NHL.err='offline'}
+  NHL.busy=false;render();
+}
+function newHiresView(){
+  if(!NHL.data&&!NHL.err&&!NHL.busy) nhlLoad();
+  const D=NHL.data, msg=NHL.err?'Can’t reach the new hire list right now.':'Loading…';
+  const md=v=>{const m=String(v||'').match(/(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''};
+  const card=p=>{const items=[['Payroll Info',p.pay],['W-4',p.w4],['I-9 (Section 1)',p.i9],['NJ-W4',p.nj]],n=items.filter(x=>x[1]).length,all=items.length;
+    const link='https://prettyteam.taffetadesign.com/welcome/#k.'+p.key, first=String(p.name).split(' ')[0];
+    return h('div',{class:'askreq'},
+      h('div',{style:'display:flex;justify-content:space-between;align-items:baseline;gap:12px'},h('b',{},p.name),h('small',{class:'soft'},n+' of '+all+' done')),
+      h('div',{style:'display:flex;flex-direction:column;gap:6px;margin:12px 0'},items.map(([t,v])=>h('div',{style:'display:flex;justify-content:space-between;gap:12px;font-size:15px'},
+        h('span',{},(v?'✓  ':'○  ')+t),h('small',{class:'soft'},v?'Done '+md(v):'Not yet')))),
+      n===all?h('small',{class:'soft',style:'display:block;margin-bottom:12px'},'Last step for you: look at their real ID in person and fill in I-9 Section 2 by their 3rd day.'):null,
+      h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},
+        p.folder?h('button',{type:'button',class:'obtn sm',onclick:()=>window.open(p.folder,'_blank','noopener')},'Signed Forms'):null,
+        n<all?h('button',{type:'button',class:'obtn sm',onclick:()=>{location.href='sms:?&body='+encodeURIComponent('Hi '+first+'! Please finish your Taffeta new hire checklist here: '+link)}},'Text Their Link'):null));
+  };
+  return [h('div',{class:'hub'},h('h1',{style:'font-size:28px;text-align:center'},'New Hire Checklist'),
+    h('p',{class:'soft',style:'text-align:center;margin:-14px 0 0'},D?(D.people.length?'Payroll info, W-4, I-9 and NJ-W4 for each new person. Signed forms open in Google Drive.':'No new hires yet.'):msg),
+    D?D.people.map(card):null)];
+}
 /* The Pretty Report homepage, like the Employee Experience App (Alexandra, Oct 17 2026): the wreath with her photo,
    "Hello," and the reader's name, the date and a joke about running a business, then the menu squares.
    One passcode is shared, so each phone says who is reading (asked once, remembered on the phone). */
@@ -3283,7 +3314,7 @@ function reportGroups(){
   return [['Today',['today']]].concat(S.inv?[['Payroll',['payroll','trends']],['Month & Trends',['month']],['Color Room',['color']]]:[['Payroll & Trends',['payroll','trends','month']]])
     .concat([['Team',['reqs','desklog','cal','todo','off','photos','guide','sendguide','access']],['Marketing Proofs',['mkt']]]);
 }
-const PR_LABEL={reqs:'Requests',desklog:'Front Desk Log',cal:'Taffeta Calendar',todo:'To Do List',mkt:'Marketing Proofs',photos:'Team Work',home:'Home',today:'Today',payroll:'Payroll',month:'Month & Trends',trends:'Sunday Trends',color:'Color Room',off:'Time Off',guide:'Culture',sendguide:'Send App Guide',access:'Access'};
+const PR_LABEL={reqs:'Requests',desklog:'Front Desk Log',cal:'Taffeta Calendar',todo:'To Do List',mkt:'Marketing Proofs',photos:'Team Work',home:'Home',today:'Today',payroll:'Payroll',month:'Month & Trends',trends:'Sunday Trends',color:'Color Room',off:'Time Off',guide:'Culture',sendguide:'Send App Guide',access:'Access',newhires:'New Hire Checklist'};
 let PR_OPEN='',PR_NAV=false;
 function prGo(k,fromHistory){
   if(k==='mkt'){PR_NAV=false;PR_OPEN='';openMkt();render();return}
@@ -3292,6 +3323,7 @@ function prGo(k,fromHistory){
   if(k==='photos'&&!ALB.loading){ALB.err=null;albLoad()}
   if(k==='reqs'&&!RQ.busy){RQ.err=null;rqLoad()}
   if(k==='desklog'&&!DL.busy){DL.err=null;dlLoad()}
+  if(k==='newhires'&&!NHL.busy){NHL.err=null;nhlLoad()}
   if(k==='cal'&&window.TCal) TCal.reload();
   if(k==='todo'&&!TDA.busy){TDA.err=null;TDA.msg='';TDA.day=ymd(new Date());tdaLoad()}
 }
@@ -3324,9 +3356,10 @@ function reportHome(){
     if(end&&row.includes(PR_OPEN)){const o=gs.find(([x])=>x===PR_OPEN);cells.push(h('div',{class:'hpages'},o[1].map(p=>h('button',{type:'button',onclick:()=>prGo(p)},PR_LABEL[p]))))}
   });
   /* New Hire (Alexandra, Nov 23 2026): text new team members the private new hire form (welcome/). Answers go only to Alexandra + Rick. */
-  const NH='https://prettyteam.taffetadesign.com/welcome/', nhMsg='Welcome to Taffeta! Please fill out our new hire form so we can set you up for payroll: '+NH;
+  const NH='https://prettyteam.taffetadesign.com/welcome/', nhMsg='Welcome to Taffeta! Please finish your new hire checklist (payroll info, W-4, I-9 and NJ-W4) before your first day: '+NH;
   cells.push(h('button',{type:'button','aria-expanded':String(PR_OPEN==='__nh'),onclick:()=>{PR_OPEN=PR_OPEN==='__nh'?'':'__nh';render()}},'New Hire'));
   if(PR_OPEN==='__nh')cells.push(h('div',{class:'hpages'},
+    h('button',{type:'button',onclick:()=>prGo('newhires')},'Checklist'),
     h('button',{type:'button',onclick:()=>{location.href='sms:?&body='+encodeURIComponent(nhMsg)}},'Text The Form'),
     h('button',{type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(NH);if(window.TUp)TUp.saved(null,'','Link copied.')}catch(e){prompt('Copy this link:',NH)}}},'Copy Link'),
     h('button',{type:'button',onclick:()=>window.open(NH,'_blank','noopener')},'See The Form')));
