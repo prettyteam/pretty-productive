@@ -375,6 +375,18 @@ details.more .menu .btn:last-child{border-bottom:0}
 .pp-card{white-space:normal;background:var(--soft,#faf7f2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:min(560px,calc(100vw - 64px));box-sizing:border-box;position:sticky;left:0;display:grid;gap:8px}
 .pp-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}.pp-head span{color:var(--muted);font-size:12px}
 .pp-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pp-k{width:44px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.pp-v{font-weight:500;word-break:break-all}.pp-none{color:var(--muted);font-style:italic}
+.pp-sec{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px}
+.pp-sh{font:500 11px var(--sans,inherit);letter-spacing:.14em;text-transform:uppercase;margin:0}
+.pp-logbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pp-logbtns .btn{width:100%}
+.pp-chk{display:flex;align-items:center;gap:6px;font-size:13px}.pp-chk input{width:18px;height:18px;margin:0}
+.pp-log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pp-log li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}
+.pp-log li b{min-width:58px}.pp-log input[type=date]{width:auto!important;flex:0 0 auto;min-height:0;font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.pp-log .pp-by{color:var(--muted);font-size:11px}.pp-x{all:unset;cursor:pointer;margin-left:auto;padding:2px 8px;color:var(--muted);font-size:18px;line-height:1}
+.pp-st{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.pp-last{all:unset;cursor:pointer;font-size:12px}.pp-last small{display:block;color:var(--muted);font-size:11px}
+.pp-closed td{color:var(--muted)}
+#pp-add .pp-card{position:static;width:100%;max-width:560px}
 .pp-edit summary{cursor:pointer;font-size:12px;color:var(--muted)}.pp-card textarea{width:100%;box-sizing:border-box;font:inherit}.pp-send{gap:8px;flex-wrap:wrap}
 table.adm{border-collapse:collapse;font-size:13px;min-width:100%}table.adm th,table.adm td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;white-space:nowrap}table.adm th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}.stale{color:var(--warn)}
 .pv-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
@@ -943,8 +955,9 @@ input,select,textarea{background:#fff;border-radius:0}
   <section id="view-pipe" hidden>
     <div class="toolbar">
       <div class="status" id="pp-note">Loading…</div>
-      <button class="btn ghost" id="pp-refresh">Refresh</button>
+      <div class="row" style="gap:8px;flex:0 0 auto"><button class="btn" id="pp-addbtn">Add Lead</button><button class="btn ghost" id="pp-refresh">Refresh</button></div>
     </div>
+    <div id="pp-add" hidden style="margin-bottom:24px"></div>
     <div id="pp-links" style="margin-bottom:24px">
       <h3 style="margin:4px 0 4px;font:500 12px var(--sans);letter-spacing:.14em;text-transform:uppercase">Links To Text Brides</h3>
       <p class="hint" style="margin:0 0 8px">When a bride texts you, tap <b>Copy</b>, then paste the link into your text to her.</p>
@@ -3702,13 +3715,15 @@ async function ppSeedTexts(){
 function ppCardHTML(r){
   const ph=digits(r.phone),em=String(r.email||"").trim(),pretty=ph.replace(/^\+?1?(\d{3})(\d{3})(\d{4})$/,"($1) $2-$3"),ch=ppMsgChoices(r);
   const line=(label,val,id,shown)=>'<div class="pp-line"><span class="pp-k">'+label+'</span>'+(val?'<b class="pp-v">'+esc(shown||val)+'</b><button class="btn ghost small" data-ppcopy="'+id+'">Copy</button>':'<span class="pp-none">None saved yet</span>')+'</div>';
-  return '<tr class="pp-card-row"><td colspan="7"><div class="pp-card">'+
+  return '<tr class="pp-card-row"><td colspan="8"><div class="pp-card">'+
     '<div class="pp-head"><b>'+esc(r.bride)+'</b><span>'+esc(r.stage||"")+(r.date?' · '+esc(shortDate(r.date)):"")+'</span></div>'+
     line("Cell",ph,"phone",pretty)+line("Email",em,"email")+
     '<details class="pp-edit"'+(ph||em?'':' open')+'><summary>'+(ph||em?'Change Cell or Email':'Add Her Cell or Email')+'</summary><div class="row" style="align-items:flex-end">'+
       '<label class="f" style="flex:0 1 160px">Cell<input id="ppc-phone" type="tel" inputmode="tel" value="'+esc(pretty)+'"></label>'+
       '<label class="f" style="flex:1 1 200px">Email<input id="ppc-email" type="email" inputmode="email" value="'+esc(em)+'"></label>'+
       '<button class="btn ghost" id="ppc-save" style="flex:0 0 auto">Save</button><span class="status" id="ppc-status"></span></div></details>'+
+    ppLogHTML(r)+
+    '<div class="pp-sec"><p class="pp-sh">Send a Message</p></div>'+
     '<label class="f">Message<select id="ppc-pick">'+ch.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.label)+'</option>').join("")+'</select></label>'+
     '<label class="f">Subject (Email Only)<input id="ppc-subject" value="'+esc(ppFill(ch[0].subject,r))+'"></label>'+
     '<label class="f">You Can Change the Words Before You Send<textarea id="ppc-text" rows="7">'+esc(ppFill(ch[0].text,r))+'</textarea></label>'+
@@ -3722,6 +3737,7 @@ function ppCardHTML(r){
 }
 function ppCardWire(j){
   const r=ppRows[ppCard];if(!r||!$("#ppc-text"))return;
+  ppLogWire(r,j);
   const ch=ppMsgChoices(r);
   $("#ppc-pick").onchange=()=>{const c=ch.find(x=>x.id===$("#ppc-pick").value)||ch[0];$("#ppc-text").value=ppFill(c.text,r);$("#ppc-subject").value=ppFill(c.subject,r)};
   document.querySelectorAll("[data-ppcopy]").forEach(b=>b.onclick=()=>copy(b.dataset.ppcopy==="phone"?digits(r.phone):String(r.email||"").trim()));
@@ -3737,6 +3753,88 @@ function ppCardWire(j){
       r.phone=res.phone;r.email=res.email;renderPipeline(j);toast("Saved")
     }catch(e){st.textContent="That didn't save. Try again.";$("#ppc-save").disabled=false}
   };
+}
+/* Contact log, status and notes on each lead (Dom asked Dec 1 2026; Alexandra said build it Dec 4 2026).
+   Texted / Emailed / Called saves the day picked (today unless changed). Every reach-out stays in the list, newest first. */
+let ppShowClosed=false;
+const PP_STATUSES=["Thinking about it","Not interested","Went another direction"];
+const PP_FOUND=["Phone call","Text","Instagram","Referral","Other"];
+const ppClosed=r=>/^(not interested|went another)/i.test(r&&r.status||"");
+const ppToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function ppLogHTML(r){
+  const log=r.log||[];
+  return '<div class="pp-sec"><p class="pp-sh">Contact Log</p>'+
+    '<div class="pp-logbtns">'+["Texted","Emailed","Called"].map(t=>'<button class="btn ghost" data-pplog="'+t+'">'+t+'</button>').join("")+'</div>'+
+    '<div class="row" style="align-items:center;gap:14px;flex-wrap:wrap"><label class="pp-chk">Day <input id="ppl-on" type="date" value="'+ppToday()+'" style="width:auto;height:auto;font:inherit;padding:4px 6px"></label>'+
+    '<label class="pp-chk"><input id="ppl-replied" type="checkbox"> She Wrote Back</label><span class="status" id="ppl-status"></span></div>'+
+    '<p class="hint" style="margin:0">Tap what you did. It saves the day above (today unless you change it).</p>'+
+    (log.length?'<ul class="pp-log">'+log.map(x=>'<li><b>'+esc(x.type)+'</b><input type="date" value="'+esc(x.on)+'" data-ppld="'+esc(x.id)+'" aria-label="Day">'+
+      '<label class="pp-chk"><input type="checkbox" data-pplr="'+esc(x.id)+'"'+(x.replied?' checked':'')+'> Wrote Back</label>'+
+      (x.by?'<span class="pp-by">'+esc(String(x.by).split(/\s+/)[0])+'</span>':'')+
+      '<button class="pp-x" data-pplx="'+esc(x.id)+'" aria-label="Delete this line">×</button></li>').join("")+'</ul>':'<p class="pp-none" style="margin:0">Nothing logged yet.</p>')+
+  '</div>'+
+  '<div class="pp-sec"><label class="f" style="margin:0">Status<select id="ppl-st"><option value="">Still a lead</option>'+PP_STATUSES.map(s=>'<option'+(r.status===s?' selected':'')+'>'+s+'</option>').join("")+'</select></label>'+
+    '<label class="f" style="margin:0">Notes<textarea id="ppl-notes" rows="3" placeholder="Still picking a venue, check back in January">'+esc(r.notes||"")+'</textarea></label>'+
+    '<div class="row" style="align-items:center;gap:8px"><button class="btn ghost" id="ppl-save">Save Status and Notes</button><span class="status" id="ppl-sstatus"></span></div></div>';
+}
+function ppLogWire(r,j){
+  const keep=()=>{const o=$("#ppl-on")?$("#ppl-on").value:"";renderPipeline(j);if(o&&$("#ppl-on"))$("#ppl-on").value=o};
+  document.querySelectorAll("[data-pplog]").forEach(b=>b.onclick=async()=>{
+    const st=$("#ppl-status");document.querySelectorAll("[data-pplog]").forEach(x=>x.disabled=true);st.textContent="Saving…";
+    try{const res=await api("logLead",{by:officeWho()||"Office",log:{bride:r.bride,type:b.dataset.pplog,on:$("#ppl-on").value,replied:$("#ppl-replied").checked}});
+      r.log=res.log||[];keep();toast(b.dataset.pplog+" saved")}
+    catch(e){st.textContent="That didn't save. Try again.";document.querySelectorAll("[data-pplog]").forEach(x=>x.disabled=false)}
+  });
+  const edit=async(data)=>{try{const res=await api("editLeadLog",{log:data});r.log=res.log||[];keep();toast("Saved")}catch(e){toast(e.message||"That didn't save. Try again.")}};
+  document.querySelectorAll("[data-ppld]").forEach(i=>i.onchange=()=>{if(i.value)edit({id:i.dataset.ppld,on:i.value})});
+  document.querySelectorAll("[data-pplr]").forEach(i=>i.onchange=()=>edit({id:i.dataset.pplr,replied:i.checked}));
+  document.querySelectorAll("[data-pplx]").forEach(b=>b.onclick=()=>{if(confirm("Delete this line from her log?"))edit({id:b.dataset.pplx,del:true})});
+  $("#ppl-save").onclick=async()=>{
+    const st=$("#ppl-sstatus");st.textContent="Saving…";$("#ppl-save").disabled=true;
+    try{const res=await api("setLeadStatus",{by:officeWho()||"Office",lead:{bride:r.bride,status:$("#ppl-st").value,notes:$("#ppl-notes").value}});
+      r.status=res.status;r.notes=res.notes;if(ppClosed(r))ppCard=null;keep();toast(ppClosed(r)?r.bride+" moved to Not Interested":"Saved")}
+    catch(e){st.textContent="That didn't save. Try again.";$("#ppl-save").disabled=false}
+  };
+}
+/* Add Lead: brides who called or texted and are only in her phone. Name plus a cell or an email is all it needs. */
+function ppAddOpen(){
+  const box=$("#pp-add"),pick=("contacts" in navigator)&&("ContactsManager" in window);
+  box.innerHTML='<div class="pp-card"><div class="pp-head"><b>Add a Lead</b><span>Name plus a cell or email is all you need</span></div>'+
+    '<div class="row" style="gap:8px;flex-wrap:wrap">'+(pick?'<button class="btn ghost small" id="ppa-pick">Pick From My Contacts</button>':'')+
+      '<label class="btn ghost small" style="cursor:pointer">Use a Contact Card<input id="ppa-vcf" type="file" accept=".vcf,text/vcard,text/x-vcard" hidden></label></div>'+
+    '<p class="hint" style="margin:0">On iPhone: open Contacts, tap her name, tap Share Contact, then Save to Files. Come back here and tap Use a Contact Card to fill in her info.</p>'+
+    '<label class="f" style="margin:0">Bride\'s Name<input id="ppa-name" autocomplete="off" autocapitalize="words"></label>'+
+    '<div class="row" style="gap:8px"><label class="f" style="flex:1 1 150px;margin:0">Cell<input id="ppa-phone" type="tel" inputmode="tel"></label>'+
+      '<label class="f" style="flex:1 1 200px;margin:0">Email<input id="ppa-email" type="email" inputmode="email" autocapitalize="off"></label></div>'+
+    '<div class="row" style="gap:8px"><label class="f" style="flex:1 1 150px;margin:0">Wedding Date<input id="ppa-date" type="date"></label>'+
+      '<label class="f" style="flex:1 1 200px;margin:0">Venue<input id="ppa-venue"></label></div>'+
+    '<label class="f" style="margin:0">How She Found Us<select id="ppa-found"><option value="">Pick one</option>'+PP_FOUND.map(x=>'<option>'+x+'</option>').join("")+'</select></label>'+
+    '<label class="f" style="margin:0">Notes<textarea id="ppa-notes" rows="3"></textarea></label>'+
+    '<div class="row" style="gap:8px;align-items:center"><button class="btn" id="ppa-save">Add to Pipeline</button><button class="btn ghost" id="ppa-cancel">Cancel</button><span class="status" id="ppa-status"></span></div></div>';
+  box.hidden=false;$("#ppa-name").focus();
+  const fill=(name,tel,mail)=>{if(name)$("#ppa-name").value=name;if(tel)$("#ppa-phone").value=tel;if(mail)$("#ppa-email").value=mail};
+  if(pick)$("#ppa-pick").onclick=async()=>{try{const c=(await navigator.contacts.select(["name","tel","email"],{multiple:false}))[0];if(c)fill((c.name||[])[0],(c.tel||[])[0],(c.email||[])[0])}catch(e){}};
+  $("#ppa-vcf").onchange=async e=>{const f=e.target.files[0];if(!f)return;const v=ppVcard(await f.text());fill(v.name,v.tel,v.email);if(!v.name&&!v.tel&&!v.email)toast("Couldn't read that card")};
+  $("#ppa-cancel").onclick=()=>{box.hidden=true};
+  $("#ppa-save").onclick=async()=>{
+    const st=$("#ppa-status"),name=$("#ppa-name").value.trim(),phone=$("#ppa-phone").value.trim(),email=$("#ppa-email").value.trim();
+    if(!name){st.textContent="Add her name.";return}
+    if(!phone&&!email){st.textContent="Add her cell or her email.";return}
+    $("#ppa-save").disabled=true;st.textContent="Saving…";
+    try{const res=await api("addLead",{by:officeWho()||"Office",lead:{bride:name,phone,email,date:$("#ppa-date").value,venue:$("#ppa-venue").value.trim(),found:$("#ppa-found").value,notes:$("#ppa-notes").value.trim()}});
+      box.hidden=true;toast((res.bride||name)+" added");await loadPipeline();
+      const i=ppRows.findIndex(x=>x.bride.toLowerCase()===String(res.bride||name).toLowerCase());if(i>=0){ppCard=i;renderPipeline(ppJ)}
+    }catch(e){st.textContent=e.message||"That didn't save. Try again.";$("#ppa-save").disabled=false}
+  };
+}
+function ppVcard(t){
+  t=String(t||"").replace(/\r?\n[ \t]/g,"");const out={};
+  t.split(/\r?\n/).forEach(l=>{const m=l.match(/^(?:item\d+\.)?([A-Z]+)[^:]*:(.*)$/i);if(!m)return;const k=m[1].toUpperCase(),v=m[2].replace(/\\,/g,",").replace(/\;/g,";").trim();
+    if(k==="FN"&&!out.name)out.name=v;
+    if(k==="N"&&!out.nn){const p=v.split(";");out.nn=[p[1],p[0]].filter(Boolean).join(" ")}
+    if(k==="TEL"&&!out.tel)out.tel=v;
+    if(k==="EMAIL"&&!out.email)out.email=v});
+  out.name=out.name||out.nn||"";return out;
 }
 /* ---------- extensions (office only, saved with the wedding) ---------- */
 const EXT_TEXT={type:"ext-type",color:"ext-color",length:"ext-length",pieces:"ext-pieces",shipName:"ext-sname",shipPhone:"ext-sphone",shipStreet:"ext-sstreet",shipStreet2:"ext-sstreet2",shipCity:"ext-scity",shipState:"ext-sstate",shipZip:"ext-szip",shipBy:"ext-shipby",labelCost:"ext-label",tracking:"ext-track"};
@@ -4055,24 +4153,31 @@ async function loadPipeline(){
   try{const j=await api("pipeline");ppRows=j.rows||[];renderPipeline(j)}
   catch(e){$("#pp-note").textContent="Couldn't load the pipeline. Try Refresh."}
 }
+let ppJ={};
 function renderPipeline(j){
-  const n=ppRows.length;
+  ppJ=j||{};
+  const n=ppRows.filter(r=>!ppClosed(r)).length;
   $("#pp-note").textContent=(n?n+" bride"+(n>1?"s":"")+" haven't paid yet":"Everyone in the pipeline has paid")+(j&&j.updated?" · HoneyBook list from "+shortDate(j.updated):" · say \"run bride follow-ups\" to Claude to load your HoneyBook leads");
   const t=$("#pp-table");
   if(!n){t.innerHTML='<tr><td><div class="empty-state">No unpaid brides right now.</div></td></tr>'}
   else{
-    t.innerHTML='<tr><th>Inquired</th><th>Bride</th><th>Wedding</th><th>Location</th><th>Stage</th><th>Next step</th><th></th></tr>'+ppRows.map((r,i)=>{
-      const row='<tr><td>'+esc(shortDate(r.inquired)||"–")+'</td><td><button class="pp-name" data-ppc="'+i+'" aria-expanded="'+(ppCard===i)+'"><b>'+esc(r.bride)+'</b></button></td><td>'+esc(shortDate(r.date)||"–")+'</td><td>'+esc(r.location)+'</td><td>'+esc(r.stage)+'</td><td style="white-space:normal;min-width:180px">'+esc(r.nextStep)+'</td><td><button class="btn ghost small" data-pp="'+i+'">Mark paid</button></td></tr>';
+    const open=ppRows.map((r,i)=>i).filter(i=>!ppClosed(ppRows[i])),shut=ppRows.map((r,i)=>i).filter(i=>ppClosed(ppRows[i]));
+    const order=open.concat(ppShowClosed?shut:[]);
+    t.innerHTML='<tr><th>Inquired</th><th>Bride</th><th>Contact Log</th><th>Wedding</th><th>Location</th><th>Stage</th><th>Next step</th><th></th></tr>'+order.map(i=>{const r=ppRows[i];
+      const sep=(ppShowClosed&&i===shut[0])?'<tr><td colspan="8" style="padding-top:22px"><p class="pp-sh">Not Interested ('+shut.length+')</p></td></tr>':'';
+      const last=(r.log||[])[0],lastTxt=last?esc(last.type)+' '+esc(shortDate(last.on)):'Log',subs=[last&&last.replied?'Wrote back':'',(r.log||[]).length>1?r.log.length+' times':''].filter(Boolean).join(' · ');
+      const row=sep+'<tr'+(ppClosed(r)?' class="pp-closed"':'')+'><td>'+esc(shortDate(r.inquired)||"–")+'</td><td><button class="pp-name" data-ppc="'+i+'" aria-expanded="'+(ppCard===i)+'"><b>'+esc(r.bride)+'</b></button></td><td><button class="pp-last" data-ppc="'+i+'">'+(last?'<b>'+lastTxt+'</b>':'<span style="color:var(--muted);border-bottom:1px dotted currentColor">Log</span>')+(subs?'<small>'+subs+'</small>':'')+'</button></td><td>'+esc(shortDate(r.date)||"–")+'</td><td>'+esc(r.location)+'</td><td>'+esc(r.stage)+(r.status?'<span class="pp-st">'+esc(r.status)+'</span>':'')+'</td><td style="white-space:normal;min-width:180px">'+esc(r.nextStep)+'</td><td><button class="btn ghost small" data-pp="'+i+'">Mark paid</button></td></tr>';
       if(ppCard===i)return row+ppCardHTML(r);
       if(ppOpen!==i)return row;
       const today=new Date().toISOString().slice(0,10);
-      return row+'<tr><td colspan="7"><div class="row" style="align-items:flex-end">'+
+      return row+'<tr><td colspan="8"><div class="row" style="align-items:flex-end">'+
         '<label class="f" style="flex:0 1 120px">Amount ($)<input id="pp-amt" inputmode="decimal" placeholder="600"></label>'+
         '<label class="f" style="flex:0 1 140px">How she paid<select id="pp-method"><option>Venmo</option><option>Zelle</option><option>Cash</option><option>Check</option><option>Card</option></select></label>'+
         '<label class="f" style="flex:0 1 160px">Paid on<input id="pp-on" type="date" value="'+today+'"></label>'+
         '<button class="btn" id="pp-save" style="flex:0 0 auto">Save as paid</button><button class="btn ghost" id="pp-cancel" style="flex:0 0 auto">Cancel</button>'+
         '<span class="status" id="pp-status"></span></div></td></tr>';
-    }).join("");
+    }).join("")+(shut.length?'<tr><td colspan="8"><button class="btn ghost small" id="pp-showclosed">'+(ppShowClosed?'Hide':'Show')+' Not Interested ('+shut.length+')</button></td></tr>':'');
+    const sc=$("#pp-showclosed");if(sc)sc.onclick=()=>{ppShowClosed=!ppShowClosed;renderPipeline(j)};
     t.querySelectorAll("[data-ppc]").forEach(b=>b.onclick=async()=>{const i=Number(b.dataset.ppc);ppOpen=null;ppCard=ppCard===i?null:i;let ok=tpItems.length>0;if(ppCard!==null&&!ok){try{const x=await api("templates");tpItems=x.templates||[];ok=Array.isArray(x.templates)}catch(e){}}renderPipeline(j);if(ppCard!==null&&ok)ppSeedTexts()});
     ppCardWire(j);
     t.querySelectorAll("[data-pp]").forEach(b=>b.onclick=()=>{ppCard=null;ppOpen=Number(b.dataset.pp);renderPipeline(j);const a=$("#pp-amt");if(a)a.focus()});
@@ -4136,6 +4241,7 @@ function renderPipeline(j){
   mt.innerHTML=m.length?'<tr><th>Bride</th><th>Wedding</th><th>Amount</th><th>How</th><th>Paid on</th><th>In HoneyBook</th></tr>'+m.map(x=>'<tr><td><b>'+esc(x.bride)+'</b></td><td>'+esc(shortDate(x.date)||"–")+'</td><td>$'+esc(x.amount)+'</td><td>'+esc(x.method)+'</td><td>'+esc(shortDate(x.paidOn))+'</td><td>'+(x.inHoneyBook?"Done "+esc(shortDate(x.inHoneyBook)||x.inHoneyBook):"Waiting")+'</td></tr>').join(""):'<tr><td><div class="empty-state">Nothing marked paid in the app yet.</div></td></tr>';
 }
 $("#pp-refresh").onclick=()=>{ppOpen=null;vmOpen=null;ppCard=null;loadPipeline()};
+$("#pp-addbtn").onclick=()=>{const b=$("#pp-add");if(!b.hidden){b.hidden=true;return}ppAddOpen()};
 /* Call Coach (Coach.gs): sales calls graded from Granola, for Alexandra and Dom */
 let ccData=null;
 async function loadCoach(){
