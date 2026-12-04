@@ -255,6 +255,21 @@ details.invg>summary h2{margin:0;flex:1;min-width:0;font-size:20px}
 details.invg>summary .invc{font-size:12.5px;white-space:nowrap}
 details.invg[open]>summary .tplus{transform:rotate(45deg)}
 details.invg>.sec2{padding-bottom:12px}
+/* Plus / minus folds (Alexandra, Dec 4 2026): + when closed, − when open. Prices groups and the Taffeta Calendar. */
+.pm{margin-left:auto;flex:none;width:30px;height:30px;border:1px solid var(--line);border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:var(--ink);font-family:var(--display);font-size:20px;line-height:1}
+.pm::before{content:'+'}
+details[open]>summary .pm::before,.tc-fold[aria-expanded="true"] .pm::before{content:'\2212'}
+.prgs{display:flex;flex-direction:column;gap:12px}
+details.prg{border-radius:6px;background:#fff;padding:0 18px}
+details.prg>summary{padding:16px 0}
+details.prg>summary h2{font-size:19px}
+details.prg>.sec2{padding-bottom:18px}
+details.prg.exg>.sec2{gap:12px}
+.tc-fold{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;min-height:44px}
+.tc-fold .tc-head{flex:1;min-width:0}
+.tc-fold .pm{margin-left:0}
+.tc-fold:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
+.tc-peek{margin:0;text-align:center;font-size:13.5px;text-wrap:balance}
 .ordv{padding:4px 0 10px;border-bottom:1px solid var(--line)}
 .ordv:last-child{border-bottom:0}
 .ordv>.lrow{border-bottom:0}
@@ -638,10 +653,10 @@ details.days summary::-webkit-details-marker{display:none}
 <script src="g/rx.js?v=129"></script>
 <script src="g/extq.js?v=2"></script>
 <script src="g/aftercare.js?v=13"></script>
-<script src="g/prices.js?v=13"></script>
+<script src="g/prices.js?v=14"></script>
 <script src="g/ordering.js?v=5"></script>
 <script src="g/bride-links.js?v=1"></script>
-<script src="g/tcal.js?v=2"></script>
+<script src="g/tcal.js?v=3"></script>
 <script src="g/inventory.js?v=9"></script>
 <script src="g/whattoorder.js?v=57"></script>
 <link rel="stylesheet" href="g/rx.css?v=9">
@@ -2618,7 +2633,9 @@ function staffTabs(){
   return t;
 }
 /* One menu instead of a row of tabs (Alexandra, Oct 2026). Sections are grouped; Customer cards holds RX card and Home care. */
-const NAV_GROUPS=[['Guest Requests',['greq']],['Appointments',['home','today','tomorrow','tip']],['Customer Cards',['rx','reg','ext','aft']],[MW_NAME,['mph']],['Goals',['growth','binder','cr']],
+/* Dec 4 2026 (Alexandra): Gratuity was hidden under Appointments. It's its own square now, right next to Appointments,
+   named "My Gratuity & Profile" like the Weddings app, holding Gratuity and My Profile. */
+const NAV_GROUPS=[['Guest Requests',['greq']],['Appointments',['home','today','tomorrow']],['My Gratuity & Profile',['tip','me']],['Customer Cards',['rx','reg','ext','aft']],[MW_NAME,['mph']],['Goals',['growth','binder','cr']],
   ['Salon & Spa',['prices','order','pk','inv','skin','cards','off']],['Taffeta',['guide','hb','fg']],['Send To Alex',['ask']],['Self Promotion',['promo']],['Marketing Proofs',['mkt']],['Bridal App',['wed']],['My Profile',['me']]];
 let NAV_OPEN=false;
 /* Disco ball = Home, Back arrow = the page before (Alexandra, Oct 15 2026). Each page change is a browser history step,
