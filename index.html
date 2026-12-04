@@ -2633,8 +2633,9 @@ function staffTabs(){
   return t;
 }
 /* One menu instead of a row of tabs (Alexandra, Oct 2026). Sections are grouped; Customer cards holds RX card and Home care. */
-/* Dec 4 2026 (Alexandra): Gratuity was hidden under Appointments. It's its own square now, right next to Appointments. */
-const NAV_GROUPS=[['Guest Requests',['greq']],['Appointments',['home','today','tomorrow']],['Gratuity',['tip']],['Customer Cards',['rx','reg','ext','aft']],[MW_NAME,['mph']],['Goals',['growth','binder','cr']],
+/* Dec 4 2026 (Alexandra): Gratuity was hidden under Appointments. It's its own square now, right next to Appointments,
+   named "My Gratuity & Profile" like the Weddings app, holding Gratuity and My Profile. */
+const NAV_GROUPS=[['Guest Requests',['greq']],['Appointments',['home','today','tomorrow']],['My Gratuity & Profile',['tip','me']],['Customer Cards',['rx','reg','ext','aft']],[MW_NAME,['mph']],['Goals',['growth','binder','cr']],
   ['Salon & Spa',['prices','order','pk','inv','skin','cards','off']],['Taffeta',['guide','hb','fg']],['Send To Alex',['ask']],['Self Promotion',['promo']],['Marketing Proofs',['mkt']],['Bridal App',['wed']],['My Profile',['me']]];
 let NAV_OPEN=false;
 /* Disco ball = Home, Back arrow = the page before (Alexandra, Oct 15 2026). Each page change is a browser history step,
