@@ -133,9 +133,13 @@ function mktSortAlbums_(s) {
   ].concat(s.albums.filter(a => !a.parent && !a.model).map(a => ({ id: a.id, name: a.name, about: mktRetailAbout_(a.name) })));
 }
 function mktRetailAbout_(name) {   // Dec 4 2026: helps auto-sort send retail bottles to the retail albums
-  return name === 'Salon Retail' ? 'retail hair care products for sale: shampoo, conditioner and styling product bottles, jars and tubes'
-    : name === 'Spa Retail' ? 'retail skin care products for sale: serums, creams, cleansers and masks in bottles and jars' : '';
+  return name === 'Salon Retail' ? 'real photos of retail hair care products for sale: shampoo, conditioner and styling product bottles, jars and tubes (not drawings)'
+    : name === 'Spa Retail' ? 'real photos of retail skin care products for sale: serums, creams, cleansers and masks in bottles and jars (not drawings)'
+    : name === 'Hand-Drawn Art' ? 'hand-drawn illustrations and sketches, not photos: drawn products and bottles, people, gifts, drinks, bows, a cat' : '';
 }
+// Hand-Drawn Art album (Alexandra, Dec 4 2026): the drawings she can pick with Change photo. Nothing is ever sorted out of it,
+// and the retail sort never moves a drawing of a bottle into Salon Retail or Spa Retail.
+function mktArtAlbum_(s, id) { const a = s.albums.find(x => x.id === id); return !!(a && a.name === 'Hand-Drawn Art'); }
 function mktSort_(d) {
   const key = mktSortKey_();
   if (!key) return { ok: false, error: 'nokey' };
@@ -143,7 +147,7 @@ function mktSort_(d) {
   const albums = mktSortAlbums_(s), ok = {};
   albums.forEach(a => { ok[a.id] = 1; });
   const list = (d.ids || []).slice(0, 12).map(id => s.photos.find(x => x.id === id))
-    .filter(p => p && p.kind !== 'video' && !p.sorted && ok[p.album]);
+    .filter(p => p && p.kind !== 'video' && !p.sorted && ok[p.album] && !mktArtAlbum_(s, p.album));
   const menu = albums.map(a => '- ' + a.id + ': ' + a.name + (a.about ? ' (' + a.about + ')' : '')).join('\n');
   const reqs = [], todo = [];
   list.forEach(p => {
@@ -207,7 +211,7 @@ function mktRetail_(d) {
   const R = mktRetailAlbums_(s), targets = {};
   Object.keys(R).forEach(k => { targets[R[k]] = 1; });
   if (!Object.keys(targets).length) return Object.assign(mktPublic_(s), { moves: [] });
-  const skip = id => { const a = s.albums.find(x => x.id === id); return id === 'bridal' || id === 'branding' || !!(a && (a.parent === 'bridal' || a.model || a.wid)); };
+  const skip = id => { const a = s.albums.find(x => x.id === id); return id === 'bridal' || id === 'branding' || !!(a && (a.parent === 'bridal' || a.model || a.wid || a.name === 'Hand-Drawn Art')); };
   const list = (d.ids || []).slice(0, 12).map(id => s.photos.find(x => x.id === id))
     .filter(p => p && !p.rsorted && !targets[p.album] && !skip(p.album));
   const reqs = [], todo = [];
@@ -229,7 +233,7 @@ function mktRetail_(d) {
           { type: 'text', text: 'This ' + (p.kind === 'video' ? 'is the cover picture of a video' : 'photo is') + ' from Taffeta, a hair salon and skin care spa. ' +
             'Is its main subject a retail product that guests can buy, like a bottle, jar, tube or box of shampoo, conditioner, hair styling product or skin care, ' +
             'shown on its own, held in a hand, on a shelf, or on a product sign? Professional hair color bottles used behind the chair, nail polish, ' +
-            'merch like sweatshirts, and people getting services do NOT count.\nkind: "salon" for hair care retail, "spa" for skin or body care retail, "none" otherwise. ' +
+            'merch like sweatshirts, people getting services, and drawings, sketches or illustrations do NOT count.\nkind: "salon" for hair care retail, "spa" for skin or body care retail, "none" otherwise. ' +
             'Set sure to true only if it is clearly a retail product photo.' }
         ] }]
       })
