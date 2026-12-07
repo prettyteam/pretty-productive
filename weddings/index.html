@@ -683,7 +683,10 @@ input,select,textarea{background:#fff;border-radius:0}
           <label id="qt-startWrap">Services start<input id="qt-start" type="time"></label>
           <label id="qt-finishWrap" hidden>Everyone done by<input id="qt-finish" type="time"></label>
           <label>Arrive early (min)<input id="qt-arrival" type="number" min="0" step="5"></label>
-          <p class="qt-note" id="qt-note">Change a time here. The timeline, team text, Schedule and Google Calendar all follow.</p>
+          <label>Hair (min each)<input id="qt-hair" type="number" min="15" step="5"></label>
+          <label>Makeup (min each)<input id="qt-mu" type="number" min="15" step="5"></label>
+          <label id="qt-bothWrap" hidden>Bride, one artist (min each)<input id="qt-both" type="number" min="15" step="5" placeholder="60"></label>
+          <p class="qt-note" id="qt-note">Change a time or how long each appointment takes. The timeline, team text, Schedule and Google Calendar all follow.</p>
         </div>
         <div id="txStep" class="card" hidden style="margin-bottom:12px"></div>
         <div id="moveHelp" class="movehelp" hidden><span id="moveHelpTxt" role="status"></span><button type="button" class="mvundo" id="moveUndo" hidden>Undo</button></div>
@@ -1852,10 +1855,10 @@ $("#mode-start").onclick=()=>setMode("start");$("#mode-tbd").onclick=()=>setMode
 function qtSync(){
   const m=S.mode||"start";
   $("#qt-mstart").setAttribute("aria-pressed",m==="start");$("#qt-mfinish").setAttribute("aria-pressed",m==="finish");$("#qt-mtbd").setAttribute("aria-pressed",m==="tbd");
-  $("#qt-startWrap").hidden=m!=="start";$("#qt-finishWrap").hidden=m!=="finish";
-  [["qt-start","start"],["qt-finish","finishBy"],["qt-arrival","arrival"]].forEach(([q,f])=>{const el=$("#"+q);if(document.activeElement!==el)el.value=S[f]??""});
+  $("#qt-startWrap").hidden=m!=="start";$("#qt-finishWrap").hidden=m!=="finish";$("#qt-bothWrap").hidden=!S.artists.some(a=>a.role==="both");
+  [["qt-start","start"],["qt-finish","finishBy"],["qt-arrival","arrival"],["qt-hair","hairSlot"],["qt-mu","muSlot"],["qt-both","bothSlot"]].forEach(([q,f])=>{const el=$("#"+q);if(document.activeElement!==el)el.value=S[f]??""});
 }
-[["qt-start","start"],["qt-finish","finishBy"],["qt-arrival","arrival"]].forEach(([q,f])=>$("#"+q).addEventListener("input",e=>{
+[["qt-start","start"],["qt-finish","finishBy"],["qt-arrival","arrival"],["qt-hair","hairSlot"],["qt-mu","muSlot"],["qt-both","bothSlot"]].forEach(([q,f])=>$("#"+q).addEventListener("input",e=>{
   const main=$("#"+f);main.value=e.target.value;main.dispatchEvent(new Event("input"))}));
 $("#qt-mstart").onclick=()=>setMode("start");$("#qt-mfinish").onclick=()=>setMode("finish");$("#qt-mtbd").onclick=()=>setMode("tbd");
 $("#addHair").onclick=()=>{S.artists.push({id:uid(),role:"hair",name:""});renderArtists();changed()};
