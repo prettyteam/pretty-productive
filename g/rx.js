@@ -9,7 +9,7 @@
 const RX_MQ='Masque: ', RX_MASQUES=['Cold Seaweed','LED Light Mask','Cryo Stick Therapy','Microdermabrasion','PIGM 400 Mask','MC 110 Booster','VIP O2 Booster','BR Booster'];
 /* Service prices: the median price for each service in the salon's own bookings, Oct 2026. */
 const RX_SVC={
-  hair:[['Female Haircut',75],['Male Haircut',45],['Haircut Leaving Wet',50],['Leave Wet (no haircut)',0],['Blow Dry',50],['Blowdry Plus',65],
+  hair:[['Female Haircut',75],['Male Haircut',45],['Haircut Leaving Wet',50],['Leave Wet (no haircut)',0],['Blow Dry',50],['Blowdry Plus',65],['Bouncy Blowout Box & Style',80],
     ['Single Process',65],['Shadow Root',60],['Glaze',45],['Additional Mix',25],['Face Frame/Spot Highlight',100],['Minimum Foil',85],
     ['Half Foil',150],['Full Foil',175],['Refresh Balayage',220],['Half Head Balayage',225],['Full Head Balayage',325],
     ['Base Lightener',55],['K18 Bond Protection',25],['Goldwell Leave-In Treatment',20],['Permanent Wave',100],['Formal Style',105],
@@ -411,7 +411,7 @@ function rxPair(P,b,pkg,lo,vars,ok,cap){
      haircut leaving wet with two Try Me bottles ($15); only then the packages with no cut. Everything else: fullest first. */
   const needCut=P.some((_,i)=>wet(i)), cut=i=>P[i].includes('Female Haircut');
   /* her inspo color comes first (Alexandra, Nov 13 2026): a cut-only package is the last resort, after every color choice */
-  const color=i=>P[i].some(n=>!/Haircut|Leave Wet|Blow ?Dry|Blowdry/i.test(n)), hasColor=P.some((_,i)=>color(i)), c=f=>hasColor?i=>color(i)&&f(i):f;
+  const color=i=>P[i].some(n=>!/Haircut|Leave Wet|Blow ?Dry|Blowdry|Blowout Box/i.test(n)), hasColor=P.some((_,i)=>color(i)), c=f=>hasColor?i=>color(i)&&f(i):f;
   const steps=needCut?[[c(i=>cut(i)||wet(i)),lo],[c(wet),RX_HC_TRY],[c(i=>!cut(i)&&!wet(i)),lo]]:[[()=>true,lo]];
   for(const [f,a] of steps) for(let i=0;i<P.length&&!o1;i++){if(!f(i))continue; const L=pkg(i,a,false); if(rxTotal(L)<=bb){o1=L;i1=i}}
   if(!o1) for(let i=0;i<P.length&&!o1;i++){const s=svc(i); if((!hasColor||color(i))&&s+RX_HC_MIN<=bb){o1=pkg(i,Math.floor((bb-s)/5)*5,false);i1=i}}
@@ -475,7 +475,7 @@ function rxGenerateHair(R,g){
   if(ms.includes('Single Process')&&today.includes('Glaze')&&!ms.includes('Glaze')) ms.push('Glaze');
   ms=ms.map(n=>n==='Leave Wet (no haircut)'||(!wantCut&&/^(Female Haircut|Haircut Leaving Wet)$/.test(n))?'Blow Dry':n);
   if(!wantCut) mt=mt.replace(/ and a trim\./,' and a blow dry.').replace(/ If you get your cut today[^]*$/,'');
-  if(!ms.some(n=>/Haircut|Blow ?dry|Blowdry/i.test(n))&&ms.some(n=>!/Female Haircut/.test(n))&&(!wantCut||g.p[0].includes('Female Haircut'))) ms.push('Blow Dry');
+  if(!ms.some(n=>/Haircut|Blow ?dry|Blowdry|Blowout Box/i.test(n))&&ms.some(n=>!/Female Haircut/.test(n))&&(!wantCut||g.p[0].includes('Female Haircut'))) ms.push('Blow Dry');
   ms=rxMergeSvc(ms);
   if(ms.includes('Blow Dry')) mt=mt.replace(/ If you get your cut today[^]*$/,' With a blow dry, and your cut every other visit.').replace(/^Roots only\. Add a cut every other visit\.$/,'Your color refresh and a blow dry. Add a cut every other visit.');
   return {opts:[{title:'Option 1',lines:o1},{title:'Option 2',lines:o2}],
