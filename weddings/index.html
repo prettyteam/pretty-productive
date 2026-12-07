@@ -4482,6 +4482,10 @@ async function liveRefresh(){
     else{const r=await api("jobs");jbJobs=r.jobs||[];jbLoaded=true;renderJobs();if(docId)renderAsked()}
   }catch(e){}
   if(pvLoaded&&(!$("#view-prev").hidden||!$("#view-pvs").hidden))loadPreviews(true);
+  /* the open wedding's photos refresh too (Dec 7 2026: the girls don't know to swipe the app closed),
+     and any picture that didn't load the first time gets another try */
+  Object.keys(wpThumbs).forEach(x=>{if(wpThumbs[x]===""){delete wpThumbs[x];delete wpAsked[x]}});
+  ["team","build"].forEach(k=>{const b=$("#wp-"+k);if(b&&!b.hidden&&b.dataset.w)wpLoad(b.dataset.w)});
   liveBusy=false;
 }
 setInterval(liveRefresh,90000);
@@ -4489,6 +4493,7 @@ document.addEventListener("visibilitychange",()=>{
   if(document.hidden){hiddenAt=Date.now();return}
   if(hiddenAt&&Date.now()-hiddenAt>20000)liveRefresh();
 });
+window.addEventListener("pageshow",e=>{if(e.persisted)liveRefresh()});   // a phone that brings back a saved copy of the page
 fillForm();
 (async()=>{
   if(!API){showSignIn("This app isn't connected to the office sheet yet.");$("#si-go").disabled=true;return}
