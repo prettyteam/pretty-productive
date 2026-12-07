@@ -86,6 +86,7 @@ body.tw-home header.top{display:none}
 .htoday button{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;background:#121212;color:#fff;border:1px solid #121212;outline:1px solid #fff;outline-offset:-6px;border-radius:0;padding:18px 16px;cursor:pointer;text-align:center;-webkit-tap-highlight-color:rgba(255,255,255,.1)}
 .htoday .lbl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#fff}
 .htoday b{font-family:"TaffetaJ",Georgia,serif;font-weight:400;font-size:24px;line-height:1.15;text-wrap:balance}
+.htoday button.pv{background:#fff;color:#121212;outline-color:#121212}.htoday button.pv .lbl{color:#121212}.htoday button.pv small{color:#6b6b6b}
 .htoday small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#d9d6d0}
 .hmenu{display:flex;flex-direction:column;gap:14px;margin-top:22px}
 .mhead{display:flex;align-items:center;justify-content:center;gap:12px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#121212}
@@ -2161,18 +2162,44 @@ function renderHome(){
    to your day's event so you don't have to go search for it". An artist's list holds only the weddings she's on, so any
    wedding dated today is hers: one button each, at the top of Home, opening it on My Weddings. Nothing shows on other days. */
 function localISO(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function todayWeds(){if(ROLE!=="artist")return [];const t=localISO(new Date());
+function todayWeds(day){if(!ROLE)return [];const t=day||localISO(new Date());
   return allWeddings.filter(w=>w.d.date===t).sort((a,b)=>(a.d.startMin==null?1e4:a.d.startMin)-(b.d.startMin==null?1e4:b.d.startMin))}
-function todayHTML(){const ws=todayWeds();if(!ws.length)return"";
-  return ws.map(w=>{const d=w.d,arrive=d.startMin!=null?fmt(d.startMin-(Number(d.arrival)||0)):"";
-    const when=d.mode==="tbd"?"Times TBD":arrive?"Arrive "+arrive:d.calTime?d.calTime:"";
-    const town=String(d.location||"").split(",").map(x=>x.trim()).filter(Boolean);
-    const sub=[when,town.length>1?town[town.length-2]:town[0]||""].filter(Boolean).join(" · ");
-    return '<button type="button" data-today="'+esc(w.id)+'"><span class="lbl">'+(ws.length>1?"Today’s Wedding":"Go To Today’s Wedding")+'</span><b>'+esc(d.bride||"Today’s Wedding")+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>'}).join("")}
+/* Day before too, and previews (Alexandra, Dec 7 2026): "have it on main screen the day before", "do this for the previews",
+   worded "Your preview tomorrow" / "Your previews tomorrow", same for weddings. */
+function tomorrowISO(){const d=new Date();d.setDate(d.getDate()+1);return localISO(d)}
+function pvMine(d){   // a preview on her wedding is hers unless the office picked who goes and she isn't one of them
+  if(!Array.isArray(d.previewWho)||!d.previewWho.length)return true;
+  const me=ME||{},em=String(me.email||"").toLowerCase();
+  return (d.artists||[]).some(a=>d.previewWho.includes(a.id)&&(a.uid===me.id||(em&&String(a.email||"").toLowerCase()===em)));
+}
+function dayPreviews(day){if(!ROLE)return [];
+  let items=[];try{items=pvsItems()}catch(e){return []}
+  return items.filter(i=>i.date===day&&(ROLE==="office"||!i.wid||pvMine((allWeddings.find(w=>w.id===i.wid)||{}).d||{})))
+    .sort((a,b)=>(toMin12(a.time))-(toMin12(b.time)))}
+function toMin12(t){const m=String(t||"").match(/(\d+):(\d+)\s*([AP]M)?/i);if(!m)return 1e4;let h=+m[1]%12;if(/p/i.test(m[3]||""))h+=12;return h*60+ +m[2]}
+function wedBtn(w,label){const d=w.d,arrive=d.startMin!=null?fmt(d.startMin-(Number(d.arrival)||0)):"";
+  const when=d.mode==="tbd"?"Times TBD":arrive?"Arrive "+arrive:d.calTime?d.calTime:"";
+  const town=String(d.location||"").split(",").map(x=>x.trim()).filter(Boolean);
+  const sub=[when,town.length>1?town[town.length-2]:town[0]||""].filter(Boolean).join(" · ");
+  return '<button type="button" data-today="'+esc(w.id)+'"><span class="lbl">'+label+'</span><b>'+esc(d.bride||"Wedding")+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>'}
+function pvBtn(i,label){const sub=[i.time,i.loc].filter(Boolean).join(" · ");
+  return '<button type="button" class="pv"'+(i.wid?' data-today="'+esc(i.wid)+'"':' data-pvk="'+esc(i.evKey||"")+'"')+'><span class="lbl">'+label+'</span><b>'+esc(i.bride||"Preview")+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>'}
+function todayHTML(){if(!ROLE)return"";
+  const t=localISO(new Date()),tm=tomorrowISO(),off=ROLE==="office";   // office (Alexandra, Dom) sees the whole team's (Dec 7 2026)
+  const wT=todayWeds(t),wM=todayWeds(tm),pT=dayPreviews(t),pM=dayPreviews(tm);
+  const L=(n,what,when)=>(off?"Your Team’s ":"Your ")+what+(n>1?"s ":" ")+when;
+  return wT.map(w=>wedBtn(w,off?L(wT.length,"Wedding","Today"):wT.length>1?"Today’s Wedding":"Go To Today’s Wedding")).join("")
+    +pT.map(i=>pvBtn(i,L(pT.length,"Preview","Today"))).join("")
+    +wM.map(w=>wedBtn(w,L(wM.length,"Wedding","Tomorrow"))).join("")
+    +pM.map(i=>pvBtn(i,L(pM.length,"Preview","Tomorrow"))).join("")}
 function todayPaint(){const b=$("#hToday");if(!b)return;const h=todayHTML();b.innerHTML=h;b.hidden=!h;todayWire()}
-function todayWire(){document.querySelectorAll("#hToday [data-today]").forEach(b=>b.onclick=()=>{
+function todayWire(){
+  if(ROLE&&!pvLoaded&&!pvLoading)loadPreviews();   // calendar previews she's invited to, for the buttons above
+  document.querySelectorAll("#hToday [data-today]").forEach(b=>b.onclick=()=>{
+  if(ROLE==="office"){pvsOpenWedding(b.dataset.today);return}
   teamSel=b.dataset.today;goTab("team");renderTeam();renderTeamSheet();
-  setTimeout(()=>{const t=$("#teamCal").firstChild?$("#teamCal"):$("#teamSheet");t.scrollIntoView({behavior:"smooth",block:"start"})},60)})}
+  setTimeout(()=>{const t=$("#teamCal").firstChild?$("#teamCal"):$("#teamSheet");t.scrollIntoView({behavior:"smooth",block:"start"})},60)});
+  document.querySelectorAll("#hToday [data-pvk]").forEach(b=>b.onclick=()=>pvsOpenPhotos(b.dataset.pvk))}
 /* Bridal Team Updates From The Admin Team (Alexandra, Nov 19 2026): Alexandra, Dominique or Cherish post from the office
    side; every artist sees them on Home with who sent it (the office phone's "Who's this?" name). Each shows 5 days, then
    moves to Past Updates. Server: weddings/TeamUpdates.js. */
@@ -3051,7 +3078,7 @@ const pvWhen=p=>{const d=pvDay(p);const day=d.toLocaleDateString(undefined,{week
 async function loadPreviews(force){
   if(!ROLE||pvLoading||(pvLoaded&&!force))return;
   pvLoading=true;
-  try{const j=await api("previews");previews=j.previews||[];const first=!pvLoaded;pvLoaded=true;renderPreviews();if(pvSel&&first)renderPreview();renderPvs()}
+  try{const j=await api("previews");previews=j.previews||[];const first=!pvLoaded;pvLoaded=true;renderPreviews();if(pvSel&&first)renderPreview();renderPvs();if(!$("#view-home").hidden)todayPaint()}
   catch(e){if(!pvLoaded)$("#pv-list").innerHTML='<div class="empty-state">Couldn\'t load previews. Refresh to try again.</div>'}
   finally{pvLoading=false}
 }
