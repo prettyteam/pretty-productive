@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merry Mail ✨</title>
+<meta property="og:title" content="Merry Mail ✨ Can I Send You A Christmas Card?">
+<meta property="og:description" content="Tap to share your names and mailing address with Alexandra.">
+<meta property="og:image" content="https://prettyteam.taffetadesign.com/xmas-cards/og.jpg">
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=La+Belle+Aurore&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#f2f1ec;--ink:#1f1a17;--cherry:#b3202c;--blush:#e9a6a4;--gap:22px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ivory);color:var(--ink);font-family:'Cormorant Garamond',Georgia,serif}
+.wrap{max-width:520px;margin:0 auto;padding:0 20px var(--gap);display:flex;flex-direction:column;gap:var(--gap)}
+.garland{display:block;mix-blend-mode:multiply;width:calc(100% + 40px);margin:0 -20px;height:auto}
+.top{display:grid;grid-template-columns:96px 1fr 96px;align-items:center;gap:8px}
+.top img{width:96px;height:auto}
+.top img.r{transform:scaleX(-1)}
+h1{margin:0;font-family:'Pinyon Script',cursive;font-weight:400;color:var(--cherry);font-size:58px;line-height:1.05;text-align:center}
+.lead{margin:0;text-align:center;font-family:'La Belle Aurore',cursive;font-size:22px;line-height:1.45}
+form{display:flex;flex-direction:column;gap:var(--gap);font-size:19px}
+.f{display:flex;flex-direction:column;gap:6px}
+label{font-weight:600}
+.hint{font-size:16px;opacity:.75;margin-top:-2px}
+input,select{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:3px solid var(--blush);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+button{font:inherit;font-weight:600;font-size:21px;padding:16px;border:0;border-radius:999px;background:var(--cherry);color:#fff;cursor:pointer}
+button:disabled{opacity:.55}
+.err{color:var(--cherry);text-align:center;margin:0;font-weight:600}
+.hidden{display:none!important}
+.thanks{text-align:center;font-size:21px;line-height:1.45}
+.thanks b{font-family:'Pinyon Script',cursive;font-weight:400;color:var(--cherry);font-size:48px;display:block;line-height:1.1;margin-bottom:8px}
+.foot{display:flex;justify-content:center;align-items:flex-end;gap:var(--gap)}
+.foot img{height:120px;width:auto}
+.sign{margin:0;text-align:center;font-family:'La Belle Aurore',cursive;font-size:20px}
+</style></head>
+<body>
+<img class="garland" src="../g/holiday/garland.gif" alt="" width="840" height="138">
+<div class="wrap">
+  <div class="top">
+    <img src="chandelier.png" alt="">
+    <h1>Merry<br>Mail</h1>
+    <img class="r" src="chandelier.png" alt="">
+  </div>
+  <p class="lead">I'd love to send you a Christmas card this year! Please share your names and mailing address below.</p>
+
+  <form id="f" novalidate>
+    <div class="f"><label for="fam">Family Name</label><div class="hint">Like "The Smith Family"</div><input id="fam" autocomplete="family-name" required></div>
+    <div class="f"><label for="names">First Names</label><div class="hint">Everyone in your home, like "Jen, Mike, Ava &amp; Leo"</div><input id="names" autocomplete="off" required></div>
+    <div class="f"><label for="street">Street Address</label><input id="street" autocomplete="address-line1" required></div>
+    <div class="f"><label for="apt">Apt Or Unit (Optional)</label><input id="apt" autocomplete="address-line2"></div>
+    <div class="f"><label for="city">City</label><input id="city" autocomplete="address-level2" required></div>
+    <div class="row">
+      <div class="f"><label for="state">State</label><input id="state" autocomplete="address-level1" maxlength="20" required></div>
+      <div class="f"><label for="zip">Zip Code</label><input id="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" required></div>
+    </div>
+    <p id="err" class="err hidden">Please fill in every box (Apt is optional).</p>
+    <button id="go">Send My Address</button>
+  </form>
+
+  <div id="thanks" class="thanks hidden"></div>
+
+  <div class="foot"><img src="cat.png" alt=""><img src="bubbly.png" alt=""></div>
+  <p class="sign">With love, Alexandra</p>
+</div>
+<script>
+const ENDPOINT="https://hooks.zapier.com/hooks/catch/25186094/CkWjiQDZiguLQcFf0/";
+const $=id=>document.getElementById(id);
+const tc=s=>s.trim().replace(/\s+/g,' ');
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const v={fam:tc($('fam').value),names:tc($('names').value),street:tc($('street').value),apt:tc($('apt').value),city:tc($('city').value),state:tc($('state').value),zip:tc($('zip').value)};
+  const need=['fam','names','street','city','state','zip'].filter(k=>!v[k]);
+  if(need.length){$('err').classList.remove('hidden');$(need[0]).focus();return}
+  $('err').classList.add('hidden');
+  const b=$('go');b.disabled=true;b.textContent='Sending…';
+  let ok=false;
+  try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',body:new URLSearchParams(v)});ok=true}catch(x){}
+  if(!ok){b.disabled=false;b.textContent='Send My Address';$('err').textContent="That didn't go through. Please try again.";$('err').classList.remove('hidden');return}
+  $('f').classList.add('hidden');document.querySelector('.lead').classList.add('hidden');
+  const t=$('thanks');t.classList.remove('hidden');
+  t.innerHTML='<b>Thank You!</b>Watch your mailbox this Christmas ✨';
+});
+</script>
+</body></html>
