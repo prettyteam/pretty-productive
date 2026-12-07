@@ -345,6 +345,13 @@
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-rhp-1207.jpg"
   },
   {
+   "id": "dvs-salon-g1",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-07T19:35:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-g1.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-g1.mp4"
+  },
+  {
    "id": "dvs-salon-2",
    "account": "taffetasalonandspa",
    "at": "2026-12-08T17:30:00-05:00",
@@ -955,15 +962,15 @@
   {
    "id": "nsalon-14",
    "account": "taffetasalonandspa",
-   "at": "2026-11-23T12:30:00-05:00",
-   "ok": false,
+   "at": "2026-12-07T19:30:00-05:00",
+   "ok": true,
    "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14-1.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14-2.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14-3.jpg"
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14r-1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14r-2.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14r-3.jpg"
    ],
-   "caption": "Your hands are in every holiday photo. 🤍\n\nLighting candles, opening gifts, holding the coffee, raising a glass. Emily keeps them soft and clean, or fun and festive, every Wednesday at Taffeta.\n\nWednesdays fill up fast in December. Book in the link in our bio.",
-   "tags": "#nails #holidaynails #gelnails #nudenails #manicure #nailsofinstagram #southjerseynails #njnails #taffetasalonandspa"
+   "caption": "Your hands are in every holiday photo. 🤍\n\nOpening gifts, holding the coffee, raising a glass. Our nail team keeps them soft and clean, or fun and festive.\n\nNails are now Tuesday through Friday. Genevieve is in Tuesday, Thursday and Friday, and Emily is in on Wednesday. December fills up fast, so book at the link in our bio and pick your nail service.",
+   "tags": "#HolidayNails #GelManicure #NailsOfInstagram #HammontonNails #TaffetaSalonAndSpa"
   },
   {
    "id": "nspa-13",
