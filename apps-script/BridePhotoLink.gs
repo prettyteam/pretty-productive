@@ -74,7 +74,7 @@ function bplCopy_(w, url) {
   const have = wedPhotoRows_(w.d.id);
   const room = Math.max(0, 60 - have.length);
   if (!files.length || !room) return 0;
-  const dest = wedFolder_(w, have);
+  const dest = bplFolder_(w, have);
   const sheet = wedPhotoSheet_();
   let n = 0;
   files.slice(0, room).forEach(x => {
@@ -86,4 +86,11 @@ function bplCopy_(w, url) {
     n++;
   });
   return n;
+}
+
+/** The wedding's own photo folder: the one its earlier photos went in, or a new one (same as adding inspo in the app). */
+function bplFolder_(w, rows) {
+  const fid = (rows.find(r => r.folder) || {}).folder || CacheService.getScriptCache().get('wedFolder:' + w.d.id);
+  if (fid) { try { return DriveApp.getFolderById(fid); } catch (_) {} }
+  return photoFolder_().createFolder('Wedding ' + (w.d.date || '') + ' ' + String(w.d.bride || 'Bride').replace(/[\/\\]/g, '-'));
 }
