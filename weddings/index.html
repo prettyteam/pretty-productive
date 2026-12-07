@@ -3488,7 +3488,7 @@ function pvsItems(){
   allWeddings.forEach(w=>{
     const d=w.d,evs=(byW[w.id]||[]).slice().sort((a,b)=>a.start<b.start?-1:1);
     const ev=evs[0];
-    const it={wid:w.id,bride:d.bride||"Untitled",wedDate:d.date||"",evKey:ev?ev.key:"",cal:false};
+    const it={wid:w.id,bride:d.bride||"Untitled",wedDate:d.date||"",evKey:ev?ev.key:"",cal:false,hc:d.finalHeadcount?"in":"no"};
     if(d.previewDate){
       it.date=d.previewDate;it.time=d.previewTime?fmt(toMin(d.previewTime)):"";
       it.loc=(d.previewLoc||"").trim()||"Taffeta Salon";it.who=pvsWho(d);
@@ -3527,6 +3527,8 @@ function renderPvs(){
   const row=(i,n)=>{
     let dt=null;if(i.date){const[y,m,dd]=i.date.split("-").map(Number);dt=new Date(y,m-1,dd)}
     const pills=[];if(!i.date)pills.push('<span class="pill nos">Not scheduled yet</span>');if(i.cal)pills.push('<span class="pill">From Google Calendar</span>');
+    /* headcount at a glance (Alexandra, Dec 7 2026): which brides still owe their final headcount */
+    if(i.wid&&i.wedDate>=today)pills.push(i.hc==="in"?'<span class="pill">Headcount in</span>':'<span class="pill nos">No headcount yet</span>');
     const acts=[];if(i.wid)acts.push('<button type="button" class="btn ghost small" data-w="'+esc(i.wid)+'">'+(office?"Open Timeline":"Open wedding")+'</button>');
     if(i.evKey)acts.push('<button type="button" class="btn ghost small" data-k="'+esc(i.evKey)+'">Photos &amp; notes</button>');
     return '<div class="wed pvs-row'+(n?' nos':'')+'"><div class="d">'+(dt?'<small>'+esc(dt.toLocaleDateString("en-US",{month:"short"}))+'</small><b>'+dt.getDate()+'</b><small>'+dt.getFullYear()+'</small>':'<small>Preview</small><b>–</b>')+'</div><div>'
