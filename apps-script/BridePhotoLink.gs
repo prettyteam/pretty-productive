@@ -1,13 +1,14 @@
 /**
  * Bride photo link -> her wedding in the app (Alexandra, Dec 7 2026).
  * The girls said they couldn't see inspo pics. Pics a bride sends on prettyteam.taffetadesign.com/bride-photos/
- * only went to Drive ("Taffeta Bride Photos"), never into the app. Now every 15 minutes this looks at the
+ * only went to Drive ("Taffeta Bride Photos"), never into the app. Now every hour (with the sheet sync) this looks at the
  * "Bride photos" tab, finds her wedding by name, and copies her pics onto it as "Inspiration from the bride".
  * If she isn't booked yet, it keeps trying until her wedding shows up in the app (up to 6 months).
  * Each pic is tagged with what it is (Hair, Skin, Loves, Doesn't love), so the girls know.
  * Copies, not moves: removing one in the app never touches the bride's own folder.
  *
- * Run installBridePhotoLink() once to start it. linkBridePhotos() can be run by hand any time.
+ * It runs from syncFromWeddingsSheet's hourly trigger (SheetSync.gs). installBridePhotoLink() would add its own
+ * 15-minute trigger instead; linkBridePhotos() can be run by hand any time.
  */
 const BPL_DONE_COL = 6;   // column F on "Bride photos": "In app"
 const BPL_TAGS = { 'Hair': 'Bride · Hair', 'Skin': 'Bride · Skin', 'Looks she loves': 'Bride · Loves', 'Looks she does not love': "Bride · Doesn't love" };
