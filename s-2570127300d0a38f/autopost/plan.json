@@ -352,6 +352,20 @@
    "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-g1.mp4"
   },
   {
+   "id": "dvs-salon-1",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-07T19:40:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-1.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-1.mp4"
+  },
+  {
+   "id": "dvs-salon-n1",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-07T19:45:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-n1.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-n1.mp4"
+  },
+  {
    "id": "dvs-salon-2",
    "account": "taffetasalonandspa",
    "at": "2026-12-08T17:30:00-05:00",
@@ -960,19 +974,6 @@
    "tags": "#HiPretty #RelatableMoments #HolidayParty #SundayReset #WomenSupportingWomen"
   },
   {
-   "id": "nsalon-14",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-07T19:30:00-05:00",
-   "ok": true,
-   "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14r-1.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14r-2.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14r-3.jpg"
-   ],
-   "caption": "Your hands are in every holiday photo. 🤍\n\nOpening gifts, holding the coffee, raising a glass. Our nail team keeps them soft and clean, or fun and festive.\n\nNails are now Tuesday through Friday. Genevieve is in Tuesday, Thursday and Friday, and Emily is in on Wednesday. December fills up fast, so book at the link in our bio and pick your nail service.",
-   "tags": "#HolidayNails #GelManicure #NailsOfInstagram #HammontonNails #TaffetaSalonAndSpa"
-  },
-  {
    "id": "nspa-13",
    "account": "spa.taffeta",
    "at": "2026-11-23T14:30:00-05:00",
@@ -1178,6 +1179,30 @@
    "tags": "#biologiquerecherche #taffetaspa #hammontonnj #southjerseyfacials #p50",
    "ok": true,
    "note": "Approved by Alexandra 12-06"
+  },
+  {
+   "id": "nsalon-14",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-07T19:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14r-1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14r-2.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14r-3.jpg"
+   ],
+   "caption": "Your hands are in every holiday photo. 🤍\n\nOpening gifts, holding the coffee, raising a glass. Our nail team keeps them soft and clean, or fun and festive.\n\nNails are now Tuesday through Friday. Genevieve is in Tuesday, Thursday and Friday, and Emily is in on Wednesday. December fills up fast, so book at the link in our bio and pick your nail service.",
+   "tags": "#HolidayNails #GelManicure #NailsOfInstagram #HammontonNails #TaffetaSalonAndSpa"
+  },
+  {
+   "id": "dhp-1",
+   "account": "hiprettybrand",
+   "at": "2026-12-07T19:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dhp-1-1.jpg"
+   ],
+   "caption": "Need a gift she’ll wear every single night?\n\nOur Hi Pretty Pajamas: naturally comfy, black or white, sizes S to XL, $40. The set we lived in all through our shoot day.\n\nShop at the link in bio.",
+   "tags": "#Pajamas #GiftsForHer #CozyGifts #ShopSmall #HiPretty"
   },
   {
    "id": "xwed-engaged",
