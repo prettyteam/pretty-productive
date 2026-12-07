@@ -23,7 +23,11 @@ function installSheetSync() {
   syncFromWeddingsSheet();
 }
 
-function syncFromWeddingsSheet() { return syncFromWeddingsSheet_(false); }
+function syncFromWeddingsSheet() {
+  const out = syncFromWeddingsSheet_(false);
+  try { linkBridePhotos(); } catch (e) { console.warn('bride photo link: ' + e); }   // bride photo link pics -> her wedding (Dec 7 2026)
+  return out;
+}
 
 function syncFromWeddingsSheet_(dryRun) {
   ensureSetup_();
