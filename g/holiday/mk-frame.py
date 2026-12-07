@@ -2,7 +2,7 @@ import math, sys
 from PIL import Image, ImageSequence
 W=int(sys.argv[2]) if len(sys.argv)>2 else 1200
 s=W/1200
-logo=Image.open(sys.argv[1]).convert('RGBA'); logo=logo.crop(logo.split()[3].getbbox())
+logo=Image.open(sys.argv[1]).convert('RGBA'); bb=logo.split()[3].getbbox(); logo=logo.crop(bb) if bb else logo
 out=sys.argv[3]
 gar=Image.open('/tmp/garland.gif'); frames=[f.convert('RGBA') for f in ImageSequence.Iterator(gar)]
 gh=int(frames[0].height*W/frames[0].width)
