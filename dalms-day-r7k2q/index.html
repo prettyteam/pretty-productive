@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DALMS Day</title>
+<meta property="og:title" content="It's DALMS Day! 🎄">
+<meta property="og:description" content="Saturday, December 26th. Tap to RSVP.">
+<meta property="og:image" content="https://prettyteam.taffetadesign.com/dalms-day-r7k2q/og.jpg">
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Playfair+Display:ital@1&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* DALMS Day RSVP (Alexandra, Dec 7 2026). Ivory + black, red script, gold. Posts to a private Zapier hook -> her RSVP sheet. */
+:root{--ivory:#f7f5ef;--ink:#111;--red:#b01e2f;--gold:#c9a24a}
+*{box-sizing:border-box;font-variant-ligatures:none}
+html,body{margin:0;background:var(--ivory);color:var(--ink);font-family:'Cormorant Garamond',Georgia,serif;font-weight:500}
+main{max-width:540px;margin:0 auto;padding:0 0 48px}
+.pic{display:block;width:100%;height:auto}
+.box{padding:8px 22px 0}
+h2{font-family:'Pinyon Script',cursive;color:var(--red);font-weight:400;font-size:46px;text-align:center;margin:18px 0 2px}
+.lead{text-align:center;font-size:20px;margin:0 0 18px}
+.q{font-size:20px;font-weight:600;margin:20px 0 10px;text-align:center}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;min-height:52px;padding:12px 10px;border:1px solid var(--ink);background:#fff;font-size:21px;font-family:inherit;border-radius:4px}
+.opt[aria-pressed="true"]{background:var(--ink);color:var(--ivory)}
+.opt.yes[aria-pressed="true"]{background:var(--red);border-color:var(--red)}
+.opt:focus-visible,#go:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+input{width:100%;font:inherit;font-size:18px;padding:12px;border:1px solid #999;border-radius:4px;background:#fff}
+#go{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;margin-top:22px;text-align:center;background:var(--ink);color:var(--ivory);font-size:18px;letter-spacing:.2em;padding:16px;border-radius:4px}
+#go[disabled]{opacity:.5}
+.err{color:var(--red);text-align:center;min-height:1.4em;margin:10px 0 0;font-size:18px}
+.thanks{text-align:center;font-size:22px;padding:24px 10px}
+.thanks b{display:block;font-family:'Pinyon Script',cursive;color:var(--red);font-weight:400;font-size:48px;margin-bottom:6px}
+.hidden{display:none}
+.small{text-align:center;font-size:16px;color:#555;margin-top:26px}
+</style></head>
+<body><main>
+<img class="pic" src="invite.gif" alt="DALMS Day invite. Saturday, December 26th, at my house. Pick any time that works for you. Come comfy and don't bring a thing!" width="1080" height="1350">
+<div class="box">
+<form id="f" novalidate>
+  <h2>Will you be there?</h2>
+  <p class="lead">Let Alex know below.</p>
+  <div class="q">Tap your name</div>
+  <div class="row" id="names"></div>
+  <div class="q">Are you coming?</div>
+  <div class="row">
+    <button type="button" class="opt yes" data-c="yes" aria-pressed="false">Yes! 🥂</button>
+    <button type="button" class="opt" data-c="no" aria-pressed="false">Can't make it</button>
+  </div>
+  <div class="q"><label for="note">What time works for you? <span style="font-weight:500">(optional)</span></label></div>
+  <input id="note" type="text" autocomplete="off" placeholder="like 2:00, or anytime">
+  <button id="go" type="submit">SEND MY RSVP</button>
+  <p class="err" id="err"></p>
+</form>
+<div id="thanks" class="thanks hidden"></div>
+<p class="small">Saturday, December 26th · at Alex's house</p>
+</div>
+</main>
+<script>
+{
+const ENDPOINT="https://hooks.zapier.com/hooks/catch/25186094/CLofwwbK31dzKL5DY/";
+const NAMES=atob("RG9uZWxsZXxMaXNhfE1lZ2FufFN0ZXBo").split("|");
+let name="",coming="";
+const box=document.getElementById("names");
+NAMES.forEach(n=>{const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=n;b.setAttribute("aria-pressed","false");
+ b.addEventListener("click",()=>{name=n;box.querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});box.appendChild(b);});
+document.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{coming=b.dataset.c;
+ document.querySelectorAll("[data-c]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));}));
+document.getElementById("f").addEventListener("submit",async e=>{e.preventDefault();
+ const err=document.getElementById("err");
+ if(!name){err.textContent="Tap your name first.";return}
+ if(!coming){err.textContent="Tap Yes or Can't make it.";return}
+ err.textContent="";
+ const g=document.getElementById("go");g.disabled=true;g.textContent="SENDING…";
+ const data={name,coming,note:document.getElementById("note").value.trim()};
+ try{await fetch(ENDPOINT,{method:"POST",mode:"no-cors",body:new URLSearchParams(data)});}catch(x){}
+ document.getElementById("f").classList.add("hidden");
+ const t=document.getElementById("thanks");t.classList.remove("hidden");
+ t.innerHTML="";const b=document.createElement("b");
+ if(coming==="yes"){b.textContent="Yay, "+name+"!";t.append(b,"See you on DALMS Day. Come comfy! ✨");}
+ else{b.textContent="We'll miss you!";t.append(b,"Thanks for letting Alex know.");}
+});
+}
+</script>
+</body></html>
