@@ -14,6 +14,90 @@
   var HOME = path === '/';
   var HOLIDAY_END = new Date(2027, 0, 2); // garland and tree come down Jan 2
   var HOLIDAY = new Date() < HOLIDAY_END;
+
+  // Gift Cards button on every page (12-07: guests could not find where to buy gift cards).
+  // Black button bottom right on computer, bottom center on phone. Links to our online gift card shop.
+  var GIFT='https://ppweb.prosoinc.com/?ac=16288#/giftcards';
+  function giftBtn(){
+    if(document.querySelector('.tm-gc'))return;
+    var st=document.createElement('style');
+    st.textContent='.tm-gc{position:fixed;z-index:2147483000;right:44px;bottom:28px;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 28px;background:#181818;color:#fff!important;font:14px/1 "Tenor Sans",Georgia,serif;letter-spacing:.14em;text-decoration:none!important;border:1px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.22);transition:background .25s,color .25s;-webkit-tap-highlight-color:transparent}'+
+      '.tm-gc:hover{background:#fff;color:#181818!important;border-color:#181818}'+
+      '.tm-gc svg{width:18px;height:18px;flex:none}'+
+      '@media (max-width:767px){.tm-gc{right:auto;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));height:46px;padding:0 24px;font-size:13px;white-space:nowrap}}'+
+      '@media print{.tm-gc{display:none}}'+
+      // phone menu open: hide the floating button and the garland so the menu is clear
+      'body:has(.shwt-canvas[class*=header] .mobile-view:not(.shwt-hidden)) :is(.tm-gc,.tm-gar,.tm-gs,.tm-bow){display:none!important}';
+    document.head.appendChild(st);
+    var a=document.createElement('a');a.className='tm-gc';a.href=GIFT;a.target='_blank';a.rel='noopener';
+    a.setAttribute('aria-label','Buy a Taffeta gift card online');
+    a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="8" width="18" height="13"/><path d="M3 12h18M12 8v13M12 8c-1.5-3-5-4-5.5-2S9 8 12 8zm0 0c1.5-3 5-4 5.5-2S15 8 12 8z"/></svg>GIFT CARDS';
+    document.body.appendChild(a);
+  }
+
+  // Gift Cards on the main top menu (12-07, her ask "put it on the main bar at the top ... for holidays").
+  // Computer: a copy of the SHOP menu word, placed just left of SALON & SPA with the same gap.
+  // Phone menu: added under PRETTY NEWS; BOOK NOW and the logo below move down one row.
+  function giftNav(){
+    if(document.querySelector('.tm-gcn'))return;
+    var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim().toUpperCase()};
+    var px=function(e,k){return parseFloat(getComputedStyle(e)[k])||0};
+    var tw=function(e){var r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};
+    var views=[];
+    [].slice.call(document.querySelectorAll('.shwt-canvas')).filter(function(c){return /\bheader/.test(c.className)}).forEach(function(c){
+      [].slice.call(c.querySelectorAll('.shwt-canvas-view')).forEach(function(v){
+        var items=[].slice.call(v.children).filter(function(e){return e.classList.contains('shwt-text')});
+        var find=function(t){return items.find(function(e){return txt(e)===t})};
+        var shop=find('SHOP'); if(!shop)return;
+        views.push({v:v,items:items,shop:shop,salon:find('SALON & SPA'),news:find('PRETTY NEWS'),mob:/mobile/.test(v.className)});
+      });
+    });
+    // Computer: measure once on the menu you can see, then use the same spot in every menu copy
+    var spot=null;
+    views.forEach(function(o){ if(spot||o.mob||!o.salon||!o.salon.getBoundingClientRect().width)return;
+      var nx=o.items.filter(function(e){return px(e,'left')>px(o.salon,'left')+5&&Math.abs(px(e,'top')-px(o.salon,'top'))<20&&e.getBoundingClientRect().width}).sort(function(x,y){return px(x,'left')-px(y,'left')})[0];
+      var sr=tw(o.salon),gap=nx?Math.max(28,tw(nx).left-sr.right):40;
+      var probe=o.shop.cloneNode(true);probe.style.cssText='position:absolute;visibility:hidden;width:auto;white-space:nowrap';probe.querySelectorAll('*').forEach(function(e){e.style.whiteSpace='nowrap';if(!e.children.length&&/shop/i.test(e.textContent))e.textContent='Gift Cards'});
+      o.v.appendChild(probe);var w=Math.ceil(tw(probe).width)+2;probe.remove();
+      var textLeft=px(o.salon,'left')+(sr.left-o.salon.getBoundingClientRect().left);
+      spot={left:Math.round(textLeft-gap-w),top:px(o.salon,'top'),w:w,moves:{}};
+      // Not enough room left of the menu (beside the logo)? Spread every menu word evenly from the logo to PRETTY NEWS.
+      var logo=[].slice.call(o.v.children).filter(function(e){return e.classList.contains('shwt-image-element')&&e.getBoundingClientRect().width}).sort(function(x,y){return x.getBoundingClientRect().left-y.getBoundingClientRect().left})[0];
+      var minX=logo?logo.getBoundingClientRect().right+28:0, giftX=sr.left-gap-w;
+      if(giftX<minX){
+        var row=o.items.filter(function(e){return Math.abs(px(e,'top')-px(o.salon,'top'))<20&&e.getBoundingClientRect().width&&!/BOOK NOW/.test(txt(e))}).sort(function(x,y){return tw(x).left-tw(y).left});
+        var right=tw(row[row.length-1]).right, tot=w, k;
+        row.forEach(function(e){tot+=tw(e).width});
+        var g2=(right-minX-tot)/row.length;
+        if(g2>=16){
+          var x=minX; spot.left=Math.round(px(o.salon,'left')+(x-o.salon.getBoundingClientRect().left)); x+=w+g2;
+          row.forEach(function(e){var r=tw(e),er=e.getBoundingClientRect();spot.moves[txt(e)]=Math.round(px(e,'left')+(x-r.left));x+=r.width+g2});
+        }
+      }
+    });
+    views.forEach(function(o){
+      var a=o.shop.cloneNode(true);a.classList.add('tm-gcn');
+      if(a.tagName==='A'){a.href=GIFT;a.target='_blank';a.rel='noopener'}
+      a.querySelectorAll('*').forEach(function(e){e.style.whiteSpace='nowrap';if(!e.children.length&&/shop/i.test(e.textContent))e.textContent='Gift Cards'});
+      a.setAttribute('aria-label','Buy a gift card online');a.style.whiteSpace='nowrap';
+      if(!o.mob){ if(!spot)return;
+        o.items.forEach(function(e){var m=spot.moves[txt(e)];if(m!=null&&Math.abs(px(e,'top')-spot.top)<20)e.style.left=m+'px'});
+        a.style.left=spot.left+'px';a.style.top=spot.top+'px';a.style.width=spot.w+'px'; o.v.appendChild(a); }
+      else if(o.news){
+        var nt=px(o.news,'top');
+        var prev=o.items.filter(function(e){return px(e,'top')<nt-5&&Math.abs(px(e,'left')-px(o.news,'left'))<10}).sort(function(x,y){return px(y,'top')-px(x,'top')})[0];
+        var step=prev?nt-px(prev,'top'):46; if(step<30||step>70)step=46;
+        [].slice.call(o.v.children).forEach(function(e){if(e!==o.news&&!e.classList.contains('shwt-bg')&&px(e,'top')>nt+5)e.style.top=(px(e,'top')+step)+'px'});
+        a.style.top=(nt+step)+'px';a.style.left=px(o.news,'left')+'px';
+        o.v.appendChild(a);
+        // the white menu background grows by one row so nothing spills onto the page
+        // (the menu is closed now, so measure it the first time it opens)
+        var grow=function(){if(o.v.__tmg||!o.v.getBoundingClientRect||getComputedStyle(o.v).display==='none')return;o.v.__tmg=1;
+          [].slice.call(o.v.children).forEach(function(e){if(e.classList.contains('shwt-shape')&&e.getBoundingClientRect().height>300){e.style.height=(e.getBoundingClientRect().height+step)+'px'}})};
+        grow(); if(!o.v.__tmg) new MutationObserver(function(m,ob){grow();if(o.v.__tmg)ob.disconnect()}).observe(o.v,{attributes:true,attributeFilter:['class','style']});
+      }
+    });
+  }
 var X = {
  home: function(IMG){
    var c=[].slice.call(document.querySelectorAll('.shwt-canvas')).find(function(c){return /PARISIAN/i.test(c.innerText)});
@@ -203,6 +287,8 @@ var X = {
     }catch(e){}
   }
   function safe(f){return function(){try{f()}catch(e){}}}
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', safe(giftBtn)); else safe(giftBtn)();
+  if(document.readyState==='complete') safe(giftNav)(); else addEventListener('load', safe(giftNav));
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', safe(core)); else safe(core)();
   if(document.readyState==='complete') safe(late)(); else addEventListener('load', safe(late));
 })();
