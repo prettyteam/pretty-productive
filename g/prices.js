@@ -11,7 +11,10 @@ const PR_MENU=[
     ['Babylight technique, per package','+$50']],'Packages include shadow root and gloss. Price varies with length and thickness.'],
   ['Hair treatments',[['Brazilian Blowout smoothing','$285+'],['Oribe Mirror Glass Shine','$35'],['Color Lock','$20'],['Goldwell leave-in treatment (backbar)','$20; $10–15 for half a bottle']]],
   ['Extensions',[['Tape-in extensions','Upon consultation'],['Invisible bead / hand-tied','Upon consultation'],['Extension removal','$75']]],
-  ['Styling',[['Wash & blow dry','$50+'],['Formal style','$105']]],
+  /* Bouncy Blowout Box & Style (Alexandra, Dec 7 2026): a bouncy blowout set in clips. She leaves with the clips in,
+     takes them out at home so the blowout lasts longer, and keeps the clips. Next time she brings her clips: Blow Dry Plus. */
+  ['Styling',[['Wash & blow dry','$50+'],['Bouncy Blowout Box & Style · NEW','$80'],['Formal style','$105']],
+    'Bouncy Blowout Box & Style: a bouncy blowout set in clips. She leaves with the clips in and takes them out at home, so her blowout lasts longer. The clips are hers to keep. When she comes back with her clips, book her a Blow Dry Plus.'],
   ['Makeup & lashes',[['Full face, traditional foundation','$85'],['Full face, airbrush foundation','$95'],['Just eyes (shadow & strip lash)','$70'],
     ['Individual false lashes','$25'],['Lash lift & tint','$125'],['Eyelash extensions','Upon consultation']]],
   ['Brows & waxing',[['Brow mapping & sculpt','$25'],['Maintenance brow sculpt','$25'],['Brow tint','$25'],['Brow lamination (with kit)','$85'],
