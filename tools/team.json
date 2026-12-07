@@ -174,7 +174,7 @@
     ]
   },
   "pk": {
-    "week": "Dec 3",
+    "week": "Dec 7",
     "groups": [
       {
         "name": "Hair Care",
@@ -189,11 +189,11 @@
           },
           {
             "name": "K18",
-            "title": "Holiday Gift Guide",
-            "blurb": "Match the gift to the guest: damaged hair, brassy blondes, scalp care or travel.",
-            "url": "https://www.k18hair.com/pages/haircare-holiday-gift-guide-2026",
+            "title": "Top K18 Mask FAQs",
+            "blurb": "Quick answers to what guests ask most: how often to use it, if it works on curls and aging hair, how to mask very damaged hair, and whether to skip conditioner.",
+            "url": "https://www.k18hair.com/blogs/consumer/the-top-k18-mask-faqs",
             "cta": "Read",
-            "week": "Nov 30"
+            "week": "Dec 7"
           },
           {
             "name": "Brazilian Blowout",
@@ -320,7 +320,8 @@
       "https://www.oribe.com/products/protect-and-texturize-travel-duo",
       "https://www.igkhair.com/products/never-miss-root-and-scalp-touch-up-spray",
       "https://aluram.com/products/aluram-golden-glow",
-      "https://www.becoolasacucumber.com/blogs/news/guide-to-ceramides"
+      "https://www.becoolasacucumber.com/blogs/news/guide-to-ceramides",
+      "https://www.k18hair.com/blogs/consumer/the-top-k18-mask-faqs"
     ],
     "newProducts": [
       {
