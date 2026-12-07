@@ -457,6 +457,18 @@
    "account": "taffetasalonandspa",
    "at": "2026-12-24T12:30:00-05:00",
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1224.jpg"
+  },
+  {
+   "id": "st-xaluram-spa-1209",
+   "account": "spa.taffeta",
+   "at": "2026-12-09T12:00:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-xaluram-spa-1209.jpg"
+  },
+  {
+   "id": "st-xaluram-salon-1209",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-09T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-xaluram-salon-1209.jpg"
   }
  ],
  "firstComments": [
@@ -1016,6 +1028,43 @@
    "tags": "#taffetabarberclub #hammontonnj #mensgrooming #holidayhaircut #southjersey",
    "ok": true,
    "note": "Approved by Alexandra 12-06"
+  },
+  {
+   "id": "xsalon-oribe",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-08T17:30:00-05:00",
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/xsalon-oribe-1.jpg"
+   ],
+   "caption": "Shopping for the friend who always has great hair? Give them the Oribe Protect and Texturize Travel Duo: Gold Lust Dry Heat Protection Spray and Dry Texturizing Spray in travel sizes.\n\n$42, gift-ready, at the front desk in Hammonton.",
+   "tags": "#oribe #oribehair #holidaygifts #hammontonsalon #taffetasalonandspa",
+   "ok": true,
+   "note": "Approved by Alexandra 12-06 (photos from brand sites 12-07)"
+  },
+  {
+   "id": "xspa-sv",
+   "account": "spa.taffeta",
+   "at": "2026-12-09T12:00:00-05:00",
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/xspa-sv-1.jpg"
+   ],
+   "caption": "Still breaking out in your 30s, 40s or later? You're not doing anything wrong. Adult skin can break out too.\n\nMeet Sérum Vivant from Biologique Recherche, a serum made for blemish-prone adult skin. Now on our shelf in Hammonton.\n\n0.3 oz $85 | 1 oz $195. Ask us at your next facial or call (609) 383-5504.",
+   "tags": "#biologiquerecherche #serumvivant #taffetaspa #hammontonnj #southjerseyfacials",
+   "ok": true,
+   "note": "Approved by Alexandra 12-06 (photos from brand sites 12-07)"
+  },
+  {
+   "id": "xsalon-ehp",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-13T17:30:00-05:00",
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/xsalon-ehp-1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/xsalon-ehp-2.jpg"
+   ],
+   "caption": "Still brushing your extensions with your old brush? That's the fastest way to snag them.\n\nExtensions need a brush made for them. We now carry two from EHP (Easihair Pro):\nMetal Tip Extension Brush, $45, for daily brushing and styling.\nWet/Dry Detangling Brush, $30, for after the shower.\n\nPick one up at your next visit or call (609) 383-5504.",
+   "tags": "#hairextensions #tapeinextensions #extensioncare #hammontonsalon #taffetasalonandspa",
+   "ok": true,
+   "note": "Approved by Alexandra 12-06 (photos from brand sites 12-07)"
   }
  ],
  "reels": [
