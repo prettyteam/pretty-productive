@@ -4491,7 +4491,7 @@ async function liveRefresh(){
 setInterval(liveRefresh,90000);
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden){hiddenAt=Date.now();return}
-  if(hiddenAt&&Date.now()-hiddenAt>20000)liveRefresh();
+  if(hiddenAt)liveRefresh();   // every time they come back to the app, it catches up on its own (Alexandra, Dec 7 2026)
 });
 window.addEventListener("pageshow",e=>{if(e.persisted)liveRefresh()});   // a phone that brings back a saved copy of the page
 fillForm();
