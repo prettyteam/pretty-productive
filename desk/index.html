@@ -188,6 +188,21 @@ body.dk-home .head{display:none}
 .whois select{width:100%;padding:12px;font:inherit;font-size:16px;border:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink)}
 .hgig{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:14px 8px 4px}
 .hgig .lbl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#121212}
+.htodo{margin:20px auto 4px;max-width:560px;width:100%;box-sizing:border-box;border:1px solid #2b2a28;outline:1px solid #2b2a28;outline-offset:-6px;background:#fff;padding:22px 22px 18px;display:flex;flex-direction:column;gap:14px;text-align:left}
+.htodo .mhead{font-size:12px}
+.htbig{display:flex;flex-direction:column;align-items:center;gap:2px}
+.htbig b{font-family:var(--serif,"Lora"),Georgia,serif;font-weight:400;font-size:64px;line-height:1;color:#121212}
+.htbig span{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#121212}
+.htg h3{margin:4px 0 4px;font-family:var(--serif,"Lora"),Georgia,serif;font-weight:400;font-size:24px;line-height:1.2;color:#121212;text-align:center}
+.htg>p{margin:0 0 10px;font-size:14.5px;color:#555250;text-align:center}
+.htodo .todo{border-radius:0;border-color:#2b2a28}
+.htodo .td{padding:15px 0}.htodo .td .bx{width:28px;height:28px}
+.htodo .td b{font-size:19px;line-height:1.3}.htodo .td small{font-size:14.5px;line-height:1.4;display:block;margin-top:2px}
+.htn{display:block;margin-top:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#555250;text-align:center}
+.htold{display:flex;flex-direction:column;border:1px solid #2b2a28}
+.htold button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 14px;border-top:1px solid #e2ded5;font-size:16px;color:#121212}
+.htold button:first-child{border-top:0}.htold button b{flex:none;font-weight:400;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.htall{all:unset;cursor:pointer;align-self:center;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#121212;border-bottom:1px solid #121212;padding:4px 2px}
 .cfirst{margin:18px auto 0;max-width:440px;width:100%;box-sizing:border-box;border:1px solid #2b2a28;outline:1px solid #2b2a28;outline-offset:-5px;background:#fff;padding:16px 18px;display:flex;flex-direction:column;gap:8px;text-align:left}
 .cfirst p{margin:0;font-size:14px;color:#555250;text-align:center}
 .cfirst .cfl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin-top:6px}
@@ -599,6 +614,7 @@ function deskHome(){
   else h+=`<div class="hhi"><span>Hello,</span>${NAME_PICS.includes(k)?`<img class="hnamepic" src="../g/names/${k}.png" alt="${esc(first)}">`:`<span class="hname">${esc(first)}</span>`}</div>
     <div class="hlinks"><button type="button" class="hphoto" id="hPhoto">${ph?'Change photo':'Add your photo'}</button><button type="button" class="hphoto" id="hWho">Not ${esc(first)}?</button></div>`;
   h+=`<div class="hgig"><span class="lbl">${esc(today)}</span><p>${esc(window.dayJoke?dayJoke('service'):'')}</p></div>`;
+  h+=todoHome();
   h+=consultHome();
   h+=`<div class="hmenu"><div class="mhead">Menu</div><div class="cgrid">`;
   DESK_GROUPS.forEach(([g,keys],i)=>{const c=keys.reduce((a,x)=>a+deskCount(x),0);
@@ -617,7 +633,7 @@ function deskHome(){
   {const cr=$('#hCrest');if(cr&&store.get('desk-who'))cr.setAttribute('data-drop-for','hFile')}
   box.querySelectorAll('.cgrid>button[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g,keys=DESK_GROUPS.find(x=>x[0]===g)[1];
     if(keys.length===1)deskGo(keys[0]);else{HOME_OPEN=HOME_OPEN===g?'':g;deskHome();if(HOME_OPEN)setTimeout(()=>{const p=box.querySelector('.hpages');if(p)p.scrollIntoView({behavior:'smooth',block:'center'})},30)}});
-  box.querySelectorAll('.hpages button').forEach(b=>b.onclick=()=>deskGo(b.dataset.p));
+  box.querySelectorAll('.hpages button,.htodo [data-p]').forEach(b=>b.onclick=()=>deskGo(b.dataset.p));
 }
 
 let RSIG='';
@@ -738,6 +754,21 @@ async function loadConsult(){
     if(area==='H')render();
   }catch(e){}
 }
+/* Dec 7 2026 (Alexandra: "can that be big on main screen so they see it?"): the To Do list sits big at the top of the
+   homepage. Lists added today show every open line, with the same tap-to-finish circle as the To Do page.
+   Older lists still open show as one line each with how many are left; tapping one opens the full To Do page. */
+function todoHome(){
+  const all=(data.todo||[]), d0=new Date();d0.setHours(0,0,0,0);
+  const groups=[];all.forEach(r=>{const n=r.group||r.task;let g=groups.find(x=>x.name===n);if(!g)groups.push(g={name:n,task:r.task,items:[],newest:0});g.items.push(r);g.newest=Math.max(g.newest,Number(r.at)||0)});
+  const live=groups.filter(g=>g.items.some(r=>st(r)!=='Done'));
+  if(!live.length)return '';
+  const today=live.filter(g=>g.newest>=d0.getTime()), older=live.filter(g=>!today.includes(g)).sort((a,b)=>b.newest-a.newest);
+  const left=live.reduce((a,g)=>a+g.items.filter(r=>st(r)!=='Done').length,0);
+  let h=`<div class="htodo"><div class="mhead">To Do Today</div><div class="htbig"><b>${left}</b><span>${left===1?'Task':'Tasks'} Left</span></div>`;
+  today.forEach(g=>{const open=g.items.filter(r=>st(r)!=='Done'), dn=g.items.length-open.length;
+    h+=`<div class="htg"><h3>${esc(g.name)}</h3>${g.task&&g.task!==g.name?`<p>${esc(g.task)}</p>`:''}<div class="todo">${open.map(tdItem(g)).join('')}</div><span class="htn">${dn} of ${g.items.length} done</span></div>`});
+  if(older.length)h+=`<div class="htg"><h3>${today.length?'Still Open From Before':'Open Lists'}</h3><div class="htold">${older.map(g=>{const n=g.items.filter(r=>st(r)!=='Done').length;return `<button type="button" data-p="T|C"><span>${esc(g.name)}</span><b>${n} left</b></button>`}).join('')}</div></div>`;
+  return h+`<button type="button" class="htall" data-p="T|C">Open the Full To Do List</button></div>`}
 function consultHome(){
   const c=CONSULT; if(!c)return '';
   const now=new Date(), ymd=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
@@ -875,7 +906,7 @@ function demo(){const n=Date.now(),m=60000;return{concierge:[
  consult:[
  {row:3,at:n-12*m,first:'Sophia',last:'Reyes',phone:'(609) 555-0142',email:'sophia@example.com',hair:'Big color change, Extensions',skin:'',story:"Hair: Box dye about a year ago, want a soft lived-in blonde I don't have to touch up every 6 weeks.",sameBudget:'Yes',budget:'300',reach:'Text',photoNow:'#',photoGoal:'#',status:'New'},
  {row:2,at:n-62*m,first:'Lauren',last:'Kim',phone:'(609) 555-0198',email:'',hair:'',skin:'Signature facial, Brows',story:'Skin: Dry patches and redness, using retinol at night. Sensitive to fragrance.',sameBudget:'',budget:'',reach:'Call',photoNow:'',photoGoal:'',status:'New'}],
- todo:[['Sample Guest A','Sep 18'],['Sample Guest B','Sep 1'],['Sample Guest C','Sep 16'],['Sample Guest D','Sep 24']].map((x,i)=>({row:i+2,at:n-90*m,task:'September first-time guests with no address in Paired Plus. Text them the profile form or ask at check-in, add it in Paired Plus, then tap the circle.',guest:x[0],detail:'First visit '+x[1]+' · needs a mailing address',group:'Addresses for thank-you cards',status:i===1?'Done':'Open',address:''})),
+ todo:[['Count the Shades EQ Shelf (Rose)','Count every Shades EQ bottle in the color room before color is ordered. The Salon Centric Dec 1 order only listed some shades.'],['Recount P50 Pigm400 8.4 oz','Paired Plus shows a negative count. Count the shelf, then fix it in Paired Plus (Inventory Adjustments).'],['Recount Prairie Rose Face Balm','Paired Plus shows a negative count. Count the shelf, then fix it in Paired Plus (Inventory Adjustments).'],['Count the 173 Retail Items Not Counted Yet','Count them on the Inventory page (On Retail Shelf list at the top).']].map((x,i)=>({row:40+i,at:n-20*m,task:"Today's inventory jobs. Do each one, then tap the circle.",guest:x[0],detail:x[1],group:'Inventory · Today',status:'Open'})).concat([['Sample Guest A','Sep 18'],['Sample Guest B','Sep 1'],['Sample Guest C','Sep 16'],['Sample Guest D','Sep 24']].map((x,i)=>({row:i+2,at:n-3*864e5,task:'September first-time guests with no address in Paired Plus. Text them the profile form or ask at check-in, add it in Paired Plus, then tap the circle.',guest:x[0],detail:'First visit '+x[1]+' · needs a mailing address',group:'Addresses for thank-you cards',status:i===1?'Done':'Open',address:''}))),
  rx:[{row:4,id:'d1',at:n-3*m,artist:'Alexandra',guest:'Diana',kind:'Hair',day:new Date().toISOString().slice(0,10),budget:300,totals:[265,375],next:'4–6 weeks',desk:'New'},
   {row:3,id:'d2',at:n-30*m,artist:'Joanna',guest:'Cora',kind:'Hair',day:new Date().toISOString().slice(0,10),budget:250,totals:[240,310],next:'8–10 weeks',desk:'Opened'}],
  regimen:[{row:2,at:n-6*m,artist:'Carolyn',guest:'Jessica Smith',kind:'Skincare',summary:'Lait VIP O2, Lotion P50W, Sérum Biosensible, Crème Hydravits, Masque VIP O2',
