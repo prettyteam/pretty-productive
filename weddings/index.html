@@ -260,6 +260,13 @@ display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
 .seg button{border:0;background:transparent;color:var(--ink);font:500 12px var(--sans);padding:6px 10px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+/* Times right on the wedding page (Alexandra, Dec 7 2026): change the timing above the timeline, no scrolling to the Timing box */
+.qt{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;border:1px solid var(--ink);background:#fff;padding:10px 12px;margin:0 0 12px}
+.qt .qt-h{flex:1 0 100%;font:300 italic 15px var(--serif,Georgia,serif);margin:0}
+.qt label{display:flex;flex-direction:column;gap:3px;font:500 10px var(--sans);letter-spacing:.1em;text-transform:uppercase}
+.qt input{font:400 14px var(--sans);border:0;border-bottom:1px solid var(--ink);padding:3px 0;background:transparent;width:118px}
+.qt input[type=number]{width:70px}
+.qt .qt-note{flex:1 0 100%;font-size:12px;color:var(--muted);margin:0}
 .toolbar .row{flex:0 1 auto}
 .paperwrap{overflow-x:auto;background:var(--soft);padding:28px}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -665,6 +672,18 @@ input,select,textarea{background:#fff;border-radius:0}
               <button class="btn ghost" id="saveImg">Save image</button>
             </div></details>
           </div>
+        </div>
+        <div class="qt" id="qt" role="group" aria-label="Wedding times">
+          <p class="qt-h">Times</p>
+          <div class="seg" role="group" aria-label="Plan from">
+            <button type="button" id="qt-mstart" aria-pressed="true">Start</button>
+            <button type="button" id="qt-mfinish" aria-pressed="false">End</button>
+            <button type="button" id="qt-mtbd" aria-pressed="false">TBD</button>
+          </div>
+          <label id="qt-startWrap">Services start<input id="qt-start" type="time"></label>
+          <label id="qt-finishWrap" hidden>Everyone done by<input id="qt-finish" type="time"></label>
+          <label>Arrive early (min)<input id="qt-arrival" type="number" min="0" step="5"></label>
+          <p class="qt-note" id="qt-note">Change a time here. The timeline, team text, Schedule and Google Calendar all follow.</p>
         </div>
         <div id="txStep" class="card" hidden style="margin-bottom:12px"></div>
         <div id="moveHelp" class="movehelp" hidden><span id="moveHelpTxt" role="status"></span><button type="button" class="mvundo" id="moveUndo" hidden>Undo</button></div>
@@ -1744,7 +1763,7 @@ function renderPeople(){
 }
 function renderSheet(){
   const {html,plan}=sheetHTML(S,version,true);
-  $("#sheet").innerHTML=html;renderConfirm();
+  $("#sheet").innerHTML=html;renderConfirm();qtSync();
   $("#sheet").classList.toggle("moving",moveOn);
   $("#moveMode").textContent=moveOn?"Done Moving":"Move People";$("#moveMode").setAttribute("aria-pressed",moveOn);
   if(S.movesSig!==moveSig(S)&&S.movesStash&&S.movesStash[moveSig(S)])parkMoves(S,moveSig(S));
@@ -1828,6 +1847,17 @@ $("#moveReset").onclick=()=>{S.moves=[];delete S.movesSig;movePick=null;changed(
 FIELDS.forEach(f=>{const el=$("#"+f);el.addEventListener("input",()=>{S[f]=el.type==="number"?Number(el.value):el.value;changed()})});
 function setMode(m,fire=true){S.mode=m;$("#mode-start").setAttribute("aria-pressed",m==="start");$("#mode-finish").setAttribute("aria-pressed",m==="finish");$("#mode-tbd").setAttribute("aria-pressed",m==="tbd");$("#startWrap").hidden=m!=="start";$("#finishWrap").hidden=m!=="finish";if(fire)changed()}
 $("#mode-start").onclick=()=>setMode("start");$("#mode-tbd").onclick=()=>setMode("tbd");$("#mode-finish").onclick=()=>setMode("finish");
+/* Times strip on top of the wedding's timeline (Alexandra, Dec 7 2026: "edit it right in her wedding project"). It writes into
+   the Timing box's own fields, so both stay the same and everything that follows the Timing box follows this too. */
+function qtSync(){
+  const m=S.mode||"start";
+  $("#qt-mstart").setAttribute("aria-pressed",m==="start");$("#qt-mfinish").setAttribute("aria-pressed",m==="finish");$("#qt-mtbd").setAttribute("aria-pressed",m==="tbd");
+  $("#qt-startWrap").hidden=m!=="start";$("#qt-finishWrap").hidden=m!=="finish";
+  [["qt-start","start"],["qt-finish","finishBy"],["qt-arrival","arrival"]].forEach(([q,f])=>{const el=$("#"+q);if(document.activeElement!==el)el.value=S[f]??""});
+}
+[["qt-start","start"],["qt-finish","finishBy"],["qt-arrival","arrival"]].forEach(([q,f])=>$("#"+q).addEventListener("input",e=>{
+  const main=$("#"+f);main.value=e.target.value;main.dispatchEvent(new Event("input"))}));
+$("#qt-mstart").onclick=()=>setMode("start");$("#qt-mfinish").onclick=()=>setMode("finish");$("#qt-mtbd").onclick=()=>setMode("tbd");
 $("#addHair").onclick=()=>{S.artists.push({id:uid(),role:"hair",name:""});renderArtists();changed()};
 $("#addMu").onclick=()=>{S.artists.push({id:uid(),role:"mu",name:""});renderArtists();changed()};
 $("#addBoth").onclick=()=>{S.artists.push({id:uid(),role:"both",name:""});renderArtists();changed()};
@@ -1949,14 +1979,35 @@ function confirmOf(s){
   L.push("Please let us know before the wedding day if you have any questions, concerns, or conflicts with the timeline.","Thank you, team! Have an amazing wedding day! ✨");
   return L.join("\n");
 }
+/* The TIMELINE lines of the team message. When the office has typed in the message, a time change still rewrites just these
+   lines and keeps the rest of her words (Alexandra, Dec 7 2026: the words in the team box must follow the timeline). */
+function cfTimeLines(s){
+  if(s.mode==="tbd")return ["Times are TBD. We'll send the final times as soon as the bride confirms."];
+  const plan=build(s),arr=Number(s.arrival)||0,arrive=plan.start-arr;
+  const L=["Arrival: "+(arr>=15?ampm(arrive)+" - "+ampm(arrive+15):ampm(arrive)),"Start time: "+ampm(plan.start),"Must be finished by: "+ampm(plan.end)];
+  if(s.touchups)L.push("Touch-ups before leaving: "+s.touchups);
+  return L;
+}
+function cfPatch(text,s){
+  const want=cfTimeLines(s),lines=String(text).split("\n");
+  const isT=l=>/^\s*(Arrival:|Start time:|Must be finished by:|Touch-ups before leaving:|Times are TBD)/i.test(l);
+  const at=lines.findIndex(isT);
+  if(at<0){const h=lines.findIndex(l=>/⏰/u.test(l));if(h<0)return text;lines.splice(h+1,0,...want);return lines.join("\n")}
+  const rest=lines.filter((l,i)=>i<at||!isT(l));
+  rest.splice(at,0,...want);
+  return rest.join("\n");
+}
 function renderConfirm(){
   const t=$("#cf-text");if(!t||document.activeElement===t)return;
+  if(S.confirmEdited&&S.confirmText!=null){const k=cfTimeLines(S).join("|");
+    if(S.confirmTimes==null)S.confirmTimes=k;
+    else if(S.confirmTimes!==k){S.confirmText=cfPatch(S.confirmText,S);S.confirmTimes=k}}
   t.value=S.confirmEdited&&S.confirmText!=null?S.confirmText:confirmOf(S);
   $("#cf-status").textContent=S.confirmEdited?"Your edits are saved with this wedding. Refill to start over from the wedding details.":"";
 }
-$("#cf-text").addEventListener("input",e=>{S.confirmText=e.target.value;S.confirmEdited=true;queueSave()});
+$("#cf-text").addEventListener("input",e=>{S.confirmText=e.target.value;S.confirmEdited=true;if(S.confirmTimes==null)S.confirmTimes=cfTimeLines(S).join("|");queueSave()});
 $("#cf-text").addEventListener("blur",renderConfirm);
-$("#cf-reset").onclick=()=>{if(S.confirmEdited&&!confirm("Replace your edits with a fresh message from the wedding details?"))return;S.confirmEdited=false;delete S.confirmText;renderConfirm();queueSave()};
+$("#cf-reset").onclick=()=>{if(S.confirmEdited&&!confirm("Replace your edits with a fresh message from the wedding details?"))return;S.confirmEdited=false;delete S.confirmText;delete S.confirmTimes;renderConfirm();queueSave()};
 $("#cf-copy").onclick=()=>copy($("#cf-text").value);
 function confirmSheetHTML(text){
   const body=esc(text).split("\n").map(l=>/^(📍|⏰|📱|🚗)/u.test(l)?"<b>"+l+"</b>":l).join("\n");
@@ -2565,7 +2616,7 @@ function save(){
       if(i>=0)allWeddings[i]={id:r.id,d:body};else allWeddings.push({id:r.id,d:body});
       refreshSavedSelect();renderTeam();
       setStatus("Saved");
-      autoPreview();
+      autoInvites().then(()=>autoPreview());
     }catch(e){
       if(e&&e.code==="signin"){signOut("Your office code changed. Please sign in again.")}
       else setStatus("Couldn't save. It will retry on your next change.");
@@ -2606,7 +2657,7 @@ $("#saved").onchange=e=>{
   docId=id;
   const dr=Array.isArray(w.d.people)?null:calDraft(w.d);
   S=Object.assign(starter(),JSON.parse(JSON.stringify(w.d)),dr||{});delete S.calDraft;fillForm();setStatus(dr?"Draft from Google Calendar. Check it, then tap Save.":"Opened");
-  pvSentSig=null;if(!dr)autoPreview(true);
+  pvSentSig=null;invSentSig=null;if(!dr){autoPreview(true);autoInvites(true)}
 };
 
 /* ---------- team view ---------- */
@@ -3041,6 +3092,27 @@ function previewSig(){
   if(!S.previewDate||!S.previewTime||S.previewDate<new Date().toISOString().slice(0,10))return "";
   const who=previewArtists().map(a=>a.id+"/"+(a.email||""));
   return who.length?JSON.stringify([S.bride,S.previewDate,S.previewTime,S.previewLen,S.previewLoc,who]):"";
+}
+/* Wedding invites move with the timeline (Alexandra, Dec 7 2026: "anytime a timeline is edited ... it needs to update across all
+   platforms"). Once the team's wedding invites are out, a save that changes anyone's times, the date or the place updates
+   their Google Calendar invites by itself, the same as tapping Send / update invites. */
+let invSentSig=null,invBusy=false;
+function inviteSig(){
+  if(S.mode==="tbd"||!S.date)return "";
+  return JSON.stringify([S.date,S.location||"",S.room||"",S.artists.map(a=>{const ap=artistPlan(a);return [a.id,a.email||"",ap.start,ap.end]})]);
+}
+async function autoInvites(onOpen){
+  if(!canWrite||!docId||invBusy||!S.bride)return;
+  const cal=S.cal||{};if(!Object.keys(cal).some(k=>k.indexOf("w:")===0))return;   // invites not sent yet: nothing to move
+  let sig="";try{sig=inviteSig()}catch(e){return}
+  if(onOpen||invSentSig==null){invSentSig=sig;return}
+  if(!sig||sig===invSentSig)return;
+  const missing=S.artists.filter(a=>!a.email);
+  if(missing.length){toast("Add an email for "+missing.map(a=>a.name||"each artist").join(", ")+", then tap Send / update invites on Calendar");return}
+  invBusy=true;
+  try{await pushInvites();invSentSig=sig;renderArtists();toast("Team's Google Calendar invites updated")}
+  catch(e){toast("Couldn't update the calendar invites. Tap Send / update invites on Calendar.")}
+  finally{invBusy=false}
 }
 async function autoPreview(onOpen){
   if(!canWrite||!docId||pvBusy||!S.bride)return;
