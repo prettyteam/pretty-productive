@@ -140,6 +140,12 @@
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/tg2-salon-1123.jpg"
   },
   {
+   "id": "nst-1124",
+   "account": "hiprettybrand",
+   "at": "2026-11-24T08:00:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/nst-1124.jpg"
+  },
+  {
    "id": "spa-1124",
    "account": "spa.taffeta",
    "at": "2026-11-24T17:30:00-05:00",
@@ -150,6 +156,18 @@
    "account": "taffetasalonandspa",
    "at": "2026-11-24T17:30:00-05:00",
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/salon-1124-s-r.jpg"
+  },
+  {
+   "id": "nds-hipretty-1124",
+   "account": "hiprettybrand",
+   "at": "2026-11-24T17:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/nds-hipretty-1124-t.jpg"
+  },
+  {
+   "id": "nst-1125",
+   "account": "hiprettybrand",
+   "at": "2026-11-25T08:00:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/nst-1125.jpg"
   },
   {
    "id": "salon-1125-s",
@@ -164,84 +182,6 @@
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/tg2-spa-1125.jpg"
   },
   {
-   "id": "spa-1126",
-   "account": "spa.taffeta",
-   "at": "2026-11-26T12:00:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/spa-1126-r.jpg"
-  },
-  {
-   "id": "salon-1126-s",
-   "account": "taffetasalonandspa",
-   "at": "2026-11-26T17:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/salon-1126-s-r.jpg"
-  },
-  {
-   "id": "spa-1127",
-   "account": "spa.taffeta",
-   "at": "2026-11-27T17:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/tg2-spa-1127.jpg"
-  },
-  {
-   "id": "salon-1127-s",
-   "account": "taffetasalonandspa",
-   "at": "2026-11-27T17:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/tg3-salon-1127.jpg"
-  },
-  {
-   "id": "spa-1128",
-   "account": "spa.taffeta",
-   "at": "2026-11-28T12:00:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/spa-1128-r.jpg"
-  },
-  {
-   "id": "spa-1128-sbs",
-   "account": "spa.taffeta",
-   "at": "2026-11-28T13:45:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/sbs-spa-1128.jpg"
-  },
-  {
-   "id": "salon-1128-s",
-   "account": "taffetasalonandspa",
-   "at": "2026-11-28T11:15:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/sbs-salon-1128.jpg"
-  },
-  {
-   "id": "spa-1129",
-   "account": "spa.taffeta",
-   "at": "2026-11-29T17:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/spa-1129-r.jpg"
-  },
-  {
-   "id": "salon-1129-s",
-   "account": "taffetasalonandspa",
-   "at": "2026-11-29T17:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/salon-1129-s-r.jpg"
-  },
-  {
-   "id": "spa-1130",
-   "account": "spa.taffeta",
-   "at": "2026-11-30T17:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/spa-1130.jpg"
-  },
-  {
-   "id": "salon-1130-s",
-   "account": "taffetasalonandspa",
-   "at": "2026-11-30T17:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/salon-1130-s.jpg"
-  },
-  {
-   "id": "nst-1124",
-   "account": "hiprettybrand",
-   "at": "2026-11-24T08:00:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/nst-1124.jpg"
-  },
-  {
-   "id": "nds-hipretty-1124",
-   "account": "hiprettybrand",
-   "at": "2026-11-24T17:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/nds-hipretty-1124-t.jpg"
-  },
-  {
    "id": "nds-hipretty-1125",
    "account": "hiprettybrand",
    "at": "2026-11-25T17:30:00-05:00",
@@ -252,6 +192,18 @@
    "account": "hiprettybrand",
    "at": "2026-11-26T08:00:00-05:00",
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/nst-1126.jpg"
+  },
+  {
+   "id": "spa-1126",
+   "account": "spa.taffeta",
+   "at": "2026-11-26T12:00:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/spa-1126-r.jpg"
+  },
+  {
+   "id": "salon-1126-s",
+   "account": "taffetasalonandspa",
+   "at": "2026-11-26T17:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/salon-1126-s-r.jpg"
   },
   {
    "id": "nds-hipretty-1126",
@@ -266,6 +218,18 @@
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/nst-1127.jpg"
   },
   {
+   "id": "spa-1127",
+   "account": "spa.taffeta",
+   "at": "2026-11-27T17:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/tg2-spa-1127.jpg"
+  },
+  {
+   "id": "salon-1127-s",
+   "account": "taffetasalonandspa",
+   "at": "2026-11-27T17:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/tg3-salon-1127.jpg"
+  },
+  {
    "id": "nds-hipretty-1127",
    "account": "hiprettybrand",
    "at": "2026-11-27T17:30:00-05:00",
@@ -276,6 +240,24 @@
    "account": "hiprettybrand",
    "at": "2026-11-28T08:00:00-05:00",
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/nst-1128.jpg"
+  },
+  {
+   "id": "salon-1128-s",
+   "account": "taffetasalonandspa",
+   "at": "2026-11-28T11:15:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/sbs-salon-1128.jpg"
+  },
+  {
+   "id": "spa-1128",
+   "account": "spa.taffeta",
+   "at": "2026-11-28T12:00:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/spa-1128-r.jpg"
+  },
+  {
+   "id": "spa-1128-sbs",
+   "account": "spa.taffeta",
+   "at": "2026-11-28T13:45:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/sbs-spa-1128.jpg"
   },
   {
    "id": "nds-hipretty-1128",
@@ -291,10 +273,16 @@
    "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/nst-1129.mp4"
   },
   {
-   "id": "nst-1130",
-   "account": "hiprettybrand",
-   "at": "2026-11-30T08:00:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/nst-1130.jpg"
+   "id": "spa-1129",
+   "account": "spa.taffeta",
+   "at": "2026-11-29T17:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/spa-1129-r.jpg"
+  },
+  {
+   "id": "salon-1129-s",
+   "account": "taffetasalonandspa",
+   "at": "2026-11-29T17:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/salon-1129-s-r.jpg"
   },
   {
    "id": "nds-hipretty-1129",
@@ -303,16 +291,28 @@
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/nds-hipretty-1129-t.jpg"
   },
   {
+   "id": "nst-1130",
+   "account": "hiprettybrand",
+   "at": "2026-11-30T08:00:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/nst-1130.jpg"
+  },
+  {
    "id": "nds-hipretty-1130",
    "account": "hiprettybrand",
    "at": "2026-11-30T14:30:00-05:00",
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/nds-hipretty-1130-t.jpg"
   },
   {
-   "id": "nst-1125",
-   "account": "hiprettybrand",
-   "at": "2026-11-25T08:00:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/nst-1125.jpg"
+   "id": "spa-1130",
+   "account": "spa.taffeta",
+   "at": "2026-11-30T17:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/spa-1130.jpg"
+  },
+  {
+   "id": "salon-1130-s",
+   "account": "taffetasalonandspa",
+   "at": "2026-11-30T17:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/salon-1130-s.jpg"
   },
   {
    "id": "dvs-wed-0",
@@ -333,142 +333,30 @@
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-rhp-1204.jpg"
   },
   {
-   "id": "st-rhp-1207",
-   "account": "hiprettybrand",
-   "at": "2026-12-07T12:00:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-rhp-1207.jpg"
-  },
-  {
    "id": "st-rsalon-1204",
    "account": "taffetasalonandspa",
    "at": "2026-12-04T12:30:00-05:00",
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-rsalon-1204.jpg"
   },
   {
-   "id": "st-rsalon-1211",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-11T12:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-rsalon-1211.jpg"
+   "id": "st-rhp-1207",
+   "account": "hiprettybrand",
+   "at": "2026-12-07T12:00:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-rhp-1207.jpg"
   },
   {
-   "id": "st-rsalon-1212",
+   "id": "dvs-salon-2",
    "account": "taffetasalonandspa",
-   "at": "2026-12-12T12:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-rsalon-1212.jpg"
+   "at": "2026-12-08T17:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-2.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-2.mp4"
   },
   {
-   "id": "st-x12-salon-1212",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-12T12:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1212.jpg"
-  },
-  {
-   "id": "st-x12-salon-1213",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-13T12:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1213.jpg"
-  },
-  {
-   "id": "st-x12-spa-1213",
+   "id": "dvs-spa-1",
    "account": "spa.taffeta",
-   "at": "2026-12-13T12:00:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-spa-1213.jpg"
-  },
-  {
-   "id": "st-x12-salon-1214",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-14T12:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1214.jpg"
-  },
-  {
-   "id": "st-x12-spa-1214",
-   "account": "spa.taffeta",
-   "at": "2026-12-14T12:00:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-spa-1214.jpg"
-  },
-  {
-   "id": "st-x12-salon-1215",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-15T12:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1215.jpg"
-  },
-  {
-   "id": "st-x12-weddings-1215",
-   "account": "taffetaweddings",
-   "at": "2026-12-15T10:00:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-weddings-1215.jpg"
-  },
-  {
-   "id": "st-x12-salon-1216",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-16T12:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1216.jpg"
-  },
-  {
-   "id": "st-x12-salon-1217",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-17T12:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1217.jpg"
-  },
-  {
-   "id": "st-x12-salon-1218",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-18T12:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1218.jpg"
-  },
-  {
-   "id": "st-x12-spa-1218",
-   "account": "spa.taffeta",
-   "at": "2026-12-18T12:00:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-spa-1218.jpg"
-  },
-  {
-   "id": "st-x12-salon-1219",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-19T12:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1219.jpg"
-  },
-  {
-   "id": "st-x12-salon-1220",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-20T12:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1220.jpg"
-  },
-  {
-   "id": "st-x12-salon-1221",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-21T12:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1221.jpg"
-  },
-  {
-   "id": "st-x12-salon-1222",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-22T12:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1222.jpg"
-  },
-  {
-   "id": "st-x12-salon-1223",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-23T12:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1223.jpg"
-  },
-  {
-   "id": "st-x12-salon-1224",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-24T12:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1224.jpg"
-  },
-  {
-   "id": "st-xaluram-spa-1209",
-   "account": "spa.taffeta",
-   "at": "2026-12-09T12:00:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-xaluram-spa-1209.jpg"
-  },
-  {
-   "id": "st-xaluram-salon-1209",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-09T12:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-xaluram-salon-1209.jpg"
+   "at": "2026-12-08T17:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-spa-1.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-spa-1.mp4"
   },
   {
    "id": "st-xpin-salon-1208",
@@ -481,6 +369,18 @@
    "account": "hiprettybrand",
    "at": "2026-12-08T19:00:00-05:00",
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-xpin-hp-1208.jpg"
+  },
+  {
+   "id": "st-xaluram-spa-1209",
+   "account": "spa.taffeta",
+   "at": "2026-12-09T12:00:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-xaluram-spa-1209.jpg"
+  },
+  {
+   "id": "st-xaluram-salon-1209",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-09T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-xaluram-salon-1209.jpg"
   },
   {
    "id": "st-xpin-salon-1209",
@@ -507,6 +407,19 @@
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-xpin-hp-1210.jpg"
   },
   {
+   "id": "st-rsalon-1211",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-11T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-rsalon-1211.jpg"
+  },
+  {
+   "id": "dvs-salon-3",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-11T17:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-3.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-3.mp4"
+  },
+  {
    "id": "st-xpin-salon-1211",
    "account": "taffetasalonandspa",
    "at": "2026-12-11T18:30:00-05:00",
@@ -517,6 +430,18 @@
    "account": "hiprettybrand",
    "at": "2026-12-11T19:00:00-05:00",
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-xpin-hp-1211.jpg"
+  },
+  {
+   "id": "st-rsalon-1212",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-12T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-rsalon-1212.jpg"
+  },
+  {
+   "id": "st-x12-salon-1212",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-12T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1212.jpg"
   },
   {
    "id": "st-xpin-salon-1212",
@@ -531,6 +456,18 @@
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-xpin-hp-1212.jpg"
   },
   {
+   "id": "st-x12-spa-1213",
+   "account": "spa.taffeta",
+   "at": "2026-12-13T12:00:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-spa-1213.jpg"
+  },
+  {
+   "id": "st-x12-salon-1213",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-13T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1213.jpg"
+  },
+  {
    "id": "st-xpin-salon-1213",
    "account": "taffetasalonandspa",
    "at": "2026-12-13T18:30:00-05:00",
@@ -543,6 +480,25 @@
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-xpin-hp-1213.jpg"
   },
   {
+   "id": "st-x12-spa-1214",
+   "account": "spa.taffeta",
+   "at": "2026-12-14T12:00:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-spa-1214.jpg"
+  },
+  {
+   "id": "st-x12-salon-1214",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-14T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1214.jpg"
+  },
+  {
+   "id": "dvs-salon-g3",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-14T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-g3.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-g3.mp4"
+  },
+  {
    "id": "st-xpin-salon-1214",
    "account": "taffetasalonandspa",
    "at": "2026-12-14T18:30:00-05:00",
@@ -553,6 +509,183 @@
    "account": "hiprettybrand",
    "at": "2026-12-14T19:00:00-05:00",
    "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-xpin-hp-1214.jpg"
+  },
+  {
+   "id": "st-x12-weddings-1215",
+   "account": "taffetaweddings",
+   "at": "2026-12-15T10:00:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-weddings-1215.jpg"
+  },
+  {
+   "id": "st-x12-salon-1215",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-15T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1215.jpg"
+  },
+  {
+   "id": "dvs-spa-2",
+   "account": "spa.taffeta",
+   "at": "2026-12-15T17:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-spa-2.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-spa-2.mp4"
+  },
+  {
+   "id": "dvs-hp-2",
+   "account": "hiprettybrand",
+   "at": "2026-12-15T17:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-hp-2.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-hp-2.mp4"
+  },
+  {
+   "id": "st-x12-salon-1216",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-16T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1216.jpg"
+  },
+  {
+   "id": "dvs-salon-n2",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-16T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-n2.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-n2.mp4"
+  },
+  {
+   "id": "st-x12-salon-1217",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-17T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1217.jpg"
+  },
+  {
+   "id": "st-x12-spa-1218",
+   "account": "spa.taffeta",
+   "at": "2026-12-18T12:00:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-spa-1218.jpg"
+  },
+  {
+   "id": "st-x12-salon-1218",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-18T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1218.jpg"
+  },
+  {
+   "id": "dvs-salon-4",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-18T17:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-4.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-4.mp4"
+  },
+  {
+   "id": "st-x12-salon-1219",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-19T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1219.jpg"
+  },
+  {
+   "id": "dvs-salon-g4",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-19T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-g4.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-g4.mp4"
+  },
+  {
+   "id": "st-x12-salon-1220",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-20T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1220.jpg"
+  },
+  {
+   "id": "st-x12-salon-1221",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-21T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1221.jpg"
+  },
+  {
+   "id": "dvs-salon-g5",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-21T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-g5.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-g5.mp4"
+  },
+  {
+   "id": "st-x12-salon-1222",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-22T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1222.jpg"
+  },
+  {
+   "id": "st-x12-salon-1223",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-23T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1223.jpg"
+  },
+  {
+   "id": "dvs-salon-n3",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-23T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-n3.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-n3.mp4"
+  },
+  {
+   "id": "st-x12-salon-1224",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-24T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/st-x12-salon-1224.jpg"
+  },
+  {
+   "id": "dvs-salon-5",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-24T17:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-5.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-5.mp4"
+  },
+  {
+   "id": "dvs-hp-3",
+   "account": "hiprettybrand",
+   "at": "2026-12-25T08:00:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-hp-3.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-hp-3.mp4"
+  },
+  {
+   "id": "dvs-wed-2",
+   "account": "taffetaweddings",
+   "at": "2026-12-25T10:00:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-wed-2.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-wed-2.mp4"
+  },
+  {
+   "id": "dvs-wed-1",
+   "account": "taffetaweddings",
+   "at": "2026-12-26T17:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-wed-1.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-wed-1.mp4"
+  },
+  {
+   "id": "dvs-salon-g6",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-29T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-g6.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-g6.mp4"
+  },
+  {
+   "id": "dvs-salon-n4",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-30T12:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-n4.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-n4.mp4"
+  },
+  {
+   "id": "dvs-spa-3",
+   "account": "spa.taffeta",
+   "at": "2026-12-31T12:00:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-spa-3.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-spa-3.mp4"
+  },
+  {
+   "id": "dvs-salon-6",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-31T17:30:00-05:00",
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-6.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-6.mp4"
   }
  ],
  "firstComments": [
@@ -686,57 +819,19 @@
    "tags": "#HairConsultation #HairInspo #HammontonSalon #SouthJerseyHair #TaffetaSalonAndSpa"
   },
   {
-   "id": "nsalon-8",
-   "account": "taffetasalonandspa",
-   "at": "2026-11-18T12:30:00-05:00",
+   "id": "nhipretty-6",
+   "account": "hiprettybrand",
+   "at": "2026-11-15T17:30:00-05:00",
    "ok": true,
    "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-8-1.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-8-2.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-8-3.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-8-4.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-8-5.jpg"
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-6-1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-6-2.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-6-3.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-6-4.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-6-5.jpg"
    ],
-   "caption": "Curled your hair for the party and by 9 pm it was straight again? It’s not you, it’s the timing.\n\nA style done the day of, set properly, lasts much longer than one you sleep on. Blow Dry $50, Blow Dry Plus $65, Formal Style $105. Book your party hair at the link in bio.",
-   "tags": "#PartyHair #HolidayHair #Blowout #HammontonSalon #TaffetaSalonAndSpa"
-  },
-  {
-   "id": "nsalon-9",
-   "account": "taffetasalonandspa",
-   "at": "2026-11-22T17:30:00-05:00",
-   "ok": true,
-   "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-9-1.jpg"
-   ],
-   "caption": "Curling iron every morning before the holidays? Your ends are keeping score.\n\nUse a heat protectant every single time, and keep your tools under the highest setting. If your hair already feels rough, a K18 ($45) or Olaplex ($50) treatment at your next visit helps. Book at the link in bio.",
-   "tags": "#HeatProtectant #HairDamage #K18 #HammontonSalon #TaffetaSalonAndSpa"
-  },
-  {
-   "id": "nsalon-11",
-   "account": "taffetasalonandspa",
-   "at": "2026-11-25T12:30:00-05:00",
-   "ok": true,
-   "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-11-1.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-11-2.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-11-3.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-11-4.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-11-5.jpg"
-   ],
-   "caption": "At-home box dye the night before your color appointment? Well, that’s perfect. 😅 (We’ll still fix it, promise.)\n\nCome in with dry hair, worn how you usually wear it, and bring photos of what you love and what you don’t. It makes your color better every time. Book at the link in bio.",
-   "tags": "#HairColor #ColorAppointment #HairTips #HammontonSalon #TaffetaSalonAndSpa"
-  },
-  {
-   "id": "nsalon-12",
-   "account": "taffetasalonandspa",
-   "at": "2026-11-26T12:30:00-05:00",
-   "ok": true,
-   "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-12-tg6.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-12-tg2.jpg"
-   ],
-   "caption": "Happy Thanksgiving from all of us at Taffeta. We’re so grateful for you. 🤍\n\nQuick tip before December gets busy: book your next visit before you leave the chair, so you’re not hunting for a spot later. Ask about our Beauty Membership ($75 a month) at the desk, or book at the link in bio.",
-   "tags": "#HappyThanksgiving #Grateful #HammontonNJ #SouthJerseySalon #TaffetaSalonAndSpa"
+   "caption": "Perfectionism is exhausting, and the holidays make it louder.\n\nHere’s your list of things that are allowed to be good enough this season. Which one are you letting go of? Tell me in the comments.",
+   "tags": "#HiPretty #Perfectionism #DoneIsBetterThanPerfect #MentalHealthMatters #SelfCompassion"
   },
   {
    "id": "nspa-6",
@@ -748,44 +843,6 @@
    ],
    "caption": "Holiday party or family photos coming up, and your skin isn’t cooperating?\n\nBook a Lift & Remodel (90 min, $200) a week or two before. It’s our Biologique Recherche facial for skin that looks tired, and makeup goes on smoother after. Book at the link in bio.",
    "tags": "#HolidaySkin #FacialTreatment #BiologiqueRecherche #SouthJerseySpa #TaffetaSpa"
-  },
-  {
-   "id": "nspa-8",
-   "account": "spa.taffeta",
-   "at": "2026-11-19T12:00:00-05:00",
-   "ok": true,
-   "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-8-1.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-8-2.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-8-3.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-8-4.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-8-5.jpg"
-   ],
-   "caption": "Your summer routine stopped working when the heat came on? Simplify it.\n\nGentle cleanser, a hydrating layer and SPF every morning. Want it matched to your skin? Our Skin Reset (60 min, $180) includes a facial and a regimen to take home. Book at the link in bio.",
-   "tags": "#WinterSkincare #SkincareRoutine #DrySkinTips #SouthJerseySpa #TaffetaSpa"
-  },
-  {
-   "id": "nspa-11",
-   "account": "spa.taffeta",
-   "at": "2026-11-26T12:00:00-05:00",
-   "ok": true,
-   "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-11-r1.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-11-tg3.jpg"
-   ],
-   "caption": "Happy Thanksgiving. Thank you for trusting us with your quiet hour this year. 🤍\n\nIf a visit with us helped, a Google review helps others find us. The link is in our bio.",
-   "tags": "#HappyThanksgiving #Grateful #SmallBusiness #SouthJerseySpa #TaffetaSpa"
-  },
-  {
-   "id": "nspa-12",
-   "account": "spa.taffeta",
-   "at": "2026-11-28T12:00:00-05:00",
-   "ok": true,
-   "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-12-p1c.jpg"
-   ],
-   "caption": "Small Business Saturday. Thank you for choosing a local spa. It means everything to us.\n\nStart December with your skin in a good place: book a $99 express treatment at the link in bio.",
-   "tags": "#SmallBusinessSaturday #ShopSmall #ShopLocal #SouthJerseySpa #TaffetaSpa"
   },
   {
    "id": "nweddings-8",
@@ -803,6 +860,36 @@
    "tags": "#AirbrushMakeup #BridalMakeup #WeddingMakeup #NJBride #TaffetaWeddings"
   },
   {
+   "id": "nhipretty-8",
+   "account": "hiprettybrand",
+   "at": "2026-11-17T17:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-8-1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-8-2.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-8-3.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-8-4.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-8-5.jpg"
+   ],
+   "caption": "That voice in your head that says you’re behind, not enough, too much? She’s rude.\n\nTalk to yourself the way you’d talk to your best friend. Save this, and send it to the friend who needs it too.\n\nShop Hi Pretty at the link in bio.",
+   "tags": "#HiPretty #SelfTalk #SelfCompassion #MentalHealthMatters #WomenSupportingWomen"
+  },
+  {
+   "id": "nsalon-8",
+   "account": "taffetasalonandspa",
+   "at": "2026-11-18T12:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-8-1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-8-2.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-8-3.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-8-4.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-8-5.jpg"
+   ],
+   "caption": "Curled your hair for the party and by 9 pm it was straight again? It’s not you, it’s the timing.\n\nA style done the day of, set properly, lasts much longer than one you sleep on. Blow Dry $50, Blow Dry Plus $65, Formal Style $105. Book your party hair at the link in bio.",
+   "tags": "#PartyHair #HolidayHair #Blowout #HammontonSalon #TaffetaSalonAndSpa"
+  },
+  {
    "id": "nweddings-9",
    "account": "taffetaweddings",
    "at": "2026-11-19T10:00:00-05:00",
@@ -812,6 +899,32 @@
    ],
    "caption": "Why the rollers? So your curls are still there at the last dance.\n\nSetting curls while makeup goes on gives them time to cool and hold. It’s a small step that makes your hair last all night. Send us your date at the link in bio.",
    "tags": "#BridalHair #WeddingCurls #BridalPrep #NJWeddings #TaffetaWeddings"
+  },
+  {
+   "id": "nspa-8",
+   "account": "spa.taffeta",
+   "at": "2026-11-19T12:00:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-8-1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-8-2.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-8-3.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-8-4.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-8-5.jpg"
+   ],
+   "caption": "Your summer routine stopped working when the heat came on? Simplify it.\n\nGentle cleanser, a hydrating layer and SPF every morning. Want it matched to your skin? Our Skin Reset (60 min, $180) includes a facial and a regimen to take home. Book at the link in bio.",
+   "tags": "#WinterSkincare #SkincareRoutine #DrySkinTips #SouthJerseySpa #TaffetaSpa"
+  },
+  {
+   "id": "nsalon-9",
+   "account": "taffetasalonandspa",
+   "at": "2026-11-22T17:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-9-1.jpg"
+   ],
+   "caption": "Curling iron every morning before the holidays? Your ends are keeping score.\n\nUse a heat protectant every single time, and keep your tools under the highest setting. If your hair already feels rough, a K18 ($45) or Olaplex ($50) treatment at your next visit helps. Book at the link in bio.",
+   "tags": "#HeatProtectant #HairDamage #K18 #HammontonSalon #TaffetaSalonAndSpa"
   },
   {
    "id": "nweddings-10",
@@ -829,48 +942,6 @@
    "tags": "#TimelessBride #ClassicBride #BridalBeauty #NJBride #TaffetaWeddings"
   },
   {
-   "id": "nweddings-12",
-   "account": "taffetaweddings",
-   "at": "2026-11-26T10:00:00-05:00",
-   "ok": true,
-   "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nweddings-12-tg5.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nweddings-12-tg2.jpg"
-   ],
-   "caption": "Happy Thanksgiving. We’re grateful for every bride who trusted us with her morning this year. 🤍\n\nIf we were part of your day, a Google review means the world and helps future brides find us. The link is in our bio.",
-   "tags": "#HappyThanksgiving #RealBride #NJWeddings #BridalHairAndMakeup #TaffetaWeddings"
-  },
-  {
-   "id": "nhipretty-6",
-   "account": "hiprettybrand",
-   "at": "2026-11-15T17:30:00-05:00",
-   "ok": true,
-   "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-6-1.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-6-2.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-6-3.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-6-4.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-6-5.jpg"
-   ],
-   "caption": "Perfectionism is exhausting, and the holidays make it louder.\n\nHere’s your list of things that are allowed to be good enough this season. Which one are you letting go of? Tell me in the comments.",
-   "tags": "#HiPretty #Perfectionism #DoneIsBetterThanPerfect #MentalHealthMatters #SelfCompassion"
-  },
-  {
-   "id": "nhipretty-8",
-   "account": "hiprettybrand",
-   "at": "2026-11-17T17:30:00-05:00",
-   "ok": true,
-   "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-8-1.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-8-2.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-8-3.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-8-4.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nhipretty-8-5.jpg"
-   ],
-   "caption": "That voice in your head that says you’re behind, not enough, too much? She’s rude.\n\nTalk to yourself the way you’d talk to your best friend. Save this, and send it to the friend who needs it too.\n\nShop Hi Pretty at the link in bio.",
-   "tags": "#HiPretty #SelfTalk #SelfCompassion #MentalHealthMatters #WomenSupportingWomen"
-  },
-  {
    "id": "nhipretty-9",
    "account": "hiprettybrand",
    "at": "2026-11-22T17:30:00-05:00",
@@ -880,6 +951,44 @@
    ],
    "caption": "Getting ready for the holiday party: 2 hours. Time at the party: 45 minutes. Worth it.\n\nTag the friend who’s always the first to leave.\n\nShop Hi Pretty at the link in bio.",
    "tags": "#HiPretty #RelatableMoments #HolidayParty #SundayReset #WomenSupportingWomen"
+  },
+  {
+   "id": "nsalon-14",
+   "account": "taffetasalonandspa",
+   "at": "2026-11-23T12:30:00-05:00",
+   "ok": false,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14-1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14-2.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14-3.jpg"
+   ],
+   "caption": "Your hands are in every holiday photo. 🤍\n\nLighting candles, opening gifts, holding the coffee, raising a glass. Emily keeps them soft and clean, or fun and festive, every Wednesday at Taffeta.\n\nWednesdays fill up fast in December. Book in the link in our bio.",
+   "tags": "#nails #holidaynails #gelnails #nudenails #manicure #nailsofinstagram #southjerseynails #njnails #taffetasalonandspa"
+  },
+  {
+   "id": "nspa-13",
+   "account": "spa.taffeta",
+   "at": "2026-11-23T14:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-13-1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-13-2.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-13-3.jpg"
+   ],
+   "caption": "Want microneedling results without the needles, the numbing cream, or a red face for days? 🤍\n\nNano needling works on the surface of your skin instead of going deep. That means no pain and no downtime. It feels like a relaxing facial, it costs a fraction of microneedling, and you get the same results.\n\nSwipe to see them side by side. Book nano needling in the link in our bio.",
+   "tags": "#nanoneedling #microneedling #nodowntime #glowingskin #skincare #facial #southjerseyspa #njspa #taffetaspa",
+   "note": "moved from Nov 20 12:00 PM to Nov 23 2:30 PM at Alexandra's request"
+  },
+  {
+   "id": "nsalon-15",
+   "account": "taffetasalonandspa",
+   "at": "2026-11-24T12:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-15-p1.jpg"
+   ],
+   "caption": "Bored of the same nude every single time? 🐆\n\nA little print goes a long way. Bring Emily a picture, or let her pick for you. Plum leopard for the holidays gets our vote.\n\nNails are every Wednesday at Taffeta. Book in the link in our bio.",
+   "tags": "#nails #nailart #leopardnails #holidaynails #gelnails #nailsofinstagram #southjerseynails #njnails #taffetasalonandspa"
   },
   {
    "id": "nhipretty-11",
@@ -896,6 +1005,57 @@
    ],
    "caption": "Stuck on what to get your sister, your best friend or your mom? Skip the stuff that ends up in a drawer.\n\nHi Pretty Pajamas ($40), the Oversized Fleece Crewneck ($65) and our Baseball Hats ($25): gifts she’ll wear all winter. Shop small this Saturday at the link in bio.",
    "tags": "#HiPretty #GiftGuide #GiftsForHer #ShopSmall #SmallBusinessSaturday"
+  },
+  {
+   "id": "nsalon-11",
+   "account": "taffetasalonandspa",
+   "at": "2026-11-25T12:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-11-1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-11-2.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-11-3.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-11-4.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-11-5.jpg"
+   ],
+   "caption": "At-home box dye the night before your color appointment? Well, that’s perfect. 😅 (We’ll still fix it, promise.)\n\nCome in with dry hair, worn how you usually wear it, and bring photos of what you love and what you don’t. It makes your color better every time. Book at the link in bio.",
+   "tags": "#HairColor #ColorAppointment #HairTips #HammontonSalon #TaffetaSalonAndSpa"
+  },
+  {
+   "id": "nweddings-12",
+   "account": "taffetaweddings",
+   "at": "2026-11-26T10:00:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nweddings-12-tg5.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nweddings-12-tg2.jpg"
+   ],
+   "caption": "Happy Thanksgiving. We’re grateful for every bride who trusted us with her morning this year. 🤍\n\nIf we were part of your day, a Google review means the world and helps future brides find us. The link is in our bio.",
+   "tags": "#HappyThanksgiving #RealBride #NJWeddings #BridalHairAndMakeup #TaffetaWeddings"
+  },
+  {
+   "id": "nspa-11",
+   "account": "spa.taffeta",
+   "at": "2026-11-26T12:00:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-11-r1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-11-tg3.jpg"
+   ],
+   "caption": "Happy Thanksgiving. Thank you for trusting us with your quiet hour this year. 🤍\n\nIf a visit with us helped, a Google review helps others find us. The link is in our bio.",
+   "tags": "#HappyThanksgiving #Grateful #SmallBusiness #SouthJerseySpa #TaffetaSpa"
+  },
+  {
+   "id": "nsalon-12",
+   "account": "taffetasalonandspa",
+   "at": "2026-11-26T12:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-12-tg6.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-12-tg2.jpg"
+   ],
+   "caption": "Happy Thanksgiving from all of us at Taffeta. We’re so grateful for you. 🤍\n\nQuick tip before December gets busy: book your next visit before you leave the chair, so you’re not hunting for a spot later. Ask about our Beauty Membership ($75 a month) at the desk, or book at the link in bio.",
+   "tags": "#HappyThanksgiving #Grateful #HammontonNJ #SouthJerseySalon #TaffetaSalonAndSpa"
   },
   {
    "id": "nhipretty-tg",
@@ -921,42 +1081,15 @@
    "tags": "#HiPretty #BlackFriday #ShopSmall #SmallBusinessSaturday #WomenOwnedBusiness"
   },
   {
-   "id": "nspa-13",
+   "id": "nspa-12",
    "account": "spa.taffeta",
-   "at": "2026-11-23T14:30:00-05:00",
+   "at": "2026-11-28T12:00:00-05:00",
    "ok": true,
    "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-13-1.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-13-2.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-13-3.jpg"
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nspa-12-p1c.jpg"
    ],
-   "caption": "Want microneedling results without the needles, the numbing cream, or a red face for days? 🤍\n\nNano needling works on the surface of your skin instead of going deep. That means no pain and no downtime. It feels like a relaxing facial, it costs a fraction of microneedling, and you get the same results.\n\nSwipe to see them side by side. Book nano needling in the link in our bio.",
-   "tags": "#nanoneedling #microneedling #nodowntime #glowingskin #skincare #facial #southjerseyspa #njspa #taffetaspa",
-   "note": "moved from Nov 20 12:00 PM to Nov 23 2:30 PM at Alexandra's request"
-  },
-  {
-   "id": "nsalon-14",
-   "account": "taffetasalonandspa",
-   "at": "2026-11-23T12:30:00-05:00",
-   "ok": false,
-   "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14-1.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14-2.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-14-3.jpg"
-   ],
-   "caption": "Your hands are in every holiday photo. 🤍\n\nLighting candles, opening gifts, holding the coffee, raising a glass. Emily keeps them soft and clean, or fun and festive, every Wednesday at Taffeta.\n\nWednesdays fill up fast in December. Book in the link in our bio.",
-   "tags": "#nails #holidaynails #gelnails #nudenails #manicure #nailsofinstagram #southjerseynails #njnails #taffetasalonandspa"
-  },
-  {
-   "id": "nsalon-15",
-   "account": "taffetasalonandspa",
-   "at": "2026-11-24T12:30:00-05:00",
-   "ok": true,
-   "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/nsalon-15-p1.jpg"
-   ],
-   "caption": "Bored of the same nude every single time? 🐆\n\nA little print goes a long way. Bring Emily a picture, or let her pick for you. Plum leopard for the holidays gets our vote.\n\nNails are every Wednesday at Taffeta. Book in the link in our bio.",
-   "tags": "#nails #nailart #leopardnails #holidaynails #gelnails #nailsofinstagram #southjerseynails #njnails #taffetasalonandspa"
+   "caption": "Small Business Saturday. Thank you for choosing a local spa. It means everything to us.\n\nStart December with your skin in a good place: book a $99 express treatment at the link in bio.",
+   "tags": "#SmallBusinessSaturday #ShopSmall #ShopLocal #SouthJerseySpa #TaffetaSpa"
   },
   {
    "id": "nspa-14",
@@ -981,21 +1114,6 @@
    "tags": "#HiPretty #NightIn #CozySeason #SelfCare #WomenSupportingWomen"
   },
   {
-   "id": "rsalon-bb",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-05T12:30:00-05:00",
-   "ok": true,
-   "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/rsalon-bb-v2-1.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/rsalon-bb-v2-2.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/rsalon-bb-v2-3.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/rsalon-bb-v2-4.jpg"
-   ],
-   "caption": "Rain on the way to your holiday party? Frizz shows up fast. 🌧️\n\nWe just brought in four Brazilian Blowout picks to keep your hair smooth between visits: Frizz Shield, Glass Hair, Flash Blowout and the Conceal & Tame Polishing Wand. Ask your stylist which one fits your hair. Book at the link in bio.",
-   "tags": "#BrazilianBlowout #FrizzFree #HolidayHair #HammontonSalon #TaffetaSalonAndSpa",
-   "note": "Approved by Alexandra 11-28 (retail marketing ideas); Dec 4: redone in ivory-to-tan browns (her pick). Old Dec 3 copy must be deleted on Instagram first or the double-post guard skips this."
-  },
-  {
    "id": "rhp-merch-car",
    "account": "hiprettybrand",
    "at": "2026-12-03T14:30:00-05:00",
@@ -1009,6 +1127,21 @@
    "caption": "Which one is going under your tree? 🎄\n\nThe Christmas Crewneck and the Pretty Merry Zip Hoodie with gold bell drawstrings are $65 each. We made only a few of each size. Shop at the link in bio.",
    "tags": "#HiPretty #HolidayGifts #PrettyMerry #ShopSmall #WomenOwnedBusiness",
    "note": "Approved by Alexandra 11-28 (retail marketing ideas)"
+  },
+  {
+   "id": "rsalon-bb",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-05T12:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/rsalon-bb-v2-1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/rsalon-bb-v2-2.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/rsalon-bb-v2-3.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/rsalon-bb-v2-4.jpg"
+   ],
+   "caption": "Rain on the way to your holiday party? Frizz shows up fast. 🌧️\n\nWe just brought in four Brazilian Blowout picks to keep your hair smooth between visits: Frizz Shield, Glass Hair, Flash Blowout and the Conceal & Tame Polishing Wand. Ask your stylist which one fits your hair. Book at the link in bio.",
+   "tags": "#BrazilianBlowout #FrizzFree #HolidayHair #HammontonSalon #TaffetaSalonAndSpa",
+   "note": "Approved by Alexandra 11-28 (retail marketing ideas); Dec 4: redone in ivory-to-tan browns (her pick). Old Dec 3 copy must be deleted on Instagram first or the double-post guard skips this."
   },
   {
    "id": "rhp-hair-car",
@@ -1025,18 +1158,6 @@
    ],
    "caption": "Ran out of your favorite product between visits? The hair products we reach for at the salon are now on Hi Pretty. Swipe to find yours.\n\nNot sure which one fits your hair? Ask your stylist at your next visit. Shop at the link in bio.",
    "tags": "#HiPretty #SalonHair #HairCare #HotLikeMe #IGKHair",
-   "note": "Approved by Alexandra 11-28 (retail marketing ideas)"
-  },
-  {
-   "id": "rsalon-igk",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-10T12:30:00-05:00",
-   "ok": true,
-   "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/rsalon-igk-1.jpg"
-   ],
-   "caption": "Color appointment still a week away and the party is tonight? 🎉\n\nIGK Never Miss Root Touch Up Spray covers roots between color visits. It's new at the salon, $24. Ask us which shade fits you.",
-   "tags": "#IGKHair #RootTouchUp #HolidayHair #HammontonSalon #TaffetaSalonAndSpa",
    "note": "Approved by Alexandra 11-28 (retail marketing ideas)"
   },
   {
@@ -1076,44 +1197,6 @@
    "note": "Approved by Alexandra 12-06"
   },
   {
-   "id": "x12-ann",
-   "account": "taffetasalonandspa",
-   "at": "2026-12-11T17:30:00-05:00",
-   "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/x12-ann-1.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/x12-ann-2.jpg",
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/x12-ann-3.jpg"
-   ],
-   "caption": "Our 12 Days of Christmas starts tomorrow! A new treat every day from Dec 12 to 23, and each one is good for its day only.\n\nSwipe to see all 12 and save this post so you don't miss your favorite.\n\nBook online or call (609) 383-5504.",
-   "tags": "#12daysofchristmas #taffetasalonandspa #hammontonsalon #holidaygifts #southjerseysalon",
-   "ok": true,
-   "note": "Approved by Alexandra 12-06"
-  },
-  {
-   "id": "x12-spa-d7",
-   "account": "spa.taffeta",
-   "at": "2026-12-18T12:00:00-05:00",
-   "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/x12-spa-d7-1.jpg"
-   ],
-   "caption": "Hosting this year and your skin is feeling it? Late nights, travel and cold air show up on your face first.\n\nBook any facial on Dec 18 and we'll add a brow shaping or an exfoliating treatment, on us.\n\nBook online or call (609) 383-5504.",
-   "tags": "#taffetaspa #hammontonnj #southjerseyfacials #biologiquerecherche #holidayskin",
-   "ok": true,
-   "note": "Approved by Alexandra 12-06"
-  },
-  {
-   "id": "xbarber-d11",
-   "account": "thetaffetabarberclub",
-   "at": "2026-12-22T17:30:00-05:00",
-   "urls": [
-    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/xbarber-d11-1.jpg"
-   ],
-   "caption": "Holiday photos coming up and your scalp is dry and flaky from the cold? Book any haircut on Dec 22 and we'll add a scalp treatment, on us.\n\nBook online or call (609) 383-5504.",
-   "tags": "#taffetabarberclub #hammontonnj #mensgrooming #holidayhaircut #southjersey",
-   "ok": true,
-   "note": "Approved by Alexandra 12-06"
-  },
-  {
    "id": "xsalon-oribe",
    "account": "taffetasalonandspa",
    "at": "2026-12-08T17:30:00-05:00",
@@ -1124,6 +1207,19 @@
    "tags": "#oribe #oribehair #holidaygifts #hammontonsalon #taffetasalonandspa",
    "ok": true,
    "note": "Approved by Alexandra 12-06 (photos from brand sites 12-07)"
+  },
+  {
+   "id": "dhp-2",
+   "account": "hiprettybrand",
+   "at": "2026-12-08T17:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dhp-2-1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dhp-2-2.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dhp-2-3.jpg"
+   ],
+   "caption": "No idea what to get her? Skip the stuff that collects dust.\n\nOur picks: Hi Pretty Pajamas ($40), a Hi Pretty Hat ($25) and the Cozy Crewneck ($65). Things she’ll reach for every week.\n\nShop at the link in bio.",
+   "tags": "#GiftGuide #GiftsForHer #ShopSmall #CozyClothes #HiPretty"
   },
   {
    "id": "xspa-sv",
@@ -1138,6 +1234,43 @@
    "note": "Approved by Alexandra 12-06 (photos from brand sites 12-07)"
   },
   {
+   "id": "dspa-1",
+   "account": "spa.taffeta",
+   "at": "2026-12-10T12:00:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dspa-1-1.jpg"
+   ],
+   "caption": "Party this weekend and your skin looks tired and dry? You don’t need a 90-minute facial to fix it.\n\nOur Express Targeted Treatments take 35 minutes and cost $99: Mini Hydration Boost, Brightening Mini Facial, Mini Redness Reversal or Anti-Aging Express, matched to your skin that day.\n\nBook at the link in bio.",
+   "tags": "#ExpressFacial #PartySkin #BiologiqueRecherche #SouthJerseySpa #TaffetaSpa"
+  },
+  {
+   "id": "rsalon-igk",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-10T12:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/rsalon-igk-1.jpg"
+   ],
+   "caption": "Color appointment still a week away and the party is tonight? 🎉\n\nIGK Never Miss Root Touch Up Spray covers roots between color visits. It's new at the salon, $24. Ask us which shade fits you.",
+   "tags": "#IGKHair #RootTouchUp #HolidayHair #HammontonSalon #TaffetaSalonAndSpa",
+   "note": "Approved by Alexandra 11-28 (retail marketing ideas)"
+  },
+  {
+   "id": "x12-ann",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-11T17:30:00-05:00",
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/x12-ann-1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/x12-ann-2.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/x12-ann-3.jpg"
+   ],
+   "caption": "Our 12 Days of Christmas starts tomorrow! A new treat every day from Dec 12 to 23, and each one is good for its day only.\n\nSwipe to see all 12 and save this post so you don't miss your favorite.\n\nBook online or call (609) 383-5504.",
+   "tags": "#12daysofchristmas #taffetasalonandspa #hammontonsalon #holidaygifts #southjerseysalon",
+   "ok": true,
+   "note": "Approved by Alexandra 12-06"
+  },
+  {
    "id": "xsalon-ehp",
    "account": "taffetasalonandspa",
    "at": "2026-12-13T17:30:00-05:00",
@@ -1149,6 +1282,295 @@
    "tags": "#hairextensions #tapeinextensions #extensioncare #hammontonsalon #taffetasalonandspa",
    "ok": true,
    "note": "Approved by Alexandra 12-06 (photos from brand sites 12-07)"
+  },
+  {
+   "id": "dwed-1",
+   "account": "taffetaweddings",
+   "at": "2026-12-13T17:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dwed-1-1.jpg"
+   ],
+   "caption": "Did someone put a ring on it this holiday season? Congratulations!\n\nOnce you pick your date, hold your beauty team. A $600 reservation saves your date with Taffeta Weddings and covers your bridal hair and makeup preview.\n\nReserve your date at the link in bio.",
+   "tags": "#JustEngaged #2027Bride #NJBride #SouthJerseyWeddings #TaffetaWeddings"
+  },
+  {
+   "id": "dhp-3",
+   "account": "hiprettybrand",
+   "at": "2026-12-14T14:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dhp-3-1.jpg"
+   ],
+   "caption": "Hosting, shopping, smiling and totally exhausted?\n\nThis is your permission slip. Sit down for five minutes. Warm drink, phone face down, nobody needs you right now.\n\nTag a friend who needs this today.",
+   "tags": "#SelfCare #HolidayStress #PepTalk #SlowDown #HiPretty"
+  },
+  {
+   "id": "dsalon-1",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-14T17:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dsalon-1-1.jpg"
+   ],
+   "caption": "Party at 7 and you’re still holding the curling iron at 6:45? Let us do it.\n\nBook your hair and makeup the day of your party and walk in done. Blow Dry $50+, Add Curls $25, Formal Style $105, Full Face Makeup $85, Makeup with false lashes $125.\n\nBook at the link in bio.",
+   "tags": "#HolidayHair #PartyHair #HammontonSalon #SouthJerseySalon #TaffetaSalonAndSpa"
+  },
+  {
+   "id": "dspa-2",
+   "account": "spa.taffeta",
+   "at": "2026-12-14T17:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dspa-2-1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dspa-2-2.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dspa-2-3.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dspa-2-4.jpg"
+   ],
+   "caption": "Not sure which facial to book before your holiday party? Start with how your skin feels right now.\n\nDry and tight: Mini Hydration Boost, 35 minutes, $99. Dull and tired: Brightening Facial, 75 minutes, $160. Want the full treatment: Biologique Recherche Lift & Remodel, 90 minutes, $200.\n\nSave this, then book at the link in bio.",
+   "tags": "#FacialTips #HolidaySkin #BiologiqueRecherche #SouthJerseySpa #TaffetaSpa"
+  },
+  {
+   "id": "dsalon-2",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-15T17:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dsalon-2-1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dsalon-2-2.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dsalon-2-3.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dsalon-2-4.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dsalon-2-5.jpg"
+   ],
+   "caption": "Want to look your best at the party without the last-minute rush? Here’s an easy plan. Save it for party week.\n\nOne week before: a Glaze ($45) for shine and tone, and a Brow Tint ($25). Three days before: a Gel Manicure ($55) and a Signature Pedicure ($60) or a Festive Pedicure ($80, or $90 with gel). The day of: a Blow Dry ($50+) with curls ($25) and Full Face Makeup ($85).\n\nBook each step at the link in bio.",
+   "tags": "#HolidayParty #PartyReady #GelManicure #HammontonSalon #TaffetaSalonAndSpa"
+  },
+  {
+   "id": "dsalon-3",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-16T12:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dsalon-3-1.jpg"
+   ],
+   "caption": "Stuck on what to get her? Skip another candle.\n\nA Taffeta gift card works for hair, nails, facials, brows and more. Buy one online in a few minutes, or stop by the front desk.\n\nTap the link in bio to buy.",
+   "tags": "#GiftCard #GiftIdeasForHer #ShopSmall #HammontonNJ #TaffetaSalonAndSpa"
+  },
+  {
+   "id": "dwed-2",
+   "account": "taffetaweddings",
+   "at": "2026-12-17T10:00:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dwed-2-1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dwed-2-2.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dwed-2-3.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dwed-2-4.jpg"
+   ],
+   "caption": "Just engaged and already overwhelmed? Start with these three.\n\nOne: your date and venue. Two: your photographer. Three: your hair and makeup team. A $600 reservation holds your date with us and covers your bridal preview.\n\nSave this for planning night, then reserve your date at the link in bio.",
+   "tags": "#WeddingPlanning #JustEngaged #2027Bride #SouthJerseyWeddings #TaffetaWeddings"
+  },
+  {
+   "id": "dspa-3",
+   "account": "spa.taffeta",
+   "at": "2026-12-17T12:00:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dspa-3-1.jpg"
+   ],
+   "caption": "Shopping for someone who never takes time for herself?\n\nGive her 90 minutes. Our Biologique Recherche facials are built around her skin that day, and we are the only Biologique Recherche partner in South Jersey. A spa gift card covers any service she picks.\n\nBuy a gift card at the link in bio.",
+   "tags": "#SpaGiftCard #GiftIdeasForHer #BiologiqueRecherche #SouthJerseySpa #TaffetaSpa"
+  },
+  {
+   "id": "dsalon-g2",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-17T12:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dsalon-g2-1.jpg"
+   ],
+   "caption": "More nail times for the holidays.\n\nNails are now Tuesday through Friday. Genevieve is in Tuesdays, Thursdays and Fridays (open until 8 pm Tuesday and Thursday), and Emily is in Wednesdays.\n\nGel Manicure $55. Signature Manicure $35.\n\nBook at the link in bio and pick your nail service.",
+   "tags": "#HolidayNails #GelManicure #ChristmasNails #HammontonNails #TaffetaSalonAndSpa"
+  },
+  {
+   "id": "x12-spa-d7",
+   "account": "spa.taffeta",
+   "at": "2026-12-18T12:00:00-05:00",
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/x12-spa-d7-1.jpg"
+   ],
+   "caption": "Hosting this year and your skin is feeling it? Late nights, travel and cold air show up on your face first.\n\nBook any facial on Dec 18 and we'll add a brow shaping or an exfoliating treatment, on us.\n\nBook online or call (609) 383-5504.",
+   "tags": "#taffetaspa #hammontonnj #southjerseyfacials #biologiquerecherche #holidayskin",
+   "ok": true,
+   "note": "Approved by Alexandra 12-06"
+  },
+  {
+   "id": "dsalon-4",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-20T17:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dsalon-4-v.mp4"
+   ],
+   "caption": "Boots all day, then strappy heels at the party? Your feet need a little care first.\n\nThe Festive Pedicure is our signature pedicure with an extra touch of luxe: a fruit-infused foot bath, a seasonal sugar scrub and hot stones. $80, or $90 with gel polish.\n\nBook at the link in bio.",
+   "tags": "#FestivePedicure #HolidayNails #Pedicure #HammontonNails #TaffetaSalonAndSpa"
+  },
+  {
+   "id": "dhp-4",
+   "account": "hiprettybrand",
+   "at": "2026-12-20T17:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dhp-4-1.jpg"
+   ],
+   "caption": "Still need a gift? You have a few days.\n\nOrder early so it gets there in time. Pajamas, hats, crewnecks and the haircare and skincare our team uses.\n\nShop at the link in bio.",
+   "tags": "#LastMinuteGifts #GiftsForHer #ShopSmall #CozyGifts #HiPretty"
+  },
+  {
+   "id": "dspa-4",
+   "account": "spa.taffeta",
+   "at": "2026-12-21T17:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dspa-4-1.jpg"
+   ],
+   "caption": "Holiday photos all week and your brows and lashes need help?\n\nBrow Lamination ($85) keeps brows full and brushed up. A Lash Lift ($100) curls your own lashes, or add a tint for $125.\n\nBook before the weekend at the link in bio.",
+   "tags": "#BrowLamination #LashLift #HolidayPhotos #SouthJerseySpa #TaffetaSpa"
+  },
+  {
+   "id": "xbarber-d11",
+   "account": "thetaffetabarberclub",
+   "at": "2026-12-22T17:30:00-05:00",
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/xbarber-d11-1.jpg"
+   ],
+   "caption": "Holiday photos coming up and your scalp is dry and flaky from the cold? Book any haircut on Dec 22 and we'll add a scalp treatment, on us.\n\nBook online or call (609) 383-5504.",
+   "tags": "#taffetabarberclub #hammontonnj #mensgrooming #holidayhaircut #southjersey",
+   "ok": true,
+   "note": "Approved by Alexandra 12-06"
+  },
+  {
+   "id": "dsalon-8",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-22T17:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dsalon-8-1.jpg"
+   ],
+   "caption": "Wrapping gifts with chipped polish? Your hands are in every photo this week.\n\nEmily is in Wednesday, Dec 23, our last nail day before Christmas. Gel Manicure $55, Signature Manicure $35, or the Festive Pedicure $80.\n\nBook at the link in bio.",
+   "tags": "#ChristmasNails #HolidayNails #GelManicure #HammontonNails #TaffetaSalonAndSpa"
+  },
+  {
+   "id": "dwed-3",
+   "account": "taffetaweddings",
+   "at": "2026-12-22T17:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dwed-3-1.jpg"
+   ],
+   "caption": "Not sure if you want your hair up or down on the big day?\n\nUse your holiday parties as practice. Wear your hair up once. Try the red lip. Look at the photos and notice what you love. Then bring those pictures to your bridal preview.\n\nBook your preview at the link in bio.",
+   "tags": "#BridalHair #BridalPreview #2027Bride #SouthJerseyWeddings #TaffetaWeddings"
+  },
+  {
+   "id": "dhp-5",
+   "account": "hiprettybrand",
+   "at": "2026-12-22T17:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dhp-5-1.jpg"
+   ],
+   "caption": "Feeling like you should have done more this year? You did enough.\n\nRest counts too. Take the nap, eat the cookie, leave the dishes for tomorrow.\n\nSend this to someone who needs to hear it.",
+   "tags": "#PepTalk #SelfLove #RestIsProductive #HolidaySeason #HiPretty"
+  },
+  {
+   "id": "dsalon-5",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-23T12:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dsalon-5-1.jpg"
+   ],
+   "caption": "From our chairs to your table, happy holidays. 🤍\n\nThank you for trusting us with your hair, skin and nails this year.\n\nHoliday hours: we’re open 9 am to 2 pm on Christmas Eve (Thu Dec 24), and closed Christmas Day through Mon Dec 28. We’re back Tue Dec 29, 9 am to 8 pm.\n\nStill need a gift? Gift cards are at the link in bio.",
+   "tags": "#HappyHolidays #SmallBusinessLove #HammontonNJ #SouthJerseySalon #TaffetaSalonAndSpa"
+  },
+  {
+   "id": "dsalon-6",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-27T17:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dsalon-6-1.jpg"
+   ],
+   "caption": "Your New Year’s Eve outfit is ready, but your hair plan isn’t?\n\nA Formal Style ($105) or a Blow Dry ($50+) with curls ($25), set to last through the night. Add Airbrush Makeup ($95) for the photos.\n\nBook at the link in bio.",
+   "tags": "#NewYearsEveHair #NYEHair #Blowout #HammontonSalon #TaffetaSalonAndSpa"
+  },
+  {
+   "id": "dwed-4",
+   "account": "taffetaweddings",
+   "at": "2026-12-27T17:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dwed-4-1.jpg"
+   ],
+   "caption": "Getting married in 2027 and haven’t booked hair and makeup yet?\n\nWe do hair and makeup for you and your whole party, on location in New Jersey, New York, Pennsylvania, Delaware and Florida. Dates go one couple at a time.\n\nCheck your date at the link in bio.",
+   "tags": "#2027Wedding #BridalMakeup #NJWeddings #SouthJerseyWeddings #TaffetaWeddings"
+  },
+  {
+   "id": "dhp-6",
+   "account": "hiprettybrand",
+   "at": "2026-12-28T14:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dhp-6-1.jpg"
+   ],
+   "caption": "Forget the long list of resolutions. Pick one word for 2027.\n\nOurs is “calm.” Tell us yours in the comments.",
+   "tags": "#WordOfTheYear #NewYear #2027Goals #PepTalk #HiPretty"
+  },
+  {
+   "id": "dspa-5",
+   "account": "spa.taffeta",
+   "at": "2026-12-28T17:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dspa-5-1.jpg"
+   ],
+   "caption": "Starting the new year with dull, uneven skin?\n\nThe Nano Needling Facial gives smoother, brighter skin with no downtime and no numbing. 75 minutes for $199, or a series of 3 for $650.\n\nBook your first one at the link in bio.",
+   "tags": "#NanoNeedling #NewYearSkin #SmoothSkin #SouthJerseySpa #TaffetaSpa"
+  },
+  {
+   "id": "dsalon-9",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-29T17:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dsalon-9-1.jpg"
+   ],
+   "caption": "Your hands will be in every midnight toast photo. Are your nails ready?\n\nEmily is in Wednesday, Dec 30. A Gel Manicure ($55) lasts through New Year’s and beyond, or go bold with a Gel-X Full Set ($110).\n\nBook at the link in bio.",
+   "tags": "#NewYearsNails #NYENails #GelManicure #HammontonNails #TaffetaSalonAndSpa"
+  },
+  {
+   "id": "dsalon-7",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-30T12:30:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dsalon-7-1.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dsalon-7-2.jpg",
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dsalon-7-3.jpg"
+   ],
+   "caption": "Found a Taffeta gift card under the tree? Here’s what to book first.\n\nA Glaze ($45), a Gel Manicure ($55), a 35-minute Express Facial ($99), a Lash Lift ($100) or the Festive Pedicure ($80).\n\nWant this every month? The Beauty Membership is really just $25 a month. You pay $75, and $50 of it goes toward any salon or spa service each month, plus member gifts.\n\nBook at the link in bio.",
+   "tags": "#GiftCard #SelfCare #HammontonSalon #SouthJerseySpa #TaffetaSalonAndSpa"
+  },
+  {
+   "id": "dwed-5",
+   "account": "taffetaweddings",
+   "at": "2026-12-31T10:00:00-05:00",
+   "ok": true,
+   "urls": [
+    "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/feed/dwed-5-1.jpg"
+   ],
+   "caption": "To every couple who let us be part of their wedding morning this year: thank you. 🤍\n\nAnd to everyone saying yes tonight, congratulations. When you’re ready, we’d love to hear about your plans. Tap the link in bio.",
+   "tags": "#HappyNewYear #NewYearsEveProposal #JustEngaged #SouthJerseyWeddings #TaffetaWeddings"
   }
  ],
  "reels": [
@@ -1216,7 +1638,10 @@
    "stx-nds-hipretty-1126": "71f56456",
    "img:nds-hipretty-1130:0": "e99c5888",
    "img:nds-spa-1130:0": "9b352c5c",
-   "stx-nds-hipretty-1129": "c4ea109e"
+   "stx-nds-hipretty-1129": "c4ea109e",
+   "img:dsalon-4:0": "496bd79e",
+   "img:dspa-1:0": "2747f8f1",
+   "img:dvs-spa-2:0": "55abd0d4"
   }
  }
 }
