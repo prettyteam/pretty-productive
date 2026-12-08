@@ -155,7 +155,9 @@
     for(var y=0;y<16;y++)for(var i=0;i<16;i++){var a=(y*17+i)*4,b=a+4;n=n<<1|((d[a]*3+d[a+1]*6+d[a+2])>(d[b]*3+d[b+1]*6+d[b+2])?1:0);if(++k%4===0){out+=n.toString(16);n=0}}
     return out}
   var BITS=[0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4];
-  function same(a,b){if(!a||!b||a.length!==b.length)return false;var d=0;for(var i=0;i<a.length;i++){d+=BITS[parseInt(a[i],16)^parseInt(b[i],16)];if(d>28)return false}return true}
+  // Dec 8 2026 (Dom: some photos would not go in): look-alike pictures, like Stories made from the same template, came within
+  // 28 of 256 and were skipped as "already here". Now only the same picture counts (within 1), so nothing different is skipped.
+  function same(a,b){if(!a||!b||a.length!==b.length)return false;var d=0;for(var i=0;i<a.length;i++){d+=BITS[parseInt(a[i],16)^parseInt(b[i],16)];if(d>1)return false}return true}
   function imgFrom(u){return new Promise(function(res){var im=new Image();im.onload=function(){res(im)};im.onerror=function(){res(null)};im.src=u})}
   function albumFps(album){
     var list=photos.filter(function(p){return p.album===album&&!p.video&&!fps[p.id]}),need=list.filter(function(p){return p.kind==='d'&&!MK._thumbs.has(p.id)}).map(function(p){return p.id}),b=[];
@@ -358,16 +360,18 @@
   function vB64(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.onerror=rej;r.readAsDataURL(b)})}
   function uploadVids(files){
     if(busy){vwait=vwait.concat(files);return}
-    var album=cur,total=files.length,i=0,ok=0,dupv=0,vids=[],say=function(t,pc){var m=$('vmsg');if(m)m.textContent=t;if(mode!=='videos')$('upmsg').textContent=t;if(window.TUp)TUp.say(t,'busy',pc)};busy=true;awake(true);
+    var album=cur,total=files.length,i=0,ok=0,dupv=0,vids=[],bad=[],say=function(t,pc){var m=$('vmsg');if(m)m.textContent=t;if(mode!=='videos')$('upmsg').textContent=t;if(window.TUp)TUp.say(t,'busy',pc)};busy=true;awake(true);
     function one(f){var lead='Video '+(i+1)+' of '+total;say(lead+': getting it ready\u2026');var c0;
+      // Dec 8 2026: a video still in iCloud can come through empty; say so instead of a plain "did not upload".
+      if(!f.size){bad.push((f.name||'video')+' (came through empty: open it in the Photos app first so it downloads, then add it again)');say(lead+' came through empty. Open it in the Photos app first so it downloads, then add it again.');return new Promise(function(r){setTimeout(r,2500)})}
       return vCover(f).then(function(c){c0=c||{};return MK.api('vidStart',{album:album,by:MK.who||'',video:{name:f.name,type:f.type||'video/mp4',size:f.size,thumb:c0.thumb||'',w:c0.w||0,h:c0.h||0}})})
         .then(function(st){return vSend(st.url,f,function(p){say(lead+': '+p+'%. Keep this page open.',p)}).then(function(){return MK.api('vidCheck',{token:st.token})})
           .then(function loop(r){if(r.done)return r;var off=r.next||0;say(lead+': '+Math.round(100*off/f.size)+'%. Keep this page open.');
             var piece=f.slice(off,Math.min(f.size,off+16*1048576));return vB64(piece).then(function(d){return MK.api('vidChunk',{token:st.token,offset:off,data:d})}).then(loop)})})
         .then(function(r){ok++;if(r.photo)vids.push(r.photo.id);if(c0&&c0.thumb&&r.photo)MK._thumbs.set(r.photo.id,'data:image/jpeg;base64,'+c0.thumb)})
-        .catch(function(e){if(e&&e.message==='dup'){dupv++;say(lead+' is already in this album, so I skipped it.');return}say(lead+' did not upload'+(e&&e.message==='too_big'?' because it is over 1 GB':'')+'. Try that one again.');return new Promise(function(r){setTimeout(r,2500)})});}
+        .catch(function(e){if(e&&e.message==='dup'){dupv++;say(lead+' is already in this album, so I skipped it.');return}var why=e&&e.message==='too_big'?'over 1 GB, trim it on the phone first':e&&e.message==='expired'?'it took too long, keep the page open and add it again':e&&e.message==='offline'?'the internet dropped, add it again':'code: '+String(e&&e.message||'error').slice(0,40);bad.push((f.name||'video')+' ('+why+')');say(lead+' did not upload ('+why+'). Try that one again.');return new Promise(function(r){setTimeout(r,2500)})});}
     files.reduce(function(pr,f){return pr.then(function(){return one(f)}).then(function(){i++})},Promise.resolve())
-      .then(function(){busy=false;awake(false);var said=ok+' video'+(ok===1?'':'s')+' added'+(dupv?'. '+dupv+(dupv===1?' was':' were')+' already in this album, so I skipped '+(dupv===1?'it':'them'):'')+(ok+dupv<total?'. '+(total-ok-dupv)+' did not go through.':'.');say(said);if(window.TUp)TUp.done(ok,total-ok,'video');
+      .then(function(){busy=false;awake(false);var said=ok+' video'+(ok===1?'':'s')+' added'+(dupv?'. '+dupv+(dupv===1?' was':' were')+' already in this album, so I skipped '+(dupv===1?'it':'them'):'')+(ok+dupv<total?'. '+(total-ok-dupv)+' did not go through'+(bad.length?': '+bad.slice(0,6).join('; '):'')+'.':'.');say(said);if(window.TUp)TUp.done(ok,total-ok,'video');
         if(vids.length&&retailOK(album))retailSort(vids,said,function(t){var m=$('vmsg');if(m)m.textContent=t;if(mode!=='videos')msg(t)});else{MK.refresh();next()}});
   }
   renderTabs();renderPhotos();
