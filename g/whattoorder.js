@@ -126,7 +126,7 @@
      cart, so: Open Store & Copy List copies "item x qty" and opens the store; Claude Fills My Cart copies the same list as a
      request and opens the project chat, and Claude fills that cart in Chrome on her Mac or the front desk PC, stopping before checkout. */
   const PROJ='https://claude.ai/code/project/chan_01RKzU12pvLbLFzH5MjJqTTo';
-  const fillBar=st=>/^(Count First|Recount)/i.test(st)?'':'<div class="wfill"><button type="button" class="wfc" data-st="'+esc(st)+'" data-url="'+esc(URL[st]||'')+'">'+(URL[st]?'Open Store & Copy List':'Copy List')+'</button><button type="button" class="wfc wfcc" data-st="'+esc(st)+'">Claude Fills My Cart</button><small class="wfcm" hidden></small></div>';
+  const fillBar=st=>/^(Count First|Recount|Next Order)/i.test(st)?'':'<div class="wfill"><button type="button" class="wfc" data-st="'+esc(st)+'" data-url="'+esc(URL[st]||'')+'">'+(URL[st]?'Open Store & Copy List':'Copy List')+'</button><button type="button" class="wfc wfcc" data-st="'+esc(st)+'">Claude Fills My Cart</button><small class="wfcm" hidden></small></div>';
   const storeCard=(st,rows,note)=>'<div class="wst"><div class="top"><h2>'+esc(st)+'</h2>'+(URL[st]?'<a href="'+esc(URL[st])+'" target="_blank" rel="noopener">Open Store</a>':'')+'</div>'+(note?'<p>'+esc(note)+'</p>':'')+rows.join('')+(rows.some(r=>/class="(qty|q[^"]*)">(×\d|Order \d)/.test(r))?fillBar(st):'')+'</div>';
   const byStore=list=>{const g={};list.forEach(([st,r])=>(g[st]||=[]).push(r));
     const keys=Object.keys(g).sort((a,b)=>(a===ASK)-(b===ASK)||a.localeCompare(b));return keys.map(k=>[k,g[k]])};
@@ -206,14 +206,15 @@
     ((R&&R.order)||[]).forEach(([s,x])=>{const on=oo.filter(q=>String(q[1]).toLowerCase()===String(s).toLowerCase()),L=parseList(x);
       /* on-the-way rule: take what is already ordered off each item; an item fully on the way leaves the list */
       let gone=0;if(!/recount/i.test(s))L.items=L.items.filter(it=>{const w=colorWay(it.name);if(!w)return true;const q=n(it.qty)||1;if(w>=q){gone++;return false}it.qty=String(q-w);return true});
-      backN+=L.items.length||(gone?0:1);
+      const later=/^next order/i.test(s);   /* Next Order (Alexandra, Dec 8 2026): low but rarely used shades wait for the next order */
+      if(!later)backN+=L.items.length||(gone?0:1);
       if(on.length) back.push([String(s),note('Already ordered '+day(on[0][0])+(gone?': '+gone+(gone===1?' item is':' items are')+' on the way, so '+(gone===1?'it is':'they are')+' off this list.':'.')+' See On The Way.')]);
       L.notes.filter(t=>!DROPNOTE.test(t)).forEach(t=>back.push([String(s),note(t+'.')]));
       /* Recount first card: each shade gets its own Count button too (Alexandra, Nov 2 2026) */
       const inStore=[];
       L.items.filter(it=>!NOUSE.test(it.name)).forEach(it=>{const sh=shadeOf(it.name);if(inStore.includes(sh.key))return;inStore.push(sh.key);   /* one row per shade, one Wella Blondor (Nov 3 2026) */
         const nm=sh.brand==='Wella Blondor'?sh.name:it.name;back.push([String(s),/recount/i.test(s)?{cnt:nm}:qrow(nm,it.qty,'')]);
-        if(!/recount/i.test(s)){const t=(backTot[String(s)]||={n:0,k:0});t.n+=(+it.qty||1);t.k++}});});
+        if(!/recount/i.test(s)&&!later){const t=(backTot[String(s)]||={n:0,k:0});t.n+=(+it.qty||1);t.k++}});});
     const prices=(R&&R.prices)||[];
     /* Count These First (Alexandra, Nov 2 2026): the estimate is the last shelf count minus SureTint bowls, so unweighed bowls make it
        read high. Each Monday Rose counts what the list says to order plus the fastest-used shades, and types it in Backbar counts. */
@@ -236,7 +237,7 @@
         +'<span class="wcin" hidden><input type="number" inputmode="numeric" min="0" max="9999" aria-label="How many on the shelf and in the back room"><button type="button" class="wcsave">Save</button></span></div>'};
     /* every shade to count (order list + fastest-used), merged by brand and shade code, then grouped and sorted */
     const toCount=[];
-    ((R&&R.order)||[]).forEach(([s,x])=>parseList(x).items.filter(it=>!NOUSE.test(it.name)).forEach(it=>toCount.push({nm:it.name,det:(/recount/i.test(s)?'Recount':s)+(it.qty?' · order '+it.qty:'')})));
+    ((R&&R.order)||[]).filter(([s])=>!/^next order/i.test(s)).forEach(([s,x])=>parseList(x).items.filter(it=>!NOUSE.test(it.name)).forEach(it=>toCount.push({nm:it.name,det:(/recount/i.test(s)?'Recount':s)+(it.qty?' · order '+it.qty:'')})));
     fast.forEach(([l,p,u])=>{const x=ohOf(l,p);toCount.push({nm:l+' '+p,det:'About '+u+' used a week'+(x?' · estimate '+fmt(x[4])+' on hand':'')})});
     /* Nov 12 2026 (Alexandra said yes): used on the SureTint scale but never counted, so the app can't track them yet.
        Once counted here, the daily color refresh starts tracking them from that count. */
@@ -372,7 +373,7 @@
       bwG,'Product',['Wash Station Backbar','The big backbar-size shampoos and conditioners we use at the wash station.'])   /* Alexandra, Nov 28 2026: "its own wash station backbar" */
       +(bxG.length?xlist('','',bxG,'Product',['Styling & More','The same products we sell, kept in the back for guests: styling products, treatments and the rest. Count only what is in the back here. Shelf counts go on the Retail list.']):'');
     /* Alexandra, Nov 28 2026: each store's color list starts closed, showing the store and its total; tap + to open it */
-    const backCards=byStore(back).filter(([s])=>!(countFirst&&/recount/i.test(s))).map(([s,rs])=>'<details class="wmore wfam"><summary>'+esc(s)+(backTot[s]?'<span class="q wfn">'+backTot[s].n+' to order</span>':'')+'</summary><div>'+storeCard(s,(backTot[s]?[totRow(backTot[s])]:[]).concat(rs.map(r=>typeof r==='string'?r:crow(r.cnt,'Count the shelf and back room'))).concat(prices.filter(p=>String(p[1]).toLowerCase()===s.toLowerCase()).map(([i,,p])=>row(i,'Best price here',p,'g'))))+'</div></details>');
+    const backCards=byStore(back).filter(([s])=>!(countFirst&&/recount/i.test(s))).sort((a,b)=>/^next order/i.test(a[0])-/^next order/i.test(b[0])).map(([s,rs])=>'<details class="wmore wfam"><summary>'+esc(s)+(backTot[s]?'<span class="q wfn">'+backTot[s].n+' to order</span>':/^next order/i.test(s)?'<span class="q g wfn">can wait</span>':'')+'</summary><div>'+storeCard(s,(backTot[s]?[totRow(backTot[s])]:[]).concat(rs.map(r=>typeof r==='string'?r:crow(r.cnt,'Count the shelf and back room'))).concat(prices.filter(p=>String(p[1]).toLowerCase()===s.toLowerCase()).map(([i,,p])=>row(i,'Best price here',p,'g'))))+'</div></details>');
     /* On The Way: one card per order */
     const ords={};oo.forEach(q=>(ords[q[1]+'|'+q[2]+'|'+q[0]]||=[]).push(q));
     const wayCards=Object.keys(ords).map(k=>{const [st,num,d]=k.split('|'),its=ords[k],s=its[0][5]||'Ordered',a=arrives(s);

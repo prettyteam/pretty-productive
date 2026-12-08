@@ -353,8 +353,20 @@ def order_qty(key, oh, pace, counted=None, fresh=True):
     return max(0, math.ceil(round(6 * pace - oh, 2))) if wl is not None and wl < 3 else 0
 
 
+# Next Order rule (Alexandra, Dec 8 2026: "skip the shades we dont need right now that are low but not likely used and
+# to get put on the next order"). A shade the scale shows used less than 1 bottle every 8 weeks waits on the Next Order
+# list instead of the order-now list. Shades with their own Keep number (named by Alexandra or Rose, or typed in the app)
+# and the developers/lighteners with exact keeps always order now.
+RARE_PACE = 0.125
+
+
+def rarely_used(key, pace):
+    return pace < RARE_PACE and not set_par(key) and not exact_keep(key)
+
+
 def order_lists(items):
-    """items = [(key, counted, on hand, pace)] -> ({store: [(name, qty)]}, [recount names]); Color Renew left off."""
+    """items = [(key, counted, on hand, pace)] -> ({store: [(name, qty)]}, [recount names]); Color Renew left off.
+    Rarely used shades go under the store 'Next Order' as (name, qty, real store)."""
     stores, recount = {}, []
     for key, counted, oh, pace, *more in items:
         if unused(*key) or discontinued(key):
@@ -362,6 +374,8 @@ def order_lists(items):
         q = order_qty(key, oh, pace, counted, *more)
         if q is None:
             recount.append(item_name(key))
+        elif q > 0 and rarely_used(key, pace):
+            stores.setdefault('Next Order', []).append((item_name(key), q))
         elif q > 0:
             stores.setdefault(STORE.get(key[0], 'Other'), []).append((item_name(key), q))
     for v in stores.values():

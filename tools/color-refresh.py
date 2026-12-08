@@ -31,7 +31,7 @@ from importlib.machinery import SourceFileLoader
 
 co = SourceFileLoader('co', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'color-onhand.py')).load_module()
 BRANDS = ('Alter Ego', 'Brazilian Blowout', 'Goldwell', 'Redken', 'Wella')
-COLOR_STORES = ('DePasquale', 'SalonCentric', 'CosmoProf', 'Recount first')
+COLOR_STORES = ('DePasquale', 'SalonCentric', 'CosmoProf', 'Recount first', 'Next Order')
 
 
 def key_of(line):
@@ -410,6 +410,9 @@ def refresh(inv, stock_rows, order_rows, now=None, year=2026, usage_rows=None):
     for s in ('DePasquale', 'SalonCentric', 'CosmoProf'):
         if stores.get(s):
             order.append([s, ', '.join('%s ×%d' % (n, q) for n, q in stores[s]) + '. Skip anything already on order.'])
+    if stores.get('Next Order'):
+        order.append(['Next Order', ', '.join('%s ×%d' % (n, q) for n, q in stores['Next Order'])
+                      + '. These are low but the scale shows less than 1 used every 8 weeks. They can wait. Add them to your next order from their store.'])
     for s, x in R['base']['order']:
         # Nov 27 2026: the weekly report's own CosmoProf line is no longer kept when the counts say nothing is needed
         # (it kept "Blondor ×2" on the list after Alexandra counted 5 on the shelf). Blondor is tracked like the rest.
