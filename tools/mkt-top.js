@@ -55,9 +55,9 @@ function top(){
  var a=fold('mk-f-plan','How posting works & the posting plan',[lead,rule,plan]),
      b=fold('mk-f-ins',insTitle,[ins]),
      c=fold('mk-f-miss','Missed & what’s coming',[miss]);
- q('section.mk-carry').forEach(function(s){c.querySelector('.mk-in').appendChild(s)});
+ q('section.mk-carry').forEach(function(s){var ci=c.querySelector('.mk-in');if(s.parentNode!==ci)ci.appendChild(s)});
  [a,b,c].forEach(function(d){if(d.parentNode!==box)box.appendChild(d)});
- b.querySelector('summary').textContent=insTitle;
+ var bs=b.querySelector('summary');if(bs.textContent!==insTitle)bs.textContent=insTitle;
  /* long month notes fold to "About this month" (live Pretty Life already does this; same look here) */
  q('#p-social .month p.mnote').forEach(function(nt){if(nt.closest('details'))return;
   var det=document.createElement('details');det.className='mk-tf';var sm=document.createElement('summary');sm.textContent='About this month';
@@ -87,11 +87,37 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
  var id=a.getAttribute('href').slice(1);if(!id)return;var t=document.getElementById(id);if(!t)return;
  if(t.matches('section.acct')){t.classList.remove('mk-shut');remember(t.id,true)}else openFor(t)},true);
 
+/* Safety net (Dec 8 2026, Alexandra: "my marketing site still shows november"): a little after the page opens,
+   if a past month still has its own button, put it in Archive (its posts still to come go in the Missed row),
+   and open this month. Nothing is deleted, and checkmarks are not touched. */
+var MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function pad(n){return(n<10?'0':'')+n}
+function months(){
+ var now=new Date(),curI=now.getMonth(),today=now.getFullYear()+'-'+pad(curI+1)+'-'+pad(now.getDate()),ms=today.slice(0,8)+'01';
+ var arch=document.getElementById('m-arch'),curBtn=document.querySelector('.mbtn[data-m="'+MON[curI]+'"]');if(!arch||!curBtn)return;
+ if(window.mkOrder){try{window.mkOrder()}catch(e){}}
+ setTimeout(function(){
+  q('.mbtn').forEach(function(b){var mi=MON.indexOf(b.dataset.m),box=document.getElementById('m-'+b.dataset.m);if(mi<0||!box||b===curBtn)return;
+   var own=q('.post[data-date]',box).map(function(p){return p.dataset.date}).filter(function(d){return +d.slice(5,7)-1===mi}).sort();
+   if(!own.length||own[own.length-1]>=ms)return;   /* not a past month */
+   var soon=q('.post[data-date]',box).filter(function(p){return p.dataset.date>=today});
+   if(soon.length&&!document.getElementById('mk-carry-'+b.dataset.m)){
+    var name=new Date(2026,mi,1).toLocaleString('en-US',{month:'long'});
+    var sec=document.createElement('section');sec.className='acct mk-carry';sec.id='mk-carry-'+b.dataset.m;
+    var h=document.createElement('h2');h.textContent='Still coming from '+name;sec.appendChild(h);
+    var g=document.createElement('div');g.className='posts';soon.forEach(function(p){g.appendChild(p)});sec.appendChild(g);
+    var f=document.querySelector('#mk-f-miss .mk-in');if(f)f.appendChild(sec)}
+   box.classList.remove('month');box.hidden=false;arch.insertBefore(box,arch.firstChild);b.remove()});
+  if(!run.once){run.once=1;if(curBtn.getAttribute('aria-pressed')!=='true'&&!document.querySelector('.mbtn[data-m="arch"][aria-pressed="true"]'))curBtn.click()}
+ },300)}
+setTimeout(months,2500);
+
 var t=0;function run(){clearTimeout(t);t=setTimeout(function(){try{css();top();accounts()}catch(e){console.warn('mk-top',e)}},120)}
 window.mkTop=run;
 var p=document.getElementById('p-social');
 if(p&&window.MutationObserver)new MutationObserver(function(ms){
- if(ms.some(function(m){return[].some.call(m.addedNodes,function(n){return n.nodeType===1&&(n.matches('section.acct')||n.querySelector&&n.querySelector('section.acct'))})}))run()
+ /* only new account sections or a new "Still coming" box need a pass; our own moves are skipped */
+ if(ms.some(function(m){return[].some.call(m.addedNodes,function(n){return n.nodeType===1&&(n.matches('section.acct')&&(!n.dataset.mkTop||n.classList.contains('mk-carry')&&!n.closest('#mk-f-miss')))})}))run()
 }).observe(p,{childList:true,subtree:true});
 run();
 })();
