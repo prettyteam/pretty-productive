@@ -398,4 +398,15 @@
     tp.addEventListener('click',function(e){if(e.isTrusted)sel(false);});
     tp.parentNode.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[role=tab]');if(t&&t!==tv&&t!==tp){tv.setAttribute('aria-selected','false');mode='photos';}});
   })();
+  // New version on its own (Dec 8 2026, Alexandra: Dom had to swipe out of the app and back in to see changes).
+  // The albums already refresh when the page comes back on screen. This also looks every 2 minutes (and when she comes
+  // back to the page) for a newer page or Photos tab (by file size, so other site updates don't count), and if there is one it reloads by itself on the same tab and album,
+  // but only when nothing is uploading, no photo is open, and nobody is typing.
+  (function(){var tags={},pend=false,U=['c/page.bin','../tools/mkt-photos.js'];
+    function head(u){return fetch(u+'?v='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){if(!r.ok)return '';var e=(r.headers.get('etag')||'').replace(/"/g,'');return e.split('-')[1]||r.headers.get('content-length')||''}).catch(function(){return ''})}
+    function calm(){var a=document.activeElement;return !busy&&!MK.busy&&!(lb&&lb.open)&&!document.querySelector('dialog[open]')&&!document.querySelector('[data-dirty]')&&!(a&&a.matches&&a.matches('input[type=text],input:not([type]),textarea,[contenteditable]'))}
+    function check(){if(document.visibilityState!=='visible')return;Promise.all(U.map(head)).then(function(t){var nw=false;
+      U.forEach(function(u,k){if(!t[k])return;if(tags[u]&&tags[u]!==t[k])nw=true;tags[u]=t[k]});
+      if(nw)pend=true;if(pend&&calm())location.reload()})}
+    check();setInterval(check,120000);document.addEventListener('visibilitychange',check);})();
 })();
