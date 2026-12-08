@@ -3147,7 +3147,11 @@ $("#calCheck").onclick=async()=>{
 const PV_LENGTHS=['18"','20"','22"','24"'];
 const PV_COLORS=["Jet black","Off black","Dark brown","Medium brown","Light brown","Dark blonde","Golden blonde","Ash blonde","Platinum","Red / auburn","Blend / balayage","Other"];
 let previews=[], pvSel=null, pvLoaded=false, pvLoading=false, pvThumbs={};
-const pvDay=p=>{const d=new Date(p.start);return p.allDay?new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()):d};
+/* calendar previews always show salon time (New York), the same as the Timeline, even on a phone set to another
+   time zone (Danielle Welker's 5:30 preview, Dec 8 2026: one time on the Previews tab, another from the calendar) */
+const PV_TZ_FMT=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",hourCycle:"h23"});
+const pvNY=d=>{const o={};PV_TZ_FMT.formatToParts(d).forEach(x=>o[x.type]=x.value);return new Date(+o.year,+o.month-1,+o.day,+o.hour%24,+o.minute)};
+const pvDay=p=>{const d=new Date(p.start);return p.allDay?new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()):pvNY(d)};
 const pvWhen=p=>{const d=pvDay(p);const day=d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"});
   return p.allDay?day:day+" · "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})};
 async function loadPreviews(force){
