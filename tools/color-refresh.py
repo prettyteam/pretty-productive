@@ -31,7 +31,8 @@ from importlib.machinery import SourceFileLoader
 
 co = SourceFileLoader('co', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'color-onhand.py')).load_module()
 BRANDS = ('Alter Ego', 'Brazilian Blowout', 'Goldwell', 'Redken', 'Wella')
-COLOR_STORES = ('DePasquale', 'SalonCentric', 'CosmoProf', 'Recount first')
+STALE_DAYS = 10   # Rose counts every Monday, so a count older than this is from before the last order came in
+COLOR_STORES = ('DePasquale', 'SalonCentric', 'CosmoProf', 'Recount first', 'Next Order')
 
 
 def key_of(line):
@@ -375,6 +376,7 @@ def refresh(inv, stock_rows, order_rows, now=None, year=2026, usage_rows=None):
     co.KEEP_OV.clear()
     co.KEEP_OV.update({k: ov['%s|%s|%s' % k][0] for k in keys if '%s|%s|%s' % k in ov})
     new_rows, items, fresh, added = [], [], 0, 0
+    stale = set()
     counted_names = []      # counted since the weekly report: off Count These First (Alexandra Nov 27 2026)
     for r, k in zip(rows, keys):
         line, shade, counted, used, oh, pace, wl = (list(r) + [None] * 8)[:7]
@@ -398,25 +400,36 @@ def refresh(inv, stock_rows, order_rows, now=None, year=2026, usage_rows=None):
         else:
             keep = co.KEEP_OV[k] if k in co.KEEP_OV else (par if co.exact_keep(k) else max(0, math.ceil(round(max(par, co.WEEKS * pace) - 0.25, 2)))) if par is not None else (math.ceil(round(6 * pace, 2)) if pace > 0 else 0)
             q = co.order_qty(k, now_oh + way.get(k, 0), pace, counted, fresh_count)
+            # Alexandra Dec 8 2026 ("thats where it gets confusing and is not accurate"): a shade is only ordered from a
+            # recent count. Last counted over STALE_DAYS ago (or never) and low: count it first, don't order it, since a
+            # box that came in may never have been logged (SalonCentric emails often leave the Shades EQ shade unnamed).
+            if q and q > 0 and (not st or (now - st[1]).days > STALE_DAYS):
+                q = None
+                stale.add(k)
         new_rows.append([line, shade, counted, round(float(used or 0) + extra_use, 2), now_oh, round(pace, 2),
                          round(now_oh / pace, 1) if pace > 0 else None, keep, round(way.get(k, 0), 2), -1 if q is None else q,
                          '%s|%s|%s' % k])   # [10] id the app saves a typed Keep ('k:') or count ('b:') under
-        items.append((k, counted, now_oh + way.get(k, 0), pace, fresh_count))
+        if k not in stale:
+            items.append((k, counted, now_oh + way.get(k, 0), pace, fresh_count))
         if st and st[1] > ran and not co.unused(*k):
             counted_names.append(co.item_name(k))
     stores, recount = co.order_lists(items)
+    recount += sorted(co.item_name(k) for k in stale)
     R['countedSince'] = sorted(set(counted_names))
     order = []
     for s in ('DePasquale', 'SalonCentric', 'CosmoProf'):
         if stores.get(s):
             order.append([s, ', '.join('%s ×%d' % (n, q) for n, q in stores[s]) + '. Skip anything already on order.'])
+    if stores.get('Next Order'):
+        order.append(['Next Order', ', '.join('%s ×%d' % (n, q) for n, q in stores['Next Order'])
+                      + '. These are low but the scale shows less than 1 used every 8 weeks. They can wait. Add them to your next order from their store.'])
     for s, x in R['base']['order']:
         # Nov 27 2026: the weekly report's own CosmoProf line is no longer kept when the counts say nothing is needed
         # (it kept "Blondor ×2" on the list after Alexandra counted 5 on the shelf). Blondor is tracked like the rest.
         if s not in COLOR_STORES:
             order.append([s, x])
     if recount:
-        order.append(['Recount first', 'The scale used more of these than the last count showed. A new box likely came in that was never logged. Count them before ordering: '
+        order.append(['Recount first', 'These look low, but their last count is old or a new box came in that was never logged. Count them before ordering: '
                       + ', '.join(recount) + '.'])
     # No order holds (Alexandra, Nov 16 2026: "i want all her stuff to update based on what all reports show and what her
     # counts show"). The Nov 12 hold is gone for good; any leftover R.hold is dropped so the lists always follow the reports and counts.
