@@ -658,7 +658,7 @@ details.days summary::-webkit-details-marker{display:none}
 <script src="g/bride-links.js?v=1"></script>
 <script src="g/tcal.js?v=3"></script>
 <script src="g/inventory.js?v=9"></script>
-<script src="g/whattoorder.js?v=58"></script>
+<script src="g/whattoorder.js?v=59"></script>
 <link rel="stylesheet" href="g/rx.css?v=9">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -2018,7 +2018,10 @@ async function stockSave(inp,id,item,n){
   inp.classList.remove('err'); inp.classList.add('ok'); if(stock) stock[id]={n};
   const g=inp.closest('details.invg'); if(g) g.dispatchEvent(new Event('recount'));
   try{const r=await fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'stock',id,item,n,slug:st.slug,t:st.t})});
-    const j=await r.json(); if(!j.ok) throw new Error();}
+    const j=await r.json(); if(!j.ok) throw new Error();
+    /* Dec 8 2026 (App count sticks): save how many had sold so far, so later sales come off this count */
+    const y=/^r:/.test(id)&&window.WhatToOrder&&WhatToOrder.ytdOf&&WhatToOrder.ytdOf(id);
+    if(y!=null&&y!==false&&y!==undefined) fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'stock',id:'ry:'+id.slice(2),item:'YTD sold when counted: '+item,n:y,slug:st.slug,t:st.t})}).catch(()=>{});}
   catch(e){if(stock){if(was)stock[id]=was;else delete stock[id]} if(g) g.dispatchEvent(new Event('recount'));
     inp.classList.remove('ok'); inp.classList.add('err'); inp.dataset.dirty='1'; const m=inp.parentNode.querySelector('small'); if(m) m.textContent=HUB.data&&HUB.data.stockEdit?'didn’t save, try again':'not saved yet (sheet update needed)'}
 }
