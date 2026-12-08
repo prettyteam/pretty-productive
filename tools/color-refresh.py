@@ -23,6 +23,8 @@ Then the order list is rebuilt with Rose's par levels (tools/color-onhand.py ord
                 one row per product per day from SureTint Inventory Usage. A date with any row counts as weighed; a
                 weighed day with no row for a shade means none of it was used.
 Prints a short summary. Open the doc first with tools/inv-open.mjs and seal it again with tools/publish.mjs --inv inv.json.
+If you re-seal docs/inv-*.enc in place instead of running publish.mjs, ALSO run tools/desk-color.mjs --inv inv.json --guide <desk key>
+so the Front Desk color list (d/desk-color.dat) gets the same list. Skipping it left the desk list on Dec 7 (Dec 8 2026).
 Safe to run any number of times: it always starts from the weekly report rows saved in report.base.
 """
 import argparse, json, math, os, re
