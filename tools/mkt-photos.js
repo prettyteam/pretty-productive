@@ -89,7 +89,7 @@
     // Dom, Nov 27 2026: videos would not upload from the Photos tab because its picker only took photos. When the server takes
     // videos, the Photos tab picker takes them too, and videos go to this album's Videos tab.
     if($('pick'))$('pick').accept=canV?'image/*,video/*':'image/*';var vb=box('o-vbar','pupbar','div',$('upbar'));
-    if(!vb.dataset.on){vb.dataset.on=1;vb.innerHTML='<label class="pupbtn">Add Photos &amp; Videos<input type="file" id="vpick" accept="image/*,video/*" multiple></label><p class="pdrophint">Pick as many as you want at once. On a computer, you can also drag a whole group of photos and videos onto this page. Videos show here. Photos go to this album on the Photos tab.</p><p id="vmsg" role="status" aria-live="polite"></p>';
+    if(!vb.dataset.on){vb.dataset.on=1;vb.innerHTML='<label class="pupbtn">Add Photos &amp; Videos<input type="file" id="vpick" accept="image/*,video/*" multiple></label><button type="button" id="mk-dupv">Remove Doubles</button><p class="pdrophint">Pick as many as you want at once. On a computer, you can also drag a whole group of photos and videos onto this page. Videos show here. Photos go to this album on the Photos tab.</p><p id="vmsg" role="status" aria-live="polite"></p>';
       // On an iPhone the page sees nothing until the phone has every picked video ready, which can take minutes, and a picked video
       // that is only in iCloud can come back as nothing at all. Say so out loud instead of staying blank (Alexandra, Nov 12 2026).
       // Blue check mark on iPhone (Alexandra, Nov 12 2026): after the check mark the phone gets videos ready before the page
@@ -307,7 +307,7 @@
   // (Drive keeps removed photos in its trash for 30 days).
   var dupb=document.createElement('button');dupb.type='button';dupb.id='mk-dups';dupb.textContent='Remove Doubles';$('fullsize').parentNode.after(dupb);dupb.after(sortb);sortb.after(alls);
   var subb=document.createElement('button');subb.type='button';subb.id='mk-sub';subb.textContent='+ Sub Album';subb.hidden=true;subb.onclick=subAlbum;dupb.before(subb);
-  var dst2=document.createElement('style');dst2.textContent='#mk-sub,#mk-dups,#mk-sortkey,#mk-sortall,.mk-undo{font:inherit;font-size:13px;padding:10px 14px;min-height:40px;border:1px solid var(--ink,#111);background:transparent;color:var(--ink,#111);cursor:pointer;border-radius:2px}#mk-dups:disabled,#mk-sortkey:disabled,.mk-undo:disabled{opacity:.4;cursor:default}#mk-sortkey[hidden],#mk-sortall[hidden]{display:none}.mk-undo{padding:6px 12px;min-height:32px;margin-left:4px}';document.head.appendChild(dst2);
+  var dst2=document.createElement('style');dst2.textContent='#mk-sub,#mk-dups,#mk-dupv,#mk-sortkey,#mk-sortall,.mk-undo{font:inherit;font-size:13px;padding:10px 14px;min-height:40px;border:1px solid var(--ink,#111);background:transparent;color:var(--ink,#111);cursor:pointer;border-radius:2px}#mk-dups:disabled,#mk-dupv:disabled,#mk-sortkey:disabled,.mk-undo:disabled{opacity:.4;cursor:default}#mk-sortkey[hidden],#mk-sortall[hidden]{display:none}.mk-undo{padding:6px 12px;min-height:32px;margin-left:4px}';document.head.appendChild(dst2);
   dupb.onclick=function(){if(busy)return;var album=cur;busy=true;dupb.disabled=true;msg('Looking for doubles\u2026');
     albumFps(album).then(function(l){l.sort(function(a,b){return(a.p.addedAt||0)-(b.p.addedAt||0)});var keep=[],extra=[];
       l.forEach(function(x){if(keep.some(function(k){return same(k.fp,x.fp)}))extra.push(x);else keep.push(x)});
@@ -358,16 +358,16 @@
   function vB64(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.onerror=rej;r.readAsDataURL(b)})}
   function uploadVids(files){
     if(busy){vwait=vwait.concat(files);return}
-    var album=cur,total=files.length,i=0,ok=0,vids=[],say=function(t,pc){var m=$('vmsg');if(m)m.textContent=t;if(mode!=='videos')$('upmsg').textContent=t;if(window.TUp)TUp.say(t,'busy',pc)};busy=true;awake(true);
+    var album=cur,total=files.length,i=0,ok=0,dupv=0,vids=[],say=function(t,pc){var m=$('vmsg');if(m)m.textContent=t;if(mode!=='videos')$('upmsg').textContent=t;if(window.TUp)TUp.say(t,'busy',pc)};busy=true;awake(true);
     function one(f){var lead='Video '+(i+1)+' of '+total;say(lead+': getting it ready\u2026');var c0;
       return vCover(f).then(function(c){c0=c||{};return MK.api('vidStart',{album:album,by:MK.who||'',video:{name:f.name,type:f.type||'video/mp4',size:f.size,thumb:c0.thumb||'',w:c0.w||0,h:c0.h||0}})})
         .then(function(st){return vSend(st.url,f,function(p){say(lead+': '+p+'%. Keep this page open.',p)}).then(function(){return MK.api('vidCheck',{token:st.token})})
           .then(function loop(r){if(r.done)return r;var off=r.next||0;say(lead+': '+Math.round(100*off/f.size)+'%. Keep this page open.');
             var piece=f.slice(off,Math.min(f.size,off+16*1048576));return vB64(piece).then(function(d){return MK.api('vidChunk',{token:st.token,offset:off,data:d})}).then(loop)})})
         .then(function(r){ok++;if(r.photo)vids.push(r.photo.id);if(c0&&c0.thumb&&r.photo)MK._thumbs.set(r.photo.id,'data:image/jpeg;base64,'+c0.thumb)})
-        .catch(function(e){say(lead+' did not upload'+(e&&e.message==='too_big'?' because it is over 1 GB':'')+'. Try that one again.');return new Promise(function(r){setTimeout(r,2500)})});}
+        .catch(function(e){if(e&&e.message==='dup'){dupv++;say(lead+' is already in this album, so I skipped it.');return}say(lead+' did not upload'+(e&&e.message==='too_big'?' because it is over 1 GB':'')+'. Try that one again.');return new Promise(function(r){setTimeout(r,2500)})});}
     files.reduce(function(pr,f){return pr.then(function(){return one(f)}).then(function(){i++})},Promise.resolve())
-      .then(function(){busy=false;awake(false);var said=ok+' video'+(ok===1?'':'s')+' added'+(ok<total?'. '+(total-ok)+' did not go through.':'.');say(said);if(window.TUp)TUp.done(ok,total-ok,'video');
+      .then(function(){busy=false;awake(false);var said=ok+' video'+(ok===1?'':'s')+' added'+(dupv?'. '+dupv+(dupv===1?' was':' were')+' already in this album, so I skipped '+(dupv===1?'it':'them'):'')+(ok+dupv<total?'. '+(total-ok-dupv)+' did not go through.':'.');say(said);if(window.TUp)TUp.done(ok,total-ok,'video');
         if(vids.length&&retailOK(album))retailSort(vids,said,function(t){var m=$('vmsg');if(m)m.textContent=t;if(mode!=='videos')msg(t)});else{MK.refresh();next()}});
   }
   renderTabs();renderPhotos();
@@ -398,6 +398,19 @@
     tp.addEventListener('click',function(e){if(e.isTrusted)sel(false);});
     tp.parentNode.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[role=tab]');if(t&&t!==tv&&t!==tp){tv.setAttribute('aria-selected','false');mode='photos';}});
   })();
+  // Double videos (Dec 8 2026, Alexandra: "can it skip double videos"). Adding a video that is already in the album is
+  // skipped by the script (same size, to the byte). Remove Doubles on the Videos tab finds the ones already there,
+  // keeps the first one added of each, and removes the rest (Drive keeps them in its trash for 30 days).
+  document.addEventListener('click',function(e){var b=e.target;if(!b||b.id!=='mk-dupv'||busy)return;var album=cur,say=function(t){var m=$('vmsg');if(m)m.textContent=t};
+    busy=true;b.disabled=true;say('Looking for double videos\u2026');
+    MK.api('vidSizes',{album:album}).then(function(r){var sz=r.sizes||{},seen={},extra=[];
+      photos.filter(function(p){return p.album===album&&p.video&&sz[p.id]}).sort(function(a,c){return(a.addedAt||0)-(c.addedAt||0)})
+        .forEach(function(p){var k=sz[p.id];if(seen[k])extra.push(p);else seen[k]=1});
+      if(!extra.length){say('No double videos in this album.');return}
+      if(!confirm('Found '+extra.length+' double video'+(extra.length>1?'s':'')+' in this album. Remove the extra copies? The first one of each stays.')){say('');return}
+      var n=0;return extra.reduce(function(pr,x){return pr.then(function(){return MK.api('delPhoto',{id:x.id}).then(function(st){n++;say('Removing doubles: '+n+' of '+extra.length);MK.applyState(st)}).catch(function(){})})},Promise.resolve())
+        .then(function(){say(n+' double video'+(n===1?'':'s')+' removed. The first one of each stayed.')})})
+      .catch(function(){say('Could not check for doubles. Try again.')}).then(function(){busy=false;b.disabled=false})});
   // New version on its own (Dec 8 2026, Alexandra: Dom had to swipe out of the app and back in to see changes).
   // The albums already refresh when the page comes back on screen. This also looks every 2 minutes (and when she comes
   // back to the page) for a newer page or Photos tab (by file size, so other site updates don't count), and if there is one it reloads by itself on the same tab and album,
