@@ -15,6 +15,9 @@ then add the swap key + hash to plan.proofs.synced. Where the video goes in plan
 
 story/reel = 1080x1920 (9:16), feed = 1080x1350 (4:5). The video is scaled to fill and centre-cropped,
 H.264 + AAC, 30 fps, max 90 seconds (Stories max 60), moov atom up front so Instagram can read it by URL.
+
+Reels with a Music note (Dec 8 2026): if the post has text 'music:<post id>', use tools/reel-music.py mix instead of
+this script for Reels. It does the same Instagram sizing and adds free music made in the style of her note.
 """
 import subprocess, sys
 
