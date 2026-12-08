@@ -266,6 +266,12 @@ display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
 .qt label{display:flex;flex-direction:column;gap:3px;font:500 10px var(--sans);letter-spacing:.1em;text-transform:uppercase}
 .qt input{font:400 14px var(--sans);border:0;border-bottom:1px solid var(--ink);padding:3px 0;background:transparent;width:118px}
 .qt input[type=number]{width:70px}
+.brk-f{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.brk-f .brk-h{flex:1 0 100%;font:500 10px var(--sans);letter-spacing:.1em;text-transform:uppercase}
+.brk-list{display:contents}
+.brk-row{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ink);padding:3px 4px 3px 8px;background:#fff}
+.brk-row select{width:auto;flex:none;min-width:0;font:400 13px var(--sans);border:0;background:transparent;padding:2px 0;color:var(--ink)}
+.brk-row .x{border:0;background:transparent;font-size:15px;line-height:1;cursor:pointer;color:var(--muted);padding:0 4px}
 .qt .qt-note{flex:1 0 100%;font-size:12px;color:var(--muted);margin:0}
 .toolbar .row{flex:0 1 auto}
 .paperwrap{overflow-x:auto;background:var(--soft);padding:28px}
@@ -340,6 +346,9 @@ details.more .menu .btn:last-child{border-bottom:0}
 .tl td.c[contenteditable="true"]{cursor:text}
 .tl td.c[contenteditable="true"]:hover{background:var(--soft)}
 .tl td.c.bride{font-weight:600}
+/* the team's break on the timeline (Dec 8 2026): a thin soft band, small italic words */
+.tl td.c.brk{background:#f2f1ec;padding:0 6px;height:auto}
+.tl td.c.brk .brk-w{font:italic 300 9.5px var(--serif,Georgia,serif);letter-spacing:.08em;text-transform:none;color:var(--paper-muted)}
 .tl td.c .until{display:block;font:400 10px var(--sans);letter-spacing:.06em;text-transform:none;color:var(--paper-muted);margin-top:4px}
 .legend{margin-top:10px;font-size:12px;color:var(--muted)}
 .team{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
@@ -557,7 +566,8 @@ input,select,textarea{background:#fff;border-radius:0}
           </div>
           <label class="f" id="bothSlotWrap" hidden>Bride's hair &amp; makeup, one artist (min each)<input id="bothSlot" type="number" min="15" step="5" placeholder="60"></label>
           <label class="f">Touch-ups before leaving (optional)<input id="touchups" placeholder="e.g. 1:30 PM - 2 PM"></label>
-          <p class="hint">One hour per service, 30 min for a Blow out or Just lash. Bride mid-day, moms and MOH just before her.</p>
+          <div class="brk-f"><span class="brk-h">Team break (optional)</span><div class="brk-list" data-brk></div><button type="button" class="btn ghost small" data-addbrk>+ 15 min break</button></div>
+          <p class="hint">One hour per service, 30 min for a Blow out or Just lash. Bride mid-day, moms and MOH just before her. A break moves every appointment after it back.</p>
         </div>
 
         <div class="card">
@@ -686,6 +696,7 @@ input,select,textarea{background:#fff;border-radius:0}
           <label>Hair (min each)<input id="qt-hair" type="number" min="15" step="5"></label>
           <label>Makeup (min each)<input id="qt-mu" type="number" min="15" step="5"></label>
           <label id="qt-bothWrap" hidden>Bride, one artist (min each)<input id="qt-both" type="number" min="15" step="5" placeholder="60"></label>
+          <div class="brk-f"><span class="brk-h">Team break</span><div class="brk-list" data-brk></div><button type="button" class="btn ghost small" data-addbrk>+ 15 min break</button></div>
           <p class="qt-note" id="qt-note">Change a time or how long each appointment takes. The timeline, team text, Schedule and Google Calendar all follow.</p>
         </div>
         <div id="txStep" class="card" hidden style="margin-bottom:12px"></div>
@@ -1325,10 +1336,23 @@ function build(s,opt){
   if(!(opt&&opt.keepEmpty))for(let k=cols.length-1;k>=0;k--)if(cols[k].none)cols.splice(k,1);   // an artist with nobody shows only while moving
   cols.unshift(...dualCols.map(sortCol));
   let span=0;cols.forEach(c=>c.cells.forEach((_,r)=>span=Math.max(span,cellT(c,r)+cellLen(c,r))));
+  /* a 15-minute break for the whole team (Alexandra, Dec 8 2026): every box that starts at or after the break moves back
+     by its length, so the end time, team text, invites and the Weddings at Taffeta event all follow. A break's "at" is
+     minutes after the start on the timeline without breaks; one at or past the last box is left off. */
+  const brks=breakList(s).filter(b=>b.at<span), breaks=[];
+  if(brks.length){
+    const sh=t=>brks.reduce((d,b)=>t>=b.at?d+b.len:d,t);
+    cols.forEach(c=>{if(!c.at){c.at=c.cells.map((_,r)=>cellT(c,r));c.lens=c.cells.map((_,r)=>cellLen(c,r))}c.at=c.at.map(sh)});
+    let pre=0;brks.forEach(b=>{breaks.push({t:b.at+pre,len:b.len});pre+=b.len});
+    span=0;cols.forEach(c=>c.cells.forEach((_,r)=>span=Math.max(span,cellT(c,r)+cellLen(c,r))));
+  }
   let start=s.mode==="finish"?toMin(s.finishBy)-span:toMin(s.start);
-  return {cols,start,end:start+span,warnings};
+  return {cols,start,end:start+span,warnings,breaks};
 }
 
+/* the office's breaks, cleaned: [{at,len}] sorted, 5 to 60 minutes each (15 unless she picks another) */
+const breakList=s=>(Array.isArray(s.breaks)?s.breaks:[]).map(b=>({at:Math.round(Number(b&&b.at)||0),len:Math.min(60,Math.max(5,Number(b&&b.len)||15))})).filter(b=>b.at>0).sort((a,b)=>a.at-b.at);
+const brkAt=(plan,t)=>(plan.breaks||[]).find(b=>b.t===t);
 /* ---------- labels ---------- */
 const SVC={hair:"Hair",mu:"Makeup",both:"Hair & Makeup"};
 const roleName=r=>({hair:"Hair",mu:"Makeup",both:"Hair & makeup"}[r]||"Hair");
@@ -1448,10 +1472,16 @@ function sheetHTML(s,ver,editable){
    lengths share (30 min for 60-min boxes and a 90-min bride) and each box stretches over its rows. */
 function timedRows(s,plan,labels,ver,editable){
   const g=(a,b)=>b?g(b,a%b):a;
-  let base=0;plan.cols.forEach(c=>{base=g(base,c.slot);c.cells.forEach((_,r)=>{base=g(g(base,cellT(c,r)),cellLen(c,r))})});base=Math.max(5,base);
+  let base=0;plan.cols.forEach(c=>{base=g(base,c.slot);c.cells.forEach((_,r)=>{base=g(g(base,cellT(c,r)),cellLen(c,r))})});
+  (plan.breaks||[]).forEach(b=>{base=g(g(base,b.t),b.len)});base=Math.max(5,base);
   const unit=Math.min(...plan.cols.flatMap(c=>c.cells.length?c.cells.map((_,r)=>cellLen(c,r)):[c.slot]));   // the shortest box keeps the usual box height
   const rowH=34*base/unit, n=Math.round((plan.end-plan.start)/base);
   const starts=new Set([0]);plan.cols.forEach(c=>c.cells.forEach((_,r)=>starts.add(cellT(c,r))));
+  const BR=plan.breaks||[];BR.forEach(b=>{starts.add(b.t);starts.add(b.t+b.len)});
+  /* an empty stretch in a column: a break box where the team's break starts, else a blank box up to the next box or break */
+  const gapAt=(at,lens,t)=>!at.some((a,i)=>t>a&&t<a+lens[i])&&(t===0||at.some((a,i)=>a+lens[i]===t)||BR.some(b=>b.t===t||b.t+b.len===t));
+  const gapEnd=(at,t,total)=>{const b=brkAt(plan,t);const nx=Math.min(total,...at.filter(a=>a>t));return b?Math.min(nx,t+b.len):Math.min(nx,...BR.map(x=>x.t).filter(x=>x>t))};
+  const brkBox=(t,span,box,pos)=>box("c brk",'<span class="brk-w">'+brkAt(plan,t).len+' min break</span>',span,pos);
   const st=[...starts].sort((a,b)=>a-b).concat([n*base]);   // a time box runs until the next box that starts
   let h="";
   for(let i=0;i<n;i++){
@@ -1472,10 +1502,11 @@ function timedRows(s,plan,labels,ver,editable){
           h+=box('c'+(p&&p.role==="Bride"?' bride':'')+(cellLen(c,r)<c.slot?' short':''),esc(L.txt)+(L.blank?'<span class="fill"></span>':''),span,ed+pos(r));
           return;
         }
-        if(c.at.some((a,i)=>t>a&&t<a+cellLen(c,i)))return;
-        if(t===0||c.at.some((a,i)=>a+cellLen(c,i)===t)){
-          const nx=c.at.filter(a=>a>t), next=Math.min(total,...nx);
-          if(next>t)h+=box("c blank","",(next-t)/base,nx.length?"":pos(c.cells.length));
+        const lens=c.at.map((_,i)=>cellLen(c,i));
+        if(c.at.some((a,i)=>t>a&&t<a+lens[i]))return;
+        if(gapAt(c.at,lens,t)){
+          const nx=c.at.filter(a=>a>t), next=gapEnd(c.at,t,total);
+          if(next>t)h+=brkAt(plan,t)?brkBox(t,(next-t)/base,box,""):box("c blank","",(next-t)/base,nx.length?"":pos(c.cells.length));
         }
         return;
       }
@@ -1491,10 +1522,11 @@ function timedRows(s,plan,labels,ver,editable){
           h+=box('c'+(p&&p.role==="Bride"?' bride':''),esc(L.txt)+(sv==="both"||c.parts[r]?'<small class="until">'+esc(c.parts[r]||"")+'</small>':'')+(sv!=="both"&&L.blank?'<span class="fill"></span>':''),span,ed);
           return;
         }
-        if(at.some((a,i)=>t>a&&t<a+cellLen(c,i)))return;   // still inside a box above
-        if(t===0||at.some((a,i)=>a+cellLen(c,i)===t)){   // a gap starts here: one blank box until her next box
-          const next=Math.min(total,...at.filter(a=>a>t));
-          if(next>t)h+=box("c blank","",(next-t)/base,editable&&moveOn?' data-dual="dual:'+esc(c.artist.id)+':"':"");
+        const lens=at.map((_,i)=>cellLen(c,i));
+        if(at.some((a,i)=>t>a&&t<a+lens[i]))return;   // still inside a box above
+        if(gapAt(at,lens,t)){   // a gap starts here: one blank box until her next box (or the team's break)
+          const next=gapEnd(at,t,total);
+          if(next>t)h+=brkAt(plan,t)?brkBox(t,(next-t)/base,box,""):box("c blank","",(next-t)/base,editable&&moveOn?' data-dual="dual:'+esc(c.artist.id)+':"':"");
         }
         return;
       }
@@ -1519,6 +1551,7 @@ function textOf(s){
   L.push("Bride: "+(s.bride||"")); L.push("Wedding date: "+fmtDate(s.date));
   L.push("Location: "+[s.location,s.room].filter(Boolean).join(", "));
   if(plan.cols.length){L.push("Team arrival / start: "+tm(s,plan.start-(Number(s.arrival)||0))+" // "+tm(s,plan.start));L.push("Team end time: "+tm(s,plan.end))}
+  (plan.breaks||[]).forEach(b=>L.push("Team break: "+tm(s,plan.start+b.t)+(s.mode==="tbd"?"":" - "+fmt(plan.start+b.t+b.len))+" ("+b.len+" min)"));
   if(s.touchups)L.push("Touch-ups before leaving: "+s.touchups);
   L.push("Day-of contact: "+[s.contactName,s.contactPhone].filter(Boolean).join(" "));
   L.push("Services: "+servicesLine(s));
@@ -1534,8 +1567,8 @@ function tsvOf(s){
   const rows=Math.max(0,...plan.cols.map(c=>c.cells.length));
   const out=[["Time",...plan.cols.map(c=>SVC[c.service]+(c.artist.name?" ("+c.artist.name+")":""))].join("\t")];
   if(plan.cols.some(c=>c.service==="both"||c.at)){   // one line per start time when the bride's boxes are a different length
-    const ts=[...new Set(plan.cols.flatMap(c=>c.cells.map((_,r)=>cellT(c,r))))].sort((a,b)=>a-b);
-    ts.forEach(t=>out.push([tm(s,plan.start+t),...plan.cols.map(c=>{const r=c.cells.findIndex((_,i)=>cellT(c,i)===t),pid=r>=0?c.cells[r]:null;return pid?((labels[pid+":"+cellSvc(c,r)]||{}).txt||"")+cellPart(c,r):""})].join("\t")));
+    const ts=[...new Set(plan.cols.flatMap(c=>c.cells.map((_,r)=>cellT(c,r))).concat((plan.breaks||[]).map(b=>b.t)))].sort((a,b)=>a-b);
+    ts.forEach(t=>out.push(brkAt(plan,t)?[tm(s,plan.start+t),...plan.cols.map(()=>brkAt(plan,t).len+" min break")].join("\t"):[tm(s,plan.start+t),...plan.cols.map(c=>{const r=c.cells.findIndex((_,i)=>cellT(c,i)===t),pid=r>=0?c.cells[r]:null;return pid?((labels[pid+":"+cellSvc(c,r)]||{}).txt||"")+cellPart(c,r):""})].join("\t")));
     return out.join("\n");
   }
   for(let r=0;r<rows;r++){out.push([tm(s,plan.start+r*(plan.cols[0]?plan.cols[0].slot:60)),...plan.cols.map(c=>{const pid=c.cells[r];return pid?((labels[pid+":"+c.service]||{}).txt||""):""})].join("\t"))}
@@ -1766,7 +1799,7 @@ function renderPeople(){
 }
 function renderSheet(){
   const {html,plan}=sheetHTML(S,version,true);
-  $("#sheet").innerHTML=html;renderConfirm();qtSync();
+  $("#sheet").innerHTML=html;renderConfirm();qtSync();renderBreaks();
   $("#sheet").classList.toggle("moving",moveOn);
   $("#moveMode").textContent=moveOn?"Done Moving":"Move People";$("#moveMode").setAttribute("aria-pressed",moveOn);
   if(S.movesSig!==moveSig(S)&&S.movesStash&&S.movesStash[moveSig(S)])parkMoves(S,moveSig(S));
@@ -1860,6 +1893,41 @@ function qtSync(){
 }
 [["qt-start","start"],["qt-finish","finishBy"],["qt-arrival","arrival"],["qt-hair","hairSlot"],["qt-mu","muSlot"],["qt-both","bothSlot"]].forEach(([q,f])=>$("#"+q).addEventListener("input",e=>{
   const main=$("#"+f);main.value=e.target.value;main.dispatchEvent(new Event("input"))}));
+/* Team break (Alexandra, Dec 8 2026): "+ 15 min break" in the Timing box and in Times on the wedding page. Each break
+   picks the time it starts (an appointment start on the timeline) and its length; everything after it moves back. */
+function breakChoices(){
+  const plain=build(Object.assign({},S,{breaks:[]}));
+  const ts=[...new Set(plain.cols.flatMap(c=>c.cells.map((_,r)=>cellT(c,r))))].filter(t=>t>0).sort((a,b)=>a-b);
+  return {ts,span:plain.end-plain.start};
+}
+function brkLabel(at,list,plan){
+  const pre=list.filter(b=>b.at<at).reduce((t,b)=>t+b.len,0);
+  if(S.mode==="tbd"){const h=Math.floor(at/60),m=at%60;return (h?h+" hr"+(h>1?"s":""):"")+(m?(h?" ":"")+m+" min":"")+" in"}
+  return fmt(plan.start+at+pre);
+}
+function renderBreaks(){
+  const list=breakList(S), plan=build(S), {ts}=breakChoices();
+  document.querySelectorAll("[data-brk]").forEach(box=>{
+    if(box.contains(document.activeElement))return;
+    box.innerHTML=list.map((b,i)=>{const opts=[...new Set(ts.concat([b.at]))].sort((x,y)=>x-y);
+      return '<span class="brk-row" data-i="'+i+'"><select class="brk-at" aria-label="Break starts">'+opts.map(t=>'<option value="'+t+'"'+(t===b.at?' selected':'')+'>Break at '+esc(brkLabel(t,list.filter(x=>x!==b),plan))+'</option>').join("")+'</select>'
+        +'<select class="brk-len" aria-label="Break length">'+[10,15,20,30].map(n=>'<option value="'+n+'"'+(n===b.len?' selected':'')+'>'+n+' min</option>').join("")+'</select>'
+        +'<button type="button" class="x" aria-label="Remove break">×</button></span>'}).join("");
+    box.querySelectorAll(".brk-row").forEach(row=>{
+      const i=Number(row.dataset.i), set=fn=>{const l=breakList(S);fn(l);S.breaks=l;changed()};
+      row.querySelector(".brk-at").onchange=e=>set(l=>{l[i].at=Number(e.target.value)});
+      row.querySelector(".brk-len").onchange=e=>set(l=>{l[i].len=Number(e.target.value)});
+      row.querySelector(".x").onclick=()=>set(l=>{l.splice(i,1)});
+    });
+  });
+  document.querySelectorAll("[data-addbrk]").forEach(b=>b.hidden=!ts.length);
+}
+document.querySelectorAll("[data-addbrk]").forEach(btn=>btn.onclick=()=>{
+  const {ts,span}=breakChoices(), l=breakList(S), free=ts.filter(t=>!l.some(b=>b.at===t));
+  if(!free.length){toast("Add people and artists first");return}
+  const at=free.slice().sort((a,b)=>Math.abs(a-span/2)-Math.abs(b-span/2))[0];
+  l.push({at,len:15});S.breaks=l;changed();
+});
 $("#qt-mstart").onclick=()=>setMode("start");$("#qt-mfinish").onclick=()=>setMode("finish");$("#qt-mtbd").onclick=()=>setMode("tbd");
 $("#addHair").onclick=()=>{S.artists.push({id:uid(),role:"hair",name:""});renderArtists();changed()};
 $("#addMu").onclick=()=>{S.artists.push({id:uid(),role:"mu",name:""});renderArtists();changed()};
@@ -1960,6 +2028,7 @@ $("#teamPdfBride").onclick=e=>{const s=teamSel_s();if(s)sendPdf(e.currentTarget,
 document.addEventListener("click",e=>{document.querySelectorAll("details.more[open]").forEach(d=>{if(!d.contains(e.target)||e.target.closest(".menu"))d.open=false})});
 /* ---------- team confirmation (Dominique's message, Oct 20 2026) ---------- */
 const ampm=min=>{min=((min%1440)+1440)%1440;let h=Math.floor(min/60),m=min%60;const ap=h>=12?"pm":"am";h=h%12||12;return h+(m?":"+String(m).padStart(2,"0"):"")+" "+ap};
+const brkLines=plan=>(plan.breaks||[]).map(b=>"Team break: "+ampm(plan.start+b.t)+" - "+ampm(plan.start+b.t+b.len));
 function confirmOf(s){
   const plan=build(s),arr=Number(s.arrival)||0,arrive=plan.start-arr,B="___";
   const first=(s.bride||"").trim().split(/\s+/)[0]||B;
@@ -1973,7 +2042,7 @@ function confirmOf(s){
   if(addr)L.push("Address: "+addr);
   if(s.parking)L.push("Parking/Valet: "+s.parking);
   if(s.mode==="tbd")L.push("","⏰ TIMELINE","Times are TBD. We'll send the final times as soon as the bride confirms.");
-  else L.push("","⏰ TIMELINE","Arrival: "+(arr>=15?ampm(arrive)+" - "+ampm(arrive+15):ampm(arrive)),"Start time: "+ampm(plan.start),"Must be finished by: "+ampm(plan.end));
+  else L.push("","⏰ TIMELINE","Arrival: "+(arr>=15?ampm(arrive)+" - "+ampm(arrive+15):ampm(arrive)),"Start time: "+ampm(plan.start),...brkLines(plan),"Must be finished by: "+ampm(plan.end));
   if(s.touchups)L.push("Touch-ups before leaving: "+s.touchups);
   L.push("","📱 DAY-OF CONTACT");
   if(poc)L.push("POC: "+poc);
@@ -1987,13 +2056,13 @@ function confirmOf(s){
 function cfTimeLines(s){
   if(s.mode==="tbd")return ["Times are TBD. We'll send the final times as soon as the bride confirms."];
   const plan=build(s),arr=Number(s.arrival)||0,arrive=plan.start-arr;
-  const L=["Arrival: "+(arr>=15?ampm(arrive)+" - "+ampm(arrive+15):ampm(arrive)),"Start time: "+ampm(plan.start),"Must be finished by: "+ampm(plan.end)];
+  const L=["Arrival: "+(arr>=15?ampm(arrive)+" - "+ampm(arrive+15):ampm(arrive)),"Start time: "+ampm(plan.start),...brkLines(plan),"Must be finished by: "+ampm(plan.end)];
   if(s.touchups)L.push("Touch-ups before leaving: "+s.touchups);
   return L;
 }
 function cfPatch(text,s){
   const want=cfTimeLines(s),lines=String(text).split("\n");
-  const isT=l=>/^\s*(Arrival:|Start time:|Must be finished by:|Touch-ups before leaving:|Times are TBD)/i.test(l);
+  const isT=l=>/^\s*(Arrival:|Start time:|Team break:|Must be finished by:|Touch-ups before leaving:|Times are TBD)/i.test(l);
   const at=lines.findIndex(isT);
   if(at<0){const h=lines.findIndex(l=>/⏰/u.test(l));if(h<0)return text;lines.splice(h+1,0,...want);return lines.join("\n")}
   const rest=lines.filter((l,i)=>i<at||!isT(l));
@@ -3031,7 +3100,8 @@ function inviteText(a,ap,kind){
     L.push("Location: "+loc);
     L.push("Day-of contact: "+[S.contactName,S.contactPhone].filter(Boolean).join(" "));
     L.push("");L.push("Your schedule ("+roleName(a.role).toLowerCase()+")");
-    ap.slots.forEach(x=>L.push(fmt(x.t)+"   "+x.txt));
+    const bs=(ap.plan.breaks||[]).map(b=>({t:ap.plan.start+b.t,txt:"Team break ("+b.len+" min)"})).filter(b=>ap.slots.some(x=>x.t>=b.t));
+    ap.slots.concat(bs).sort((x,y)=>x.t-y.t).forEach(x=>L.push(fmt(x.t)+"   "+x.txt));
     if(S.touchups)L.push("Touch-ups before leaving: "+S.touchups);
     if(S.notes){L.push("");L.push("Notes: "+S.notes)}
   }
@@ -3102,7 +3172,7 @@ function previewSig(){
 let invSentSig=null,invBusy=false;
 function inviteSig(){
   if(S.mode==="tbd"||!S.date)return "";
-  return JSON.stringify([S.date,S.location||"",S.room||"",S.artists.map(a=>{const ap=artistPlan(a);return [a.id,a.email||"",ap.start,ap.end]})]);
+  return JSON.stringify([S.date,S.location||"",S.room||"",S.artists.map(a=>{const ap=artistPlan(a);return [a.id,a.email||"",ap.start,ap.end,ap.slots.map(x=>x.t)]})]);
 }
 async function autoInvites(onOpen){
   if(!canWrite||!docId||invBusy||!S.bride)return;
