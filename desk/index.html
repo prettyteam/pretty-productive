@@ -15,7 +15,7 @@
 <script src="../g/topnav.js?v=4"></script>
 <script src="../g/ordering.js?v=5"></script>
 <script src="../g/inventory.js?v=9"></script>
-<script src="../g/whattoorder.js?v=58"></script>
+<script src="../g/whattoorder.js?v=59"></script>
 <script src="../g/jokes.js?v=2"></script>
 <script src="../g/coach.js?v=1"></script>
 <link rel="stylesheet" href="../g/coach.css?v=1">
@@ -543,7 +543,11 @@ function ctFixedMap(){return Object.assign({},data.ctfixed||{},ctPend)}
 function countsToFix(){
   if(!DEMO)invDesk();
   const WR=window.WhatToOrder&&WhatToOrder.WASH_RE, rep=(DEMO?invDemo():invD)||{}, neg=rep.negative||[], made=Number(rep.made)||0, fx=ctFixedMap();
-  const rows=neg.filter(r=>!(WR&&WR.test(String(r[1]||''))));
+  /* Dec 8 2026 (Alexandra picked "App count sticks"): a product counted in our app already has its true number, so it
+     leaves this list. Only never-counted products with a Paired Plus minus number stay. */
+  if(!DEMO)loadDeskStock();
+  const appCnt=r=>DESKSTOCK&&(DESKSTOCK['r:'+r[0]+'|'+r[1]]||DESKSTOCK['k:'+r[0]+'|'+r[1]]);
+  const rows=neg.filter(r=>!(WR&&WR.test(String(r[1]||'')))&&!appCnt(r));
   if(!rows.length)return '';
   const open=[], fixed=[];
   rows.forEach(r=>{const f=fx[r[1]];if(f&&f.t&&!(made>f.t))fixed.push(r);else open.push([r,f&&f.t?f:null])});
@@ -670,7 +674,7 @@ let DESKSTOCK=null,dsAt=0,dsBusy=false;
 function loadDeskStock(){
   if(DEMO||dsBusy||Date.now()-dsAt<5*60000||!window.TAFFETA_ENDPOINT||!KEY)return; dsBusy=true;
   fetch(window.TAFFETA_ENDPOINT+'?key='+encodeURIComponent(KEY)+'&stock=1&t='+Date.now(),{cache:'no-store'}).then(r=>r.json())
-    .then(j=>{if(j.ok&&j.stock){DESKSTOCK=j.stock;dsAt=Date.now();if(area==='O'||area==='I')render()}}).catch(()=>{}).then(()=>{dsBusy=false});
+    .then(j=>{if(j.ok&&j.stock){DESKSTOCK=j.stock;dsAt=Date.now();if(area==='O'||area==='I'||area==='T')render()}}).catch(()=>{}).then(()=>{dsBusy=false});
 }
 if(window.WhatToOrder)WhatToOrder.notHere=(date,store,num)=>{
   if(DEMO)return Promise.resolve();

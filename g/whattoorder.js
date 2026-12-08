@@ -132,6 +132,9 @@
     const keys=Object.keys(g).sort((a,b)=>(a===ASK)-(b===ASK)||a.localeCompare(b));return keys.map(k=>[k,g[k]])};
   const left=(oh,w)=>oh<0?'Paired Plus shows '+oh+', count the shelf':(oh+' on hand'+(w>0&&w<8?' · about '+Math.max(1,Math.round(w))+' wk left':''));
   let view='retail';
+  /* YTD units sold per retail count id ('r:Brand|Item'), from the newest report. Saved next to a shelf count as 'ry:' (Dec 8 2026). */
+  let YTD={};
+  const withBase=(save,cid,nm,n)=>Promise.resolve(save(cid,nm,n)).then(x=>{if(/^r:/.test(cid)&&YTD[cid]!=null)Promise.resolve(save('ry:'+cid.slice(2),'YTD sold when counted: '+nm,YTD[cid])).catch(()=>{});return x});
   /* Alexandra, Nov 30 2026: "can all the shampoos and conditioners be in a color pink and all the backbar retail products be listed in black?"
      Backbar lists: shampoo and conditioner names in pink (a deeper Hi Pretty rose so it reads, 4.9:1 on ivory); masks, foams and the rest in black. */
   const SINK_PINK=/^(?!.*dry sh)(?=.*(shampoo|conditioner))/i;
@@ -225,6 +228,8 @@
     /* Tap Count to type what's on the shelf (Alexandra, Nov 2 2026). Saved to the Stock Counts tab through the host app's
        WhatToOrder.saveCount(id, item, n); o.counts = {id: {n, at}} shows the last count. */
     const C=o.counts||{};
+    /* when a count was typed: ts from the script, else its day (yyyy-mm-dd, counted after that morning's report), else 'just now' */
+    const cTs=x=>x?(+x.ts||(/^\d{4}-\d\d-\d\d$/.test(x.at||'')?new Date(x.at+'T23:00:00-05:00').getTime():/just now/i.test(x.at||'')?Date.now():0)):0;
     /* Nov 9 2026: Rose's Backbar counts ('b:Brand|Line|Shade', from her Inventory tab) count here too, and the newest count wins (ts from the script) */
     const BLBL=(b,l)=>b==='Redken'?'Shades EQ':/^Colorance Canister$/.test(l)?'Colorance':/^Topchic Canister/.test(l)?'Topchic':l==='Fast Color 10'?'Alter Ego 10-minute':/blondor(?!plex)/i.test(l+b)?'Wella Blondor':'';
     const bIds={};Object.keys(C).forEach(k=>{if(k.slice(0,2)!=='b:')return;const [b,l,sh]=k.slice(2).split('|');const lb=BLBL(b,l||'');if(!lb||!sh)return;
@@ -336,7 +341,21 @@
         +groups.map(([g,rs])=>{const nOrd=rs.reduce((t,r)=>t+(r.ord>0?r.ord:0),0);
           return '<details class="wmore wfam"><summary>'+esc(g)+' ('+rs.length+')'+(nOrd?'<span class="q wfn">'+nOrd+' to order</span>':'')+'</summary><div>'
             +'<div class="wfr wfhd"><span>'+head+'</span><span>In stock</span><span>Keep</span><span>To order</span></div>'+rs.map(xrow).join('')+'</div></details>'}).join('')};
-    const made=+(D&&D.made)||0, typed=(id,since)=>{const x=C[id];return x&&(!since||+x.ts>since)?x:null};
+    const made=+(D&&D.made)||0, typed=(id,since)=>{const x=C[id];return x&&(!since||cTs(x)>since)?x:null};
+    /* Dec 8 2026 (Alexandra picked "App count sticks"): a retail shelf count typed in the app stays the In stock number. It no
+       longer goes back to Paired Plus with the next daily report. Each day it only changes by what Paired Plus says SOLD since
+       the count (YTD units now minus YTD units when it was counted, saved as 'ry:Brand|Item'), plus boxes that came in after
+       the count (Got It on On The Way, or past their normal delivery time). A count with no 'ry:' stays as typed for 14 days, then Paired Plus is used again. */
+    const arrRows=(name,after)=>{const a=new Set(wwords(name));if(!a.size)return [];
+      return ((D&&D.arrived)||[]).filter(q=>String(q[0])>after&&!/not listed/i.test(q[3])).filter(q=>{const b=new Set(wwords(q[3]));if(!b.size)return false;const [x,y]=a.size<=b.size?[a,b]:[b,a];
+        if(x.size<2&&[...x][0].length<6)return false;return [...x].every(w=>y.has(w))&&sizeOk(name,q[3])})};
+    const cDay=x=>/^\d{4}-\d\d-\d\d$/.test(x.at||'')?x.at:new Date(cTs(x)||Date.now()).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+    const shelfNow=(id,name,ytd)=>{const c=C['r:'+id];if(!c)return null;
+      if(made&&!(cTs(c)>made)&&!C['ry:'+id]&&cTs(c)<made-14*864e5)return null;   /* an old count with no sold-so-far number is too stale to trust: Paired Plus */
+      if(made&&!(cTs(c)>made)){const b=C['ry:'+id],y=+ytd||0,sold=b?(y>=+b.n?y-(+b.n):y):0,got=arrRows(name,cDay(c)).reduce((t,q)=>t+(+q[4]||0),0);
+        return {c,n:Math.max(0,+c.n-sold+got),sold,got}}
+      return {c,n:+c.n,sold:0,got:0}};
+    YTD={};
     /* Alexandra, Nov 28 2026: "K18 Future Society Leave In Mask 1.7" and "K18 Leave In Mask 1.7oz" are the same mask: one row */
     const SAME=[[/future society leave in mask/i,'K18 Leave In Mask 1.7oz'],[/^love shampoo$/i,'Love Smooth Shampoo']];   /* Alexandra, Dec 2 2026: Davines Love Shampoo (SKU 180) and Love Smooth Shampoo (460) are one product */
     const shelfIn=[];((D&&D.shelf)||[]).forEach(r=>{const m=SAME.find(([re])=>re.test(r[1]));const nm=m?m[1]:r[1];
@@ -344,15 +363,16 @@
     const shelfG={};shelfIn.forEach(([br,it,oh,ytd,pace])=>{
       if(/dry textur/i.test(it)&&/davines/i.test(br))return;
       if(WASH_RE.test(it))return;   /* Alexandra, Nov 28 2026: big backbar-size shampoos and conditioners live in Wash Station Backbar only */
-      const id=br+'|'+it, c=typed('r:'+id,made), k=C['rk:'+id], no=NO_REORDER.test(br+' '+it);
-      const ohv=c?+c.n:+oh||0;
+      const id=br+'|'+it, sn=shelfNow(id,br+' '+it,ytd), c=sn&&sn.c, k=C['rk:'+id], no=NO_REORDER.test(br+' '+it);
+      YTD['r:'+id]=+ytd||0;
+      const ohv=sn?sn.n:+oh||0;
       if(no&&ohv<=0)return;   /* Skinny Dip: on the list until it sells out */
       const gone=!(ohv>0)&&!(+ytd>0)&&!k&&!NEW_ON_SHELF.test(br+' '+it);   /* none on the shelf and none sold this year: not carried any more (type a Keep to bring one back) */
       if(gone&&!o.canCount)return;   /* Dec 2 2026 fix: counters still see every Paired Plus product (travel sizes were missing), with Keep 0 so nothing is ordered */
       const keep=k?+k.n:(no||gone)?0:SHELF_KEEP, wq=wayQty(br+' '+it);   /* Alexandra, Nov 28 2026: keep 3 of every product on the retail shelf */
       const ord0=ohv<0?-1:Math.max(0,keep-ohv), ord=ord0>0?Math.max(0,ord0-wq):ord0;   /* on-the-way rule (Nov 28 2026) */
       (shelfG[br]||=[]).push({br,st:storeOf(br+' '+it),raw:ohv,nm:it,sub:[storeOf(br+' '+it)===ASK?'':storeOf(br+' '+it),wq&&ord0>0?Math.min(wq,ord0)+' on the way':'',+ytd?ytd+' sold this year':''].filter(Boolean).join(' · '),
-        oh:ohv<0?null:ohv,keep,ord,way:!!wq&&ord0>0&&ord===0,wq:ord0>0?Math.min(wq,ord0):0,pk:'bk',cid:'r:'+id,kid:'rk:'+id,cnt:c,note:'Fix the count in Paired Plus too, or it goes back with tomorrow’s report.'})});
+        oh:ohv<0?null:ohv,keep,ord,way:!!wq&&ord0>0&&ord===0,wq:ord0>0?Math.min(wq,ord0):0,pk:'bk',cid:'r:'+id,kid:'rk:'+id,cnt:c,note:c?'Your count stays. '+(sn.sold?sn.sold+' sold since your count. ':'')+(sn.got?sn.got+' came in since your count. ':'')+'Paired Plus shows '+(+oh||0)+'.':'Not counted in the app yet, so this is the Paired Plus number. Type a count and it stays.'})});
     /* the store lists at the top follow the same Keep rule, so both always say the same number to order */
     if(D&&Array.isArray(D.shelf)){const r2=[],c2=[];
       Object.values(shelfG).flat().forEach(x=>{if(x.ord>0)r2.push([x.st,[x.ord,row(x.nm,x.br+' · '+(x.oh||0)+' on hand · keep '+x.keep+(x.wq?' · '+x.wq+' on the way':''),'Order '+x.ord,x.oh?'':'r')]]);
@@ -361,7 +381,7 @@
       const rt={};r2.forEach(([st,[q]])=>{const t=(rt[st]||={n:0,k:0});t.n+=q;t.k++});
       retailCards=byStore(ret).map(([s,rs])=>'<details class="wmore wfam"><summary>'+esc(s)+'<span class="q wfn">'+rt[s].n+' to order</span></summary><div>'+storeCard(s,[totRow(rt[s])].concat(rs),s===ASK?'No store saved for these yet.':(STORE_NOTE[s]||''))+'</div></details>')
         .concat(cnt.length?[storeCard('Count First',cnt.map(x=>x[1]),'Paired Plus shows a wrong count. Count the shelf, then order if it’s low.')]:[]);}
-    const shelfList=Object.keys(shelfG).length?xlist('On Retail Shelf','Every product on the retail shelf, by brand. Count only what is on the shelf here. Products in the back go on the Backbar list. Tap a brand to open it. <b>In stock</b> is what Paired Plus shows right now. <b>Keep</b> is how many we want on the shelf (3 of each, unless you change it). <b>To order</b> is how many to buy to get back to that number.',
+    const shelfList=Object.keys(shelfG).length?xlist('On Retail Shelf','Every product on the retail shelf, by brand. Count only what is on the shelf here. Products in the back go on the Backbar list. Tap a brand to open it. <b>In stock</b> is your last shelf count, minus what sold since (or the Paired Plus number if it was never counted here). <b>Keep</b> is how many we want on the shelf (3 of each, unless you change it). <b>To order</b> is how many to buy to get back to that number.',
       Object.keys(shelfG).sort((a,b)=>a.localeCompare(b)).map(b=>[b,shelfG[b].sort((x,y)=>x.nm.localeCompare(y.nm,'en',{sensitivity:'base'}))]),'Product'):'';
     const bkRow=(br,i)=>{const id=br+'|'+i,c=C['k:'+id],k=C['kk:'+id],oh=c?+c.n:null,keep=k?+k.n:BACK_KEEP;   /* Alexandra, Nov 28 2026: keep 3 of each on backbar */
         const wq=wayQty(br+' '+i),o0=keep==null||oh==null?null:Math.max(0,keep-oh),o1=o0>0?Math.max(0,o0-wq):o0;   /* on-the-way rule (Nov 28 2026) */
@@ -463,7 +483,7 @@
     if(!window.WhatToOrder.saveCount){s.textContent='Can’t save here';s.className='wscs err';return}
     s.textContent='Saving '+n+'…';s.className='wscs';
     const cid=i.dataset.cid,again=()=>[...document.querySelectorAll('.wsc input')].find(x=>x.dataset.cid===cid)||i;
-    i.dataset.sv=v;Promise.resolve(window.WhatToOrder.saveCount(cid,i.dataset.nm,n)).then(()=>{const x=again(),t=x.parentNode.querySelector('.wscs');x.dataset.sv=v;t.textContent='Saved '+n;t.className='wscs ok'})
+    i.dataset.sv=v;withBase(window.WhatToOrder.saveCount,cid,i.dataset.nm,n).then(()=>{const x=again(),t=x.parentNode.querySelector('.wscs');x.dataset.sv=v;t.textContent='Saved '+n;t.className='wscs ok'})
       .catch(()=>{const x=again(),t=x.parentNode.querySelector('.wscs');delete i.dataset.sv;delete x.dataset.sv;x.value=String(n);t.textContent='Didn’t save. Check the Wi-Fi, then tap the box and try again.';t.className='wscs err'});
   });
   document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches||!e.target.matches('.wsc input'))return;e.preventDefault();
@@ -496,7 +516,7 @@
     const sub=()=>{const r=findRow(row);let s=r&&r.querySelector('.wfsv');if(r&&!s){s=document.createElement('small');s.className='wfsv';r.firstElementChild.appendChild(s)}return s};
     const say=t=>{const s=sub();if(s)s.textContent=t};
     say('Saving '+(cnt!=null?cnt:'Keep '+keep)+'…');
-    Promise.all([cnt!=null?save(cid,nm,cnt):null,keepCh?save(kid,'Keep: '+nm,keep):null])
+    Promise.all([cnt!=null?withBase(save,cid,nm,cnt):null,keepCh?save(kid,'Keep: '+nm,keep):null])
       .then(()=>{say('Saved just now');setTimeout(()=>{const s=sub();if(s&&s.textContent==='Saved just now')s.remove()},4000)})
       .catch(()=>{const r=findRow(row)||row,e2=r.nextElementSibling,vv=r.querySelectorAll('.wfv');r.dataset.keep=was.keep;r.dataset.oh=was.oh;vv.forEach((x,i)=>{x.innerHTML=was.v[i]});r.classList.toggle('wfo',was.o);
         say('Didn’t save');if(e2&&e2.classList.contains('wfed')){e2.hidden=false;r.setAttribute('aria-expanded','true');e2.querySelector('p').innerHTML=was.p;
@@ -546,5 +566,5 @@
     if(go) window.open(go,'_blank','noopener');
     (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(text):Promise.reject()).then(done,()=>{m.textContent='Couldn’t copy on this device. Here is the list:\n'+text;m.style.whiteSpace='pre-line';m.hidden=false});
   });
-  window.WhatToOrder=Object.assign(window.WhatToOrder||{},{html,storeOf,arrives,SINK,SINK_PINK,snap,restore,WASH_RE,backExtra,sinkOf});
+  window.WhatToOrder=Object.assign(window.WhatToOrder||{},{html,storeOf,arrives,SINK,SINK_PINK,snap,restore,WASH_RE,backExtra,sinkOf,ytdOf:id=>YTD[id]});
 })();
