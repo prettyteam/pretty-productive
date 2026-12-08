@@ -27,10 +27,11 @@ function mktStateFile_() {
 }
 function mktRead_() { const s = JSON.parse(mktStateFile_().getBlob().getDataAsString() || '{}'); s.edits = s.edits || { text: {}, ok: {} }; s.edits.text = s.edits.text || {}; s.edits.ok = s.edits.ok || {}; s.albums = s.albums || []; s.photos = s.photos || []; s.hidden = s.hidden || []; return s; }
 function mktWrite_(s) { s.rev = (s.rev || 0) + 1; s.updatedAt = new Date().toISOString(); mktStateFile_().setContent(JSON.stringify(s)); return s; }
-function mktPublic_(s) { return { ok: true, edits: s.edits, albums: s.albums, photos: s.photos.map(p => ({ id: p.id, album: p.album, w: p.w, h: p.h, addedAt: p.addedAt, by: p.by || '', video: p.kind === 'video' || undefined, vf: p.kind === 'video' ? p.f : undefined, wid: p.wid || undefined })), hidden: s.hidden, rev: s.rev || 0, sort: !!mktSortKey_(), vid: true }; }
+function mktPublic_(s) { return { ok: true, edits: s.edits, albums: s.albums, photos: s.photos.map(p => ({ id: p.id, album: p.album, w: p.w, h: p.h, addedAt: p.addedAt, by: p.by || '', video: p.kind === 'video' || undefined, vf: p.kind === 'video' ? p.f : undefined, sz: p.sz || undefined, wid: p.wid || undefined })), hidden: s.hidden, rev: s.rev || 0, sort: !!mktSortKey_(), vid: true }; }
 
 function mkt_(d) {
   if (mktHex_(String(d.code || '').replace(/\s+/g, '')) !== MKT_CODE_SHA) return { ok: false, error: 'signin' };
+  if (d.op === 'vidSizes') return mktVidSizes_(d);            // Dec 8 2026: Remove Doubles on the Videos tab
   if (d.op === 'thumbs') return mktThumbs_(mktRead_(), d);   // read-only, so it doesn't queue behind uploads (Oct 23 2026)
   if (d.op === 'addPhoto') return mktAddPhoto_(d);            // saves to Drive first, takes the lock only to list it (Oct 24 2026)
   if (d.op === 'sort') return mktSort_(d);                    // asks Claude first, takes the lock only to save the moves
@@ -269,6 +270,8 @@ function mktVidStart_(d) {
   const v = d.video || {}, album = String(d.album || '').slice(0, 40);
   if (!album || !(v.size > 0)) return { ok: false, error: 'bad_request' };
   if (v.size > 1024 * 1048576) return { ok: false, error: 'too_big', message: 'That video is over 1 GB. Trim it on your phone first.' };
+  // Doubles (Dec 8 2026, Alexandra): the same video (same size, to the byte) already in this album is skipped.
+  if (mktRead_().photos.some(p => p.kind === 'video' && p.album === album && mktVidSize_(p) === Number(v.size))) return { ok: false, error: 'dup', message: 'That video is already in this album.' };
   const folder = mktFolder_(), id = 'v' + Utilities.getUuid().replace(/-/g, '').slice(0, 14);
   const type = /^video\/[\w.+-]+$/.test(v.type || '') ? v.type : 'video/mp4';
   const ext = (String(v.name || '').match(/\.(\w{2,4})$/) || [, type === 'video/quicktime' ? 'mov' : 'mp4'])[1].toLowerCase();
@@ -276,7 +279,7 @@ function mktVidStart_(d) {
   if (!url) return { ok: false, error: 'server', message: 'Drive did not take the video. Try again.' };
   const t = v.thumb ? folder.createFile(Utilities.newBlob(Utilities.base64Decode(v.thumb), 'image/jpeg', id + ' (cover).jpg')).getId() : '';
   const token = Utilities.getUuid();
-  CacheService.getScriptCache().put('mktv:' + token, JSON.stringify({ url: url, size: v.size, type: type, id: id, album: album, t: t, w: Number(v.w) || 0, h: Number(v.h) || 0, by: String(d.by || '').slice(0, 40) }), 21600);
+  CacheService.getScriptCache().put('mktv:' + token, JSON.stringify({ url: url, size: v.size, type: type, id: id, album: album, t: t, nm: String(v.name || '').slice(0, 80), w: Number(v.w) || 0, h: Number(v.h) || 0, by: String(d.by || '').slice(0, 40) }), 21600);
   return { ok: true, token: token, url: url };
 }
 function mktVidCheck_(d) {
@@ -302,8 +305,24 @@ function mktVidChunk_(d) {
 }
 function mktVidSaved_(key, u, fileId) {
   CacheService.getScriptCache().remove(key);
-  const p = { id: u.id, album: u.album, kind: 'video', w: u.w, h: u.h, addedAt: Date.now(), by: u.by, f: fileId, t: u.t || fileId, sorted: 1 };
+  const p = { id: u.id, album: u.album, kind: 'video', w: u.w, h: u.h, addedAt: Date.now(), by: u.by, f: fileId, t: u.t || fileId, sorted: 1, sz: Number(u.size) || 0, nm: u.nm || '' };
   const lock = LockService.getScriptLock();
   try { lock.waitLock(30000); const s = mktRead_(); s.photos.unshift(p); mktWrite_(s); } finally { lock.releaseLock(); }
   return { ok: true, done: true, photo: { id: p.id, album: p.album, w: p.w, h: p.h, addedAt: p.addedAt, video: true, vf: p.f } };
+}
+
+// Video size in bytes (Dec 8 2026): saved on new videos; older ones are read from Drive once and remembered for 6 hours.
+function mktVidSize_(p) {
+  if (p.sz) return p.sz;
+  const c = CacheService.getScriptCache(), k = 'mktsz:' + p.f, hit = c.get(k);
+  if (hit) return Number(hit);
+  let n = 0; try { n = DriveApp.getFileById(p.f).getSize(); } catch (e) {}
+  if (n) c.put(k, String(n), 21600);
+  return n;
+}
+// {album}: every video in that album with its size, so the page can find doubles (same size = same video).
+function mktVidSizes_(d) {
+  const album = String(d.album || ''), out = {};
+  mktRead_().photos.filter(p => p.kind === 'video' && p.album === album).forEach(p => { out[p.id] = mktVidSize_(p); });
+  return { ok: true, sizes: out };
 }
