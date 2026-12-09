@@ -85,6 +85,8 @@ async function pdf(r){
   if(y>H-52){pad=0;H=Math.ceil(y+70);doc=mk();gaps=0;draw()}
   return doc.output('blob');
 }
+/* saved custom receipts open from Saved Cards and the desk Home Care list (Alexandra, Dec 9 2026) */
+window.exrPdf=r=>pdf(r); window.exrFile=r=>file(r);
 const file=r=>'Taffeta Extension '+(isRx(r)?'Receipt':'Quote')+(r.guest&&r.guest.trim()?' - '+r.guest.trim():'')+'.pdf';
 async function send(r,how,st){
   st.textContent='Making the PDF…';
