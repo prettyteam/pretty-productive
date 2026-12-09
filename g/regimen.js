@@ -589,7 +589,12 @@ async function rgPdf(me,R,kind){
 
   /* her next visit from the RX card, line by line with prices and the artist's "What It Looks Like" note
      (Alexandra, Dec 9 2026: Angelina's card for Amy) */
-  const nl=(R.nextLines||[]).filter(l=>l&&String(l.n||'').trim());
+  let nl=(R.nextLines||[]).filter(l=>l&&String(l.n||'').trim()).map(l=>({n:l.n,p:Number(l.p)||0}));
+  /* no K18 line for the guest: its price goes into the highlight line, so the total stays the same (Alexandra, Dec 9 2026) */
+  const k18=nl.filter(l=>/^K18 Bond/i.test(l.n));
+  if(k18.length&&nl.length>k18.length){const rest=nl.filter(l=>!/^K18 Bond/i.test(l.n)), add=k18.reduce((a,l)=>a+l.p,0);
+    const host=rest.find(l=>/highlight|foil|balayage|lighten|blond/i.test(l.n))||rest.find(l=>/root|single process|color|glaze|gloss/i.test(l.n))||rest[0];
+    host.p+=add; nl=rest}
   if(nl.length){label('Your Next Visit');
     const money=v=>'$'+(Math.round(Number(v)*100)/100).toFixed(2).replace(/\.00$/,'');
     nl.forEach(l=>{need(16);doc.setFont('times','normal');doc.setFontSize(11);doc.setTextColor(...ink);
