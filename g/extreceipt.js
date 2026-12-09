@@ -11,7 +11,9 @@ function load(){if(R)return R;try{R=Object.assign(blank(),JSON.parse(localStorag
 function save(){try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}}
 const n=v=>{const x=Number(String(v||'').replace(/[^0-9.\-]/g,''));return isNaN(x)?0:x};
 const money=v=>'$'+n(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const used=r=>r.lines.filter(l=>(l[0]||'').trim()&&n(l[2])>0);
+const gift=v=>/gift|free/i.test(String(v||''));   /* a line priced "gift" shows as a gift, $0 (Dec 9 2026) */
+const used=r=>r.lines.filter(l=>(l[0]||'').trim()&&(n(l[2])>0||gift(l[2])));
+const amt=v=>gift(v)?'Gift':money(v);
 function sums(r){const total=used(r).reduce((a,l)=>a+n(l[2]),0), dep=n(r.dep), paid=n(r.paid);
   return {total,dep,paid,bal:Math.max(0,total-dep-paid)}}
 const first=r=>String(r.guest||'').trim().split(/\s+/)[0]||'';
@@ -20,7 +22,7 @@ const isRx=r=>r.kind==='receipt';
 function text(r){
   const s=sums(r), f=first(r);
   return [(f?'Hi '+f+'! ':'Hi! ')+(isRx(r)?'Here is your Taffeta extension receipt:':'Here is your Taffeta extension quote:'),'',
-    ...used(r).map(l=>l[0]+(l[1]?' ('+l[1]+')':'')+': '+money(l[2])),'','Total: '+money(s.total),
+    ...used(r).map(l=>l[0]+(l[1]?' ('+l[1]+')':'')+': '+amt(l[2])),'','Total: '+money(s.total),
     s.dep?'Deposit paid'+(r.depFor&&r.depFor.trim()?' on '+r.depFor.trim():'')+': −'+money(s.dep):null, s.paid?'Paid today'+(r.how?' ('+r.how+')':'')+': −'+money(s.paid):null,
     (s.dep||s.paid)?(s.bal>0?'Balance due: ':'Balance: ')+money(s.bal):null,
     r.note&&r.note.trim()?'\n'+r.note.trim():null,'',
@@ -56,7 +58,7 @@ async function pdf(r){
     const who=String(r.guest||'').trim(), day=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
     doc.text((who?'For '+who+'  ·  ':'')+day,W/2,y+8,{align:'center'});y+=16;
     label(isRx(r)?'What you got':'Your look');
-    L.forEach((l,i)=>{if(i)rule();row(l[0],l[1],money(l[2]))});
+    L.forEach((l,i)=>{if(i)rule();row(l[0],l[1],amt(l[2]))});
     y+=2;rule(true);row('Total','',money(s.total),true);
     if(s.dep||s.paid){
       if(s.dep) row('Deposit paid'+(r.depFor&&r.depFor.trim()?' on '+r.depFor.trim():''),'','- '+money(s.dep));
@@ -104,7 +106,7 @@ function mount(el){
     <div class="exrseg"><button type="button" data-k="receipt" aria-pressed="${isRx(r)}">Receipt</button><button type="button" data-k="quote" aria-pressed="${!isRx(r)}">Quote</button></div>
     <input data-f="guest" type="text" placeholder="Guest’s first and last name" autocomplete="off" autocapitalize="words" value="${e(r.guest)}">
     <p class="acg">What she is getting</p>
-    ${r.lines.map((l,i)=>`<div class="exrl"><input data-l="${i}" data-c="0" placeholder="Item (e.g. BOHYME Hand-Tied Weft 22&quot;)" value="${e(l[0])}"><input data-l="${i}" data-c="2" inputmode="decimal" placeholder="$0" value="${e(l[2])}">
+    ${r.lines.map((l,i)=>`<div class="exrl"><input data-l="${i}" data-c="0" placeholder="Item (e.g. BOHYME Hand-Tied Weft 22&quot;)" value="${e(l[0])}"><input data-l="${i}" data-c="2" inputmode="decimal" placeholder="$0 or gift" value="${e(l[2])}">
       <input class="d" data-l="${i}" data-c="1" placeholder="Details (length, color, pack) — optional" value="${e(l[1])}"></div>`).join('')}
     <button type="button" class="linkb" data-add>+ Add a line</button>
     <div class="exrtot"><span>Total</span><span class="exrT">${money(s.total)}</span></div>
