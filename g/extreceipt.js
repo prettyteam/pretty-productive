@@ -59,8 +59,8 @@ async function pdf(r){
     L.forEach((l,i)=>{if(i)rule();row(l[0],l[1],money(l[2]))});
     y+=2;rule(true);row('Total','',money(s.total),true);
     if(s.dep||s.paid){
-      if(s.dep) row('Deposit paid','',' −'+money(s.dep));
-      if(s.paid) row('Paid today'+(r.how?' · '+r.how:''),'',' −'+money(s.paid));
+      if(s.dep) row('Deposit paid','','- '+money(s.dep));
+      if(s.paid) row('Paid today'+(r.how?' · '+r.how:''),'','- '+money(s.paid));
       rule();row(s.bal>0?'Balance due':'Balance','',money(s.bal),true)}
     if(r.note&&r.note.trim()){label('A note for you');doc.setFont(SF,'italic');doc.setFontSize(11*big());doc.setTextColor(...ink);
       doc.splitTextToSize(r.note.trim(),CW).forEach(l=>{doc.text(l,W/2,y+11,{align:'center'});y+=14.5});}
