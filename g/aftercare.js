@@ -28,9 +28,9 @@ const AC_SHEETS=[
     ['Pool & ocean',['Put leave-in conditioner on your mid-lengths and ends and wear a ponytail. Rinse with clean water right after.']],
     ['Good to know',['Give yourself extra styling time at first while you get used to them.','Your rows need to be moved up every 6–8 weeks. Book your move-up before you leave today.']]]},
   /* Hybrid: hand-tied rows + Micro Keratin Tips on top and sides (Alexandra, Dec 9 2026: Amy M.) */
-  {id:'exthybrid',kind:'hair',group:'Hair',name:'Hybrid extension application',title:'Your hybrid extension aftercare',
+  {id:'exthybrid',kind:'hair',group:'Hair',name:'Hybrid extension application',title:'Hybrid Extension Aftercare',
    hi:'Thank you for trusting us with your new hybrid extensions! Here is how to keep them beautiful:',
-   intro:'Your hybrid is hand-tied rows with Micro Keratin Tips on the top and sides. A few simple habits keep it beautiful and your own hair healthy.',
+   intro:'Your hybrid is hand-tied rows with Micro Keratin Tips on the top and sides. Here is how to keep it healthy & beautiful until we see each other for your next visit.',
    sections:[
     ['First 48 hours',['No shampooing, no getting your hair wet and no exercise that makes you sweat for 48 hours. Your rows and tips need this time to settle.']],
     ['Washing',['Wash 2–3 times a week with a gentle, sulfate-free, color-safe shampoo. Work it into your scalp only.','Use conditioner from mid-shaft down. Keep it off your rows and your keratin tips.','Rinse with cool or lukewarm water to keep your color rich.','Dry your rows and tips fully after every wash. Damp hair at the base can tangle and mat.']],
