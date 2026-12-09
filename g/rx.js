@@ -1114,6 +1114,9 @@ function rxTakeHomeView(me){
     RG=rgBlank(); RG.guest=x.guest; RG.next=d.m&&d.m.when||''; RG.rid=x.id;
     /* her maintenance appointment prints on her Home Care card (Alexandra, Nov 12 2026) */
     RG.nextSvc=((d.m&&d.m.lines)||[]).map(l=>l.n).filter(n=>n!=='K18 Bond Protection');   /* her card id: saving again replaces the desk's copy */
+    /* the whole next visit prints on her PDF: each service with its price, the total and the "What It Looks Like" note (Alexandra, Dec 9 2026) */
+    RG.nextLines=((d.m&&d.m.lines)||[]).map(l=>({n:l.n,p:Number(l.p)||0}));
+    RG.nextNote=String((d.m&&d.m.text)||'').trim();
     RG.picks=x.home.map(howOf);
     /* New to P50 (Alexandra, Oct 20 2026): the artist checks it and her P50 step gets the dilute / ease-in line */
     if(kind==='skin'&&x.newP50) RG.newP50=true;   /* g/regimen.js rgBake puts it on her P50 step, or with her aftercare notes */
