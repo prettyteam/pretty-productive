@@ -891,6 +891,18 @@ document.addEventListener('click',e=>{
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(dn,dn);else{const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove();dn()}return}
 });
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+/* The iPad keeps this page open for days, so a fix we publish never reached it until someone reloaded (Amy's cards
+   opened blank at checkout, Dec 9 2026). When the desk comes back to the screen, and every 15 minutes, it checks
+   the live page and reloads itself if the scripts changed, unless someone is typing. */
+(()=>{const mine=[...document.scripts].map(x=>x.getAttribute('src')||'').filter(x=>/\?v=/.test(x)).join('|');
+  let busy=false;
+  const check=()=>{if(busy||!mine)return;busy=true;
+    fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+      if(!t)return;const live=[...t.matchAll(/<script[^>]+src="([^"]+\?v=[^"]+)"/g)].map(m=>m[1]).join('|');
+      const a=document.activeElement, typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+      if(live&&live!==mine&&!typing)location.reload()}).catch(()=>{}).then(()=>{busy=false})};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+  setInterval(check,15*60000)})();
 setInterval(load,30000);setInterval(status,15000);
 
 const RUN_TOPIC='taffeta-run-4bdce6bc66e12e69';
