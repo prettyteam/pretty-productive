@@ -33,7 +33,7 @@ const AC_SHEETS=[
    intro:'Your hybrid is hand-tied rows with Micro Keratin Tips on the top and sides. Here is how to keep it healthy & beautiful until we see each other for your next visit.',
    sections:[
     ['First 48 hours',['No shampooing, no getting your hair wet and no exercise that makes you sweat for 48 hours. Your rows and tips need this time to settle.']],
-    ['Washing',['Wash 2–3 times a week with a gentle, sulfate-free, color-safe shampoo. Work it into your scalp only.','Use conditioner from mid-shaft down. Keep it off your rows and your keratin tips.','Rinse with cool or lukewarm water to keep your color rich.','Dry your rows and tips fully after every wash. Damp hair at the base can tangle and mat.']],
+    ['Washing',['Wash 2–3 times a week with the shampoo you left with from your salon visit with us. Work it into your scalp only.','Use conditioner from mid-shaft down. Keep it off your rows and your keratin tips.','Rinse with cool or lukewarm water to keep your color rich.','Dry your rows and tips fully after every wash. Damp hair at the base can tangle and mat.']],
     ['Brushing',['Brush gently twice a day. Hold your hair at the rows and tips and work from the ends up.','Once a day, gently run your fingers between your keratin tips so they don’t stick together.']],
     ['Heat & styling',['Use a heat protectant every time you heat style.','Keep hot tools and blow-dryer heat off your keratin tips. Use the cool setting near your scalp.','Keep oils, serums and dry shampoo off your tips and rows.']],
     ['Sleeping',['Sleep on a silk pillowcase with your hair in a loose ponytail or braid.']],
