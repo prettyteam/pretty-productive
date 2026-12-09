@@ -14,7 +14,9 @@
       return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(f.salt), iterations: f.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     }).then(function (k) { key = k; keySalt = f.salt; return k; });
   }
-  function frag(html) { var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content; }
+  /* Pinterest link (Dec 9 2026): her plain Pinterest link becomes /pinterest/, which previews the new Come Follow Me picture. */
+  function fixPin(h) { return String(h).replace(/(https?:\/\/)?(www\.)?pinterest\.com\/taffetasalonandspa\/?(?![\w\/-]|\.\w)/gi, 'https://prettyteam.taffetadesign.com/pinterest/'); }
+  function frag(html) { var t = document.createElement('template'); t.innerHTML = fixPin(html).trim(); return t.content; }
   /* A section gets its new insides but stays the same element, so the page's tabs, Back button and tile keep working.
      The h3 groups fold into tap-to-open rows the same way the page's own nav script does it. */
   function refillSection(sec, n) {
