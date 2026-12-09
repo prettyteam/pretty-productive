@@ -7,7 +7,7 @@ const AC_PHONE='(609) 383-5504', AC_SITE='taffetadesign.com';
 /* Every service on the menu that needs aftercare (Alexandra, Nov 28 2026). One list feeds the Copy text button, the PDF
    and the printable guide, so a change here changes all three. group = where it sits on the page; hi = the text's first line. */
 const AC_SHEETS=[
-  {id:'ext',kind:'hair',group:'Hair',name:'Hair extensions',title:'Your hair extension aftercare',
+  {id:'ext',kind:'hair',group:'Hair',name:'Tape-in extensions',title:'Your hair extension aftercare',
    hi:'Thank you for trusting us with your new extensions! Here is how to keep them beautiful:',
    intro:'Your extensions are an investment. A few simple habits keep them looking beautiful and your own hair healthy.',
    sections:[
@@ -17,6 +17,16 @@ const AC_SHEETS=[
     ['Sleeping',['Sleep on a silk pillowcase with your hair in a loose ponytail or braid.']],
     ['Pool & ocean',['Put leave-in conditioner on your mid-lengths and ends and wear a ponytail. No braids while swimming.']],
     ['Good to know',['Give yourself extra styling time at first while you get used to them.','Pre-book your follow-up and maintenance no later than 6–8 weeks after your application.']]]},
+  {id:'exthand',kind:'hair',group:'Hair',name:'Hand-tied (sewn-in) extensions',title:'Your hand-tied extension aftercare',
+   hi:'Thank you for trusting us with your new hand-tied extensions! Here is how to keep them beautiful:',
+   intro:'Your hand-tied rows are sewn in to last. A few simple habits keep them beautiful and your own hair healthy.',
+   sections:[
+    ['First 48 hours',['No shampooing, no getting your hair wet and no exercise that makes you sweat for 48 hours. Your rows need this time to settle.']],
+    ['Washing',['Wash 2–3 times a week with a gentle, sulfate-free shampoo. Work it into your scalp only.','Use conditioner from mid-shaft down. Keep it off the rows.','Dry your rows fully after every wash. Damp rows can tangle and mat.']],
+    ['Brushing',['Brush gently twice a day. Hold your hair at the rows and work from the ends up.','Curly hair: detangle with your fingers or a wide brush, and only when wet with conditioner.']],
+    ['Sleeping',['Sleep on a silk pillowcase with your hair in a loose ponytail or braid.']],
+    ['Pool & ocean',['Put leave-in conditioner on your mid-lengths and ends and wear a ponytail. Rinse with clean water right after.']],
+    ['Good to know',['Give yourself extra styling time at first while you get used to them.','Your rows need to be moved up every 6–8 weeks. Book your move-up before you leave today.']]]},
   {id:'color',kind:'hair',group:'Hair',name:'Hair color & balayage',title:'Your hair color aftercare',
    hi:'Thank you for coming in! Here is how to keep your new color fresh:',
    intro:'Your color is freshly done. The first few days and a few simple habits keep it rich and shiny longer.',
