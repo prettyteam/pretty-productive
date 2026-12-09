@@ -219,8 +219,10 @@ const rgBlank=()=>({guest:'',services:[],type:'',picks:[],notes:[],own:'',next:'
 /* "Come back to see us …" line for the PDF and text, from a picked date or an "in about" chip */
 function rgBack(R){
   if(R.nextDate){const [y,m,d]=R.nextDate.split('-').map(Number);return 'on '+new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}
-  return R.next?'in about '+R.next:'';
+  return R.next?'in about '+rgWeeks(R.next):'';
 }
+/* "6-8" typed in In About reads "6-8 weeks" (Dec 9 2026) */
+const rgWeeks=t=>{t=String(t||'').trim();return /^\d+(\s*[-–]\s*\d+)?$/.test(t)?t.replace(/\s*[-–]\s*/,'–')+' weeks':t};
 let RG=null, RG_Q='', RG_OPEN=null, RG_TOAST='';
 const RG_SKIN_BRANDS=['Biologique Recherche','Cool Cucumber','Taffeta','Aluram','Oribe'];
 const RX_BRANDS_ORDER=b=>{const L=typeof RX_BRANDS!=='undefined'?RX_BRANDS:[];return L.indexOf(b)+1||99};
@@ -585,6 +587,19 @@ async function rgPdf(me,R,kind){
   const notes=R.notes.concat(R.own.trim()?R.own.trim().split(/\n+/):[]);
   if(notes.length){label('Aftercare');notes.forEach(n=>{need(16);doc.setTextColor(...choc);doc.setFontSize(9.5);doc.text('•',M+2,y+9.5);para(n,9.5,'helvetica','normal',ink,3,14)})}
 
+  /* her next visit from the RX card, line by line with prices and the artist's "What It Looks Like" note
+     (Alexandra, Dec 9 2026: Angelina's card for Amy) */
+  const nl=(R.nextLines||[]).filter(l=>l&&String(l.n||'').trim());
+  if(nl.length){label('Your Next Visit');
+    const money=v=>'$'+(Math.round(Number(v)*100)/100).toFixed(2).replace(/\.00$/,'');
+    nl.forEach(l=>{need(16);doc.setFont('times','normal');doc.setFontSize(11);doc.setTextColor(...ink);
+      const L=doc.splitTextToSize(String(l.n),CW-70);L.forEach((t,k)=>{doc.text(t,M,y+11);if(k===0&&Number(l.p))doc.text(money(l.p),W-M,y+11,{align:'right'});y+=11*1.32});y+=2});
+    const tot=nl.reduce((a,l)=>a+(Number(l.p)||0),0);
+    need(24);y+=2;doc.setDrawColor(...line);doc.line(M,y,W-M,y);y+=6;
+    doc.setFont('times','bold');doc.setFontSize(11.5);doc.setTextColor(...ink);
+    doc.text(R.next?'In about '+rgWeeks(R.next):'Next visit',M,y+11.5);if(tot)doc.text(money(tot),W-M,y+11.5,{align:'right'});y+=11.5*1.32+6;
+    const note=String(R.nextNote||'').trim(); if(note) para(note,9.5,'helvetica','italic',soft,2)}
+
   gaps++; y+=pad;
   if(kind==='skin'&&R.picks.some(p=>/^Biologique Recherche/.test(p.n))){y+=10;
     /* centered (Alexandra, Oct 21 2026) */
@@ -598,7 +613,7 @@ async function rgPdf(me,R,kind){
     if(R.msg.trim()){para('“'+R.msg.trim()+'”',11*big,SF,'italic',ink,6,12);bw=CW}
     /* centered in the box, with the phone number kept on one line (Alexandra, Oct 20 2026) */
     if(rgBack(R)){doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(...choc);
-      [...((R.nextSvc||[]).length?['Your next visit: '+R.nextSvc.join(', ')+'.']:[]),'We look forward to seeing you '+rgBack(R)+'.','Call or text '+RG_PHONE+' to reserve.'].forEach(t=>doc.splitTextToSize(t,CW-12).forEach(l=>{need(13);bw=Math.max(bw,doc.getTextWidth(l));doc.text(l,W/2,y+9.5,{align:'center'});y+=9.5*1.32}));y+=1}
+      [...((R.nextSvc||[]).length&&!nl.length?['Your next visit: '+R.nextSvc.join(', ')+'.']:[]),'We look forward to seeing you '+rgBack(R)+'.','Call or text '+RG_PHONE+' to reserve.'].forEach(t=>doc.splitTextToSize(t,CW-12).forEach(l=>{need(13);bw=Math.max(bw,doc.getTextWidth(l));doc.text(l,W/2,y+9.5,{align:'center'});y+=9.5*1.32}));y+=1}
     /* the box hugs the text instead of running edge to edge (Alexandra, Oct 21 2026) */
     y+=7; bw=Math.min(CW+16,bw+36); doc.setDrawColor(43,42,40); doc.setLineWidth(.4); doc.rect(W/2-bw/2,top,bw,y-top,'S'); doc.setLineWidth(.2);
   }
