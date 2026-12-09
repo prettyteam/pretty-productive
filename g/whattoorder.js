@@ -438,6 +438,24 @@
         +'<div class="wto"><h2 class="wfh">Shelf Count</h2><p>Grouped by where we buy it, the same as What To Order. Tap a store, then go down the list and type how many are on the retail shelf. Each count saves by itself a second after you type it. No Save button needed. Fix the count in Paired Plus too, or it goes back with tomorrow’s report.</p>'
         +'<p class="wsct"><b>'+done+' of '+all.length+'</b> counted since the last report.</p>'+body+'</div>';
     }
+    /* Alexandra, Dec 8 2026: "it needs to be in a specific backbar styling inventory list": the styling products kept in the back
+       (Backbar > Styling & More) get their own count list, apart from the retail Shelf Count. Same count boxes; saves as 'k:Brand|Item'. */
+    if(o.only==='backstyle'){
+      if(!D) return css+'<div class="wto"><p>'+(o.err?'Couldn’t open the inventory report right now. Check the Wi-Fi and try again.':'Opening the backbar list…')+'</p></div>';
+      const all=bxG.flatMap(([b,rs])=>rs.map(r=>Object.assign({br:b},r)));
+      if(!all.length) return css+'<div class="wto"><p>No backbar styling products yet.</p></div>';
+      const done=all.filter(r=>r.cnt).length;
+      const bsRow=r=>'<div class="wsc"><span><b class="w'+r.pk+'">'+esc(r.nm)+'</b><small class="wscs">'+(r.cnt?'Counted'+(r.cnt.at?' '+esc(r.cnt.at):''):'Not counted yet')+'</small></span>'
+        +(o.canCount?'<input type="number" inputmode="numeric" min="0" max="9999" placeholder="Count" aria-label="Backbar count for '+esc(r.nm)+'" data-cid="'+esc(r.cid)+'" data-nm="'+esc(r.nm)+' (Backbar)" value="'+(r.cnt?esc(r.cnt.n):'')+'">':'<span class="wfv">'+(r.oh==null?'–':fmt(r.oh))+'</span>')+'</div>';
+      const body=bxG.map(([b,rs])=>{const k='bstyle|'+b,c=rs.filter(r=>r.cnt).length;
+        return '<details class="wmore wfam" data-wk="'+esc(k)+'"'+(OPEN.has(k)?' open':'')+'><summary>'+esc(b)+'<span class="q '+(c===rs.length?'g':'wfn')+'">'+c+' of '+rs.length+' counted</span></summary><div>'+rs.map(bsRow).join('')+'</div></details>'}).join('');
+      return css+'<style>.wto .wsc{display:grid;grid-template-columns:1fr 84px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line,#e2ded5);font-size:14px}.wto .wsc>span{min-width:0}'
+        +'.wto .wsc small{display:block;color:var(--soft,#5f5b55);font-size:12px}.wto .wsc small.ok{color:#2f5d46;font-weight:600}.wto .wsc small.err{color:#8a2a22;font-weight:600}'
+        +'.wto .wsc input{width:84px;box-sizing:border-box;font:inherit;font-size:18px;padding:8px;border:1px solid var(--line,#e2ded5);border-radius:6px;text-align:center;background:var(--card,#fff);color:var(--ink,#121212)}'
+        +'.wto .wsc input:focus{border-color:var(--ink,#121212);outline:none}</style>'
+        +'<div class="wto"><h2 class="wfh">Backbar Styling Inventory</h2><p>Styling products, treatments and the rest that we keep in the back for guests. Count only what is in the back room here. Shelf counts go on the Retail Shelf Count list. Each count saves by itself a second after you type it.</p>'
+        +'<p class="wsct"><b>'+done+' of '+all.length+'</b> counted.</p>'+body+'</div>';
+    }
     if(o.only==='shelf') return css+'<div class="wto">'+(D?(shelfList||'<p>No retail products in today’s report.</p>'):'<p>'+(o.err?'Couldn’t open the inventory report right now. Check the Wi-Fi and try again.':'Opening the retail list…')+'</p>')+'</div>';
     let h=css+'<div class="wto"><div><h1>What To Order</h1><p>'+(D&&D.asOf?'Retail from the inventory report dated '+esc(String(D.asOf).replace(/,\s*\d{4}$/,''))+'. ':'')
       +(R&&R.week?'Color from the week of '+esc(R.week)+'. ':'')+'A new report comes in every week, so Monday is the day to order.</p></div>'

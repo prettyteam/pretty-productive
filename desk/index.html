@@ -15,7 +15,7 @@
 <script src="../g/topnav.js?v=4"></script>
 <script src="../g/ordering.js?v=5"></script>
 <script src="../g/inventory.js?v=9"></script>
-<script src="../g/whattoorder.js?v=59"></script>
+<script src="../g/whattoorder.js?v=60"></script>
 <script src="../g/jokes.js?v=2"></script>
 <script src="../g/coach.js?v=1"></script>
 <link rel="stylesheet" href="../g/coach.css?v=1">
@@ -712,10 +712,15 @@ async function loadColor(){
 }
 function colorDemo(){return{week:'Oct 26 – Nov 1',order:[['DePasquale','Topchic 20 vol developer ×5; Topchic 6NN ×2, 7NN ×2, 5N ×1; Colorance 7N ×1, 6N@GB ×1; Alter Ego 10-minute 4/0 ×3. Skip anything already on order.'],['CosmoProf','Nothing low from the count. Recount Blondor before ordering.'],['Paramount','Check the Brazilian Blowout backbar bottle.'],['Recount first','Counted 0 or 1 on Oct 12–14 but used more since, so they were restocked: Shades EQ 05N, 06N, 010P; Colorance 6N; Alter Ego 6/0.']],
   fastest:[['Shades EQ','09V',3.2],['Colorance','6N',2.1]],onHand:[['Shades EQ','09V',6,4,2,3.2,0.6],['Colorance','6N',5,2,3,2.1,1.4]]}}
+let INVLIST='shelf';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-invlist]');if(!b)return;INVLIST=b.dataset.invlist;render()});
 function invDesk(){
   if(!window.Inventory)return '';
   /* Alexandra, Dec 1 2026: the On Retail Shelf count list (from What To Order) sits at the top of Inventory too */
-  const shelf=()=>window.WhatToOrder?WhatToOrder.html({inv:DEMO?invDemo():invD,err:invErr,counts:DESKSTOCK||{},canCount:true,only:'shelf'}):'';   // Dec 1 2026: Shelf Count sits where On Order was
+  /* Alexandra, Dec 8 2026: backbar styling gets its own list. Two buttons pick Retail Shelf Count or Backbar Styling Inventory. */
+  const pick='<div class="invpick" role="group" aria-label="Choose a count list">'+[['shelf','Retail Shelf Count'],['backstyle','Backbar Styling Inventory']].map(([k,l])=>'<button type="button" data-invlist="'+k+'" aria-pressed="'+(INVLIST===k)+'">'+l+'</button>').join('')+'</div>'
+    +'<style>.invpick{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}.invpick button{flex:1 1 160px;font:inherit;font-size:15px;font-weight:600;padding:12px;border:1px solid var(--line,#e2ded5);border-radius:8px;background:var(--card,#fff);color:var(--ink,#121212);cursor:pointer}.invpick button[aria-pressed="true"]{background:var(--ink,#121212);color:var(--card,#fff);border-color:var(--ink,#121212)}</style>';
+  const shelf=()=>window.WhatToOrder?pick+WhatToOrder.html({inv:DEMO?invDemo():invD,err:invErr,counts:DESKSTOCK||{},canCount:true,only:INVLIST}):'';   // Dec 1 2026: Shelf Count sits where On Order was
   if(DEMO)return Inventory.html(invDemo(),{desk:true,shelf:shelf()});
   loadDeskStock();
   if(!invBusy&&Date.now()-invAt>10*60000&&window.TAFFETA_ENDPOINT&&KEY){invBusy=true;
