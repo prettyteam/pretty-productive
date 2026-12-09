@@ -369,7 +369,7 @@ function rgSavedView(me){
   const day=t=>t?new Date(t).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'';
   const row=x=>{const d=x.data||{}, kind=/skin/i.test(x.kind)?'skin':'hair';
     return h('div',{class:'rxl'},h('div',{class:'rxn'},h('b',{},x.guest),h('small',{class:'soft'},[x.kind,day(x.at),x.status==='Sent'?'Texted to her':x.status==='Draft'?'Waiting for your review':'Waiting at the desk'].filter(Boolean).join(' · ')),x.summary?h('small',{class:'soft'},x.summary):d.plan?h('small',{class:'soft'},d.plan):null),
-      h('button',{type:'button',class:'tab',onclick:()=>{RG=Object.assign(rgBlank(),d,{guest:d.guest||x.guest,editRow:x.row,editSent:x.status==='Sent'});RG_TOAST='';rgSave();RG_TAB='build';render();window.scrollTo(0,0)}},'Edit'),
+      rgCustom(d)?null:h('button',{type:'button',class:'tab',onclick:()=>{RG=Object.assign(rgBlank(),d,{guest:d.guest||x.guest,editRow:x.row,editSent:x.status==='Sent'});RG_TOAST='';rgSave();RG_TAB='build';render();window.scrollTo(0,0)}},'Edit'),
       h('button',{type:'button',class:'tab',onclick:()=>rgPreview(me,toast,Object.assign(rgBlank(),d,{guest:d.guest||x.guest}),kind)},'Preview'))};
   return [h('div',{class:'hub'},rgTabs(),h('section',{class:'card2'},h('span',{class:'lbl'},'Saved Cards'),h('label',{class:'fld'},s),toast,
     RG_MBUSY&&RG_MINE===null?h('p',{class:'soft'},'Loading…'):RG_MERR?h('p',{class:'soft'},RG_MERR):!L.length?h('p',{class:'soft'},q?'No saved card for “'+RG_MQ+'”.':'Home care cards you save show up here.'):null,
@@ -514,7 +514,12 @@ function rgLogo(){
 const rgNamePic=n=>{const k=String(n||'').toLowerCase();if(!k)return Promise.resolve(null);
   return fetch((window.RG_BASE||'')+'g/names/'+k+'.png').then(r=>r.ok?r.blob():null).then(b=>b?new Promise(ok=>{const f=new FileReader();f.onload=()=>{const im=new Image();im.onload=()=>{/* solid black ink, so the name prints as dark as the text */try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const D=x.getImageData(0,0,c.width,c.height),a=D.data;for(let i=0;i<a.length;i+=4){a[i]=a[i+1]=a[i+2]=18;a[i+3]=Math.min(255,a[i+3]*2)}x.putImageData(D,0,0);ok({d:c.toDataURL('image/png'),w:im.width,h:im.height})}catch(e){ok({d:f.result,w:im.width,h:im.height})}};im.onerror=()=>ok(null);im.src=f.result};f.readAsDataURL(b)}):null).catch(()=>null)};
 /* Half-letter page (5.5 × 8.5 in), easy to read on a phone. Cream page, Taffeta wreath, serif headings. */
+/* Custom guest cards saved for an artist (Alexandra, Dec 9 2026): a personal aftercare sheet (pdf 'ac') or a receipt
+   (pdf 'exr') rides in the same Home Care list, so the artist finds it in Saved Cards and the desk texts it from Home Care. */
+const rgCustom=R=>R&&(R.pdf==='ac'&&R.sheet&&typeof acPdf==='function'||R.pdf==='exr'&&R.r&&typeof window.exrPdf==='function');
 async function rgPdf(me,R,kind){
+  if(R&&R.pdf==='ac'&&R.sheet&&typeof acPdf==='function') return acPdf(R.sheet,R.guest||'');
+  if(R&&R.pdf==='exr'&&R.r&&typeof window.exrPdf==='function') return window.exrPdf(R.r);
   R=R||RG; if((R.picks||[]).some(p=>/Skin Box/.test(p.n)))R=Object.assign({},R,{newP50:R.newP50||(R.picks||[]).some(p=>/New to P50/.test(p.how||'')),picks:R.picks.map(p=>/Skin Box/.test(p.n)?Object.assign({},p,{how:RG_HOW.skinbox}):p)});
   R=rgBake(R); kind=kind||rgKind();
   const [lib,logo,script]=await Promise.all([rgLib(),rgLogo(),rgScriptFont()]);
@@ -642,7 +647,7 @@ async function rgPdf(me,R,kind){
   if(doc.getNumberOfPages()>1){pad=0;H=4000;doc=mk();gaps=0;draw();H=Math.max(612,Math.ceil(y+72));doc=mk();gaps=0;draw()}
   return doc.output('blob');
 }
-const rgFile=(R,kind)=>'Taffeta '+(kind==='skin'?'Skincare':'Hair Care')+' Regimen'+(R.guest.trim()?' - '+rgFirst(R.guest):'')+'.pdf';
+const rgFile=(R,kind)=>R&&R.pdf==='ac'&&R.sheet&&typeof acFile==='function'?acFile(R.sheet,rgFirst(R.guest||'')):R&&R.pdf==='exr'&&R.r&&typeof window.exrFile==='function'?window.exrFile(R.r):'Taffeta '+(kind==='skin'?'Skincare':'Hair Care')+' Regimen'+(R.guest.trim()?' - '+rgFirst(R.guest):'')+'.pdf';
 /* Share sheet (used by the front desk to text it to the guest) */
 async function rgShare(me,R,kind,toast){
   toast.textContent='Making her PDF…';
@@ -650,7 +655,7 @@ async function rgShare(me,R,kind,toast){
     const blob=await rgPdf(me,R,kind), file=new File([blob],rgFile(R,kind),{type:'application/pdf'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       const first=String(R.guest||'').trim().split(/\s+/)[0];
-      try{await navigator.share({files:[file],title:'Your Taffeta at-home regimen',text:'Hi'+(first?' '+first:'')+'! Here’s your Taffeta at-home routine from today: your products and how to use them.'});toast.textContent='Sent? Tap Mark sent.'}
+      try{await navigator.share({files:[file],title:R.pdf==='exr'?'Your Taffeta receipt':R.pdf==='ac'?'Your Taffeta aftercare':'Your Taffeta at-home regimen',text:'Hi'+(first?' '+first:'')+'! '+(R.pdf==='exr'?'Here’s your Taffeta receipt from today.':R.pdf==='ac'?'Here’s your Taffeta aftercare from today: how to care for your new look at home.':'Here’s your Taffeta at-home routine from today: your products and how to use them.')});toast.textContent='Sent? Tap Mark sent.'}
       catch(e){toast.textContent=e&&e.name==='AbortError'?'':'Couldn’t open the share sheet. Try Preview.'}
     } else {const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=rgFile(R,kind);document.body.appendChild(a);a.click();a.remove();toast.textContent='Saved the PDF. Attach it to your text.'}
   }catch(e){toast.textContent='Couldn’t make the PDF. Check the Wi-Fi and try again.'}
