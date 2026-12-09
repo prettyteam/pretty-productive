@@ -5,7 +5,7 @@
    jsPDF. Needs g/aftercare.js (acLib, acLogo, acScriptFont, acCopy, AC_PHONE, AC_SITE) and g/pdfview.js. */
 (function(){
 const KEY='pp-extrx';
-const blank=()=>({guest:'',kind:'receipt',lines:[['','',''],['','',''],['Home Maintenance Kit','Taffeta Shampoo + Extension Brush','']],dep:'',paid:'',how:'',note:''});
+const blank=()=>({guest:'',kind:'receipt',lines:[['','',''],['','',''],['Home Maintenance Kit','Taffeta Shampoo + Extension Brush','']],dep:'',depFor:'',paid:'',how:'',note:''});
 let R=null;
 function load(){if(R)return R;try{R=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){R=blank()}return R}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}}
@@ -21,7 +21,7 @@ function text(r){
   const s=sums(r), f=first(r);
   return [(f?'Hi '+f+'! ':'Hi! ')+(isRx(r)?'Here is your Taffeta extension receipt:':'Here is your Taffeta extension quote:'),'',
     ...used(r).map(l=>l[0]+(l[1]?' ('+l[1]+')':'')+': '+money(l[2])),'','Total: '+money(s.total),
-    s.dep?'Deposit paid: −'+money(s.dep):null, s.paid?'Paid today'+(r.how?' ('+r.how+')':'')+': −'+money(s.paid):null,
+    s.dep?'Deposit paid'+(r.depFor&&r.depFor.trim()?' on '+r.depFor.trim():'')+': −'+money(s.dep):null, s.paid?'Paid today'+(r.how?' ('+r.how+')':'')+': −'+money(s.paid):null,
     (s.dep||s.paid)?(s.bal>0?'Balance due: ':'Balance: ')+money(s.bal):null,
     r.note&&r.note.trim()?'\n'+r.note.trim():null,'',
     isRx(r)?'Thank you so much! 🤍':'This is a suggested guideline. Your final price depends on the look you want. 💕'].filter(x=>x!=null).join('\n');
@@ -59,7 +59,7 @@ async function pdf(r){
     L.forEach((l,i)=>{if(i)rule();row(l[0],l[1],money(l[2]))});
     y+=2;rule(true);row('Total','',money(s.total),true);
     if(s.dep||s.paid){
-      if(s.dep) row('Deposit paid','','- '+money(s.dep));
+      if(s.dep) row('Deposit paid'+(r.depFor&&r.depFor.trim()?' on '+r.depFor.trim():''),'','- '+money(s.dep));
       if(s.paid) row('Paid today'+(r.how?' · '+r.how:''),'','- '+money(s.paid));
       rule();row(s.bal>0?'Balance due':'Balance','',money(s.bal),true)}
     if(r.note&&r.note.trim()){label('A note for you');doc.setFont(SF,'italic');doc.setFontSize(11*big());doc.setTextColor(...ink);
@@ -110,6 +110,7 @@ function mount(el){
     <div class="exrtot"><span>Total</span><span class="exrT">${money(s.total)}</span></div>
     <div class="exr2"><label><small>Deposit she already paid</small><input data-f="dep" inputmode="decimal" placeholder="$0" value="${e(r.dep)}"></label>
       <label><small>${isRx(r)?'Paid today':'Paid now (optional)'}</small><input data-f="paid" inputmode="decimal" placeholder="$0" value="${e(r.paid)}"></label></div>
+    <input data-f="depFor" type="text" placeholder="Deposit was for (e.g. the hair extensions) — optional" value="${e(r.depFor)}">
     <input data-f="how" type="text" placeholder="Paid with (e.g. Visa, cash) — optional" value="${e(r.how)}">
     <textarea data-f="note" rows="2" placeholder="Note for her (optional)">${e(r.note)}</textarea>
     <div class="acb"><button class="acc" data-w="share">Text the PDF</button><button data-w="view">Preview PDF</button><button data-w="copy">Copy text</button></div>
