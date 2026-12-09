@@ -10,6 +10,7 @@
 <script src="../g/config.js?v=2"></script>
 <script src="../g/pdfview.js?v=4"></script>
 <script src="../g/aftercare.js?v=13"></script>
+<script src="../g/extreceipt.js?v=1"></script>
 <script src="/g/life.js?v=1"></script>
 <script src="/g/uploader.js?v=1"></script>
 <script src="../g/topnav.js?v=4"></script>
@@ -364,6 +365,9 @@ body.dk-locked{overflow:hidden}
 </details>
 <details class="more send" id="after"><summary>Send aftercare +</summary>
   <div class="list" id="afterList"></div>
+</details>
+<details class="more send" id="extrx"><summary>Extension receipt or quote +</summary>
+  <div class="list" id="extrxList"></div>
 </details>
 <div class="tabs" role="tablist">
   <button role="tab" id="tC" class="on">Concierge<span class="n" id="nC"></span></button>
@@ -928,6 +932,7 @@ const LINKS=[
  {t:'Client experience (concierge)',u:'https://prettyteam.taffetadesign.com/concierge/',m:'Welcome to Taffeta! Settle in and tell us what you would love, like a drink, a snack or something to keep you comfy, and we will bring it right over: '},
  {t:'Complimentary consultation',u:'https://prettyteam.taffetadesign.com/consultation/',m:'Hi from Taffeta Salon & Spa! Share your goals and your artist will send you a personal plan and estimate before your visit: '}];
 acMount($('#afterList'));
+if(window.extReceiptMount) extReceiptMount($('#extrxList'));
 /* Guest sale blasts (Alexandra, Dec 1 2026): when a sale text goes out, the guests booked that day go on a list here
    (Guest Blasts tab of the Sheet). The desk copies the message and texts or calls each guest, then taps Mark sent.
    When every guest is marked, the blast moves to Past blasts, picked by month from a drop-down. */
