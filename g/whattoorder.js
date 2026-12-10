@@ -365,20 +365,35 @@
       return ((D&&D.arrived)||[]).filter(q=>String(q[0])>after&&!/not listed/i.test(q[3])).filter(q=>{const b=new Set(wwords(q[3]));if(!b.size)return false;const [x,y]=a.size<=b.size?[a,b]:[b,a];
         if(x.size<2&&[...x][0].length<6)return false;return [...x].every(w=>y.has(w))&&sizeOk(name,q[3])})};
     const cDay=x=>/^\d{4}-\d\d-\d\d$/.test(x.at||'')?x.at:new Date(cTs(x)||Date.now()).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
-    const shelfNow=(id,name,ytd)=>{const c=C['r:'+id];if(!c)return null;
-      if(made&&!(cTs(c)>made)&&!C['ry:'+id]&&cTs(c)<made-14*864e5)return null;   /* an old count with no sold-so-far number is too stale to trust: Paired Plus */
-      if(made&&!(cTs(c)>made)){const b=C['ry:'+id],y=+ytd||0,sold=b?(y>=+b.n?y-(+b.n):y):0,got=arrRows(name,cDay(c)).reduce((t,q)=>t+(+q[4]||0),0);
+    /* Dec 10 2026: a merged row (SAME) uses the newest count typed on any of its SKU names. Counts typed before the merge
+       saved each name's own YTD as 'ry:', so their sold-since baseline is the sum of every name's 'ry:' (a name with none adds
+       its YTD now, so nothing is counted as sold for it). Counts typed on the merged row after MERGED_AT saved the summed YTD.
+       Only the Dec 10 pairs (flag 1 in SAME) work this way; the older pairs always saved the summed YTD. */
+    const MERGED_AT=Date.parse('2026-12-11T05:00:00-05:00');
+    const shelfNow=(id,name,ytd,parts)=>{const br=id.split('|')[0], ids=parts&&parts.length>1?[id].concat(parts.map(([p])=>br+'|'+p).filter(x=>x!==id)):[id];
+      const cid=ids.filter(x=>C['r:'+x]).sort((a,b)=>cTs(C['r:'+b])-cTs(C['r:'+a]))[0];
+      const c=cid&&C['r:'+cid];if(!c)return null;
+      const base=ids.length>1&&parts.some(x=>x[2])&&!(cid===id&&cTs(c)>=MERGED_AT)
+        ?(C['ry:'+cid]?{n:parts.reduce((t,[p,py])=>{const x=C['ry:'+br+'|'+p];return t+(x?+x.n:py)},0)}:null):C['ry:'+cid];
+      if(made&&!(cTs(c)>made)&&!base&&cTs(c)<made-14*864e5)return null;   /* an old count with no sold-so-far number is too stale to trust: Paired Plus */
+      if(made&&!(cTs(c)>made)){const b=base,y=+ytd||0,sold=b?(y>=+b.n?y-(+b.n):y):0,got=arrRows(name,cDay(c)).reduce((t,q)=>t+(+q[4]||0),0);
         return {c,n:Math.max(0,+c.n-sold+got),sold,got}}
       return {c,n:+c.n,sold:0,got:0}};
     YTD={};
     /* Alexandra, Nov 28 2026: "K18 Future Society Leave In Mask 1.7" and "K18 Leave In Mask 1.7oz" are the same mask: one row */
-    const SAME=[[/future society leave in mask/i,'K18 Leave In Mask 1.7oz'],[/^love shampoo$/i,'Love Smooth Shampoo']];   /* Alexandra, Dec 2 2026: Davines Love Shampoo (SKU 180) and Love Smooth Shampoo (460) are one product */
+    const SAME=[[/future society leave in mask/i,'K18 Leave In Mask 1.7oz'],[/^love shampoo$/i,'Love Smooth Shampoo'],
+      /* Alexandra, Dec 10 2026: these showed up twice on the retail list (two Paired Plus SKUs for one product on the shelf) */
+      [/^igk beach club touchable texture spray$/i,'Beach Club Touchable Texture Spray',1],   /* SKU 45620 folds into 45520 */
+      [/^expensive hi-shine gloss tint$/i,'IGK Expensive Clear Gloss Top Coat',1],          /* SKU 45440 folds into 46620 */
+      [/^oribe mositure control masque$/i,'Moisture Control Masque',1],                     /* SKU 1120 listed twice */
+      [/^protect and texturize travel duo$/i,'Oribe Protect And Texturize Travel Duo',1]];  /* SKU 48740 folds into 49110 */   /* Alexandra, Dec 2 2026: Davines Love Shampoo (SKU 180) and Love Smooth Shampoo (460) are one product */
     const shelfIn=[];((D&&D.shelf)||[]).forEach(r=>{const m=SAME.find(([re])=>re.test(r[1]));const nm=m?m[1]:r[1];
-      const had=shelfIn.find(x=>x[0]===r[0]&&x[1]===nm);if(had){had[2]=(+had[2]||0)+(+r[2]||0);had[3]=(+had[3]||0)+(+r[3]||0)}else shelfIn.push([r[0],nm,r[2],r[3],r[4]])});
-    const shelfG={};shelfIn.forEach(([br,it,oh,ytd,pace])=>{
+      const had=shelfIn.find(x=>x[0]===r[0]&&x[1]===nm), part=[r[1],+r[3]||0,!!(m&&m[2])];
+      if(had){had[2]=(+had[2]||0)+(+r[2]||0);had[3]=(+had[3]||0)+(+r[3]||0);had[5].push(part)}else shelfIn.push([r[0],nm,r[2],r[3],r[4],[part]])});
+    const shelfG={};shelfIn.forEach(([br,it,oh,ytd,pace,parts])=>{
       if(/dry textur/i.test(it)&&/davines/i.test(br))return;
       if(WASH_RE.test(it))return;   /* Alexandra, Nov 28 2026: big backbar-size shampoos and conditioners live in Wash Station Backbar only */
-      const id=br+'|'+it, sn=shelfNow(id,br+' '+it,ytd), c=sn&&sn.c, k=C['rk:'+id], no=NO_REORDER.test(br+' '+it);
+      const id=br+'|'+it, sn=shelfNow(id,br+' '+it,ytd,parts), c=sn&&sn.c, k=C['rk:'+id], no=NO_REORDER.test(br+' '+it);
       YTD['r:'+id]=+ytd||0;
       const ohv=sn?sn.n:+oh||0;
       if(no&&ohv<=0)return;   /* Skinny Dip: on the list until it sells out */

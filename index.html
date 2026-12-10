@@ -660,7 +660,7 @@ details.days summary::-webkit-details-marker{display:none}
 <script src="g/news.js?v=1"></script>
 <script src="g/tcal.js?v=4"></script>
 <script src="g/inventory.js?v=9"></script>
-<script src="g/whattoorder.js?v=60"></script>
+<script src="g/whattoorder.js?v=61"></script>
 <link rel="stylesheet" href="g/rx.css?v=9">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -2208,7 +2208,12 @@ const RETAIL_MERGE=[
   ['Oribe','33oz Oribe- Goldlsut Repair And Restore Conditione','Oribe Gold Lust Cond 33oz','Oribe Gold Lust Repair And Restore Conditioner 33oz'],
   ['Oribe','Oribe Rough Luxury Soft Molding Paste','Rough Luxury Soft'],
   ['Biologique Recherche','*Solution Demaquillante Pour Le','Solution Demaquillante Pour','Solution Demaquillante Pour Le'],
-  ['Biologique Recherche','Serum TEWL .3','Serum T.E.W.L']];
+  ['Biologique Recherche','Serum TEWL .3','Serum T.E.W.L'],
+  /* Alexandra, Dec 10 2026: these showed twice on the retail list */
+  ['IGK','Beach Club Touchable Texture Spray','IGK Beach Club Touchable Texture Spray'],
+  ['IGK','IGK Expensive Clear Gloss Top Coat','Expensive Hi-Shine Gloss Tint'],
+  ['Oribe','Moisture Control Masque','Oribe Mositure Control Masque'],
+  ['Oribe','Oribe Protect And Texturize Travel Duo','Protect And Texturize Travel Duo']];
 function retailMerge(R){
   const drop={}, keep={};
   RETAIL_MERGE.forEach(m=>{if(R.some(r=>r[0]===m[0]&&r[1]===m[1])&&R.some(r=>r[0]===m[0]&&r[1]===m[2])){drop[m[0]+'|'+m[2]]=m;keep[m[0]+'|'+m[1]]=m}});
