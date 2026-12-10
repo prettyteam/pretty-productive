@@ -243,7 +243,19 @@ const growthMap = (data.team && data.team.growth) || {};
 const guideUrl = keys.team && keys.team.guideUrl;
 const guideSet = new Set((data.team && data.team.docsGuide) || teamDefaults.docsGuide || []);
 const socialAll = (data.team && data.team.social) || teamDefaults.social || null;
-const pkAll = (data.team && data.team.pk) || teamDefaults.pk || null;
+const pkBase = (data.team && data.team.pk) || teamDefaults.pk || null;
+/* New In The Salon (Alexandra, Dec 10 2026): the Product Line Watch adds new retail products and lines to tools/team.json
+   "newItems" [{id, name, brand, price, side:'hair'|'skin', line, show:'YYYY-MM-DD', blurb, url}]. Only items whose show day
+   has come (New York time) go out; embargoed, not-for-sale and gratis items are never added there. Each one becomes a Home
+   update + a Home Care product (index.html via g/news.js) and a Learn card at the top of PK Knowledge (here), for 30 days. */
+const nyToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+const newItems = ((teamDefaults.newItems || []).filter((x) => x && x.name && /^\d{4}-\d\d-\d\d$/.test(x.show || '') && x.show <= nyToday && x.ok !== false))
+  .map(({ id, name, brand, price, side, line, show, blurb, url }) => ({ id, name, brand, price, side, line: !!line, show, blurb, url }));
+const newCards = newItems.filter((x) => x.url && (Date.parse(nyToday) - Date.parse(x.show)) < 30 * 864e5).sort((a, b) => (a.show < b.show ? 1 : -1))
+  .map((x) => ({ name: x.brand || x.name, title: (x.line ? 'New Line: ' : 'New: ') + x.name, blurb: x.blurb || '', url: x.url, cta: 'Learn About It' }));
+const pkAll = newCards.length
+  ? { ...(pkBase || {}), groups: [{ name: 'New In The Salon', brands: newCards.map((c) => ({ ...c, week: (pkBase && pkBase.week) || '' })) }, ...((pkBase && pkBase.groups) || [])] }
+  : pkBase;
 const promoAll = (data.team && data.team.promo) || teamDefaults.promo || null;
 const schedMap = (data.schedule && data.schedule.people) || {};
 const cardsSet = new Set((data.team && data.team.cards) || teamDefaults.cards || []);
@@ -293,6 +305,7 @@ for (const p of pages) {
   if (keys.wedLinks && keys.wedLinks[p.slug]) mine.wed = keys.wedLinks[p.slug];
   if (Array.isArray(keys.ordering) && keys.ordering.length && ['rose', 'alexandra'].includes(p.slug)) mine.ordering = keys.ordering;
   if (pkAll) mine.pk = pkAll; // PK Knowledge tab: same brand reads for everyone (Oct 17 2026)
+  if (newItems.length) mine.newItems = newItems; // New In The Salon (Dec 10 2026)
   // Self Promotion page: her own 5 ideas from team.json promo (Oct 21 2026), else the hair or skin set.
   {
     const own = promoAll && promoAll.people && promoAll.people[p.slug];

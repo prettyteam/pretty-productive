@@ -120,7 +120,10 @@ const evOut=(F,people)=>({kind:F.kind,title:F.title.trim(),date:F.date,start:F.s
 /* ---- the whole section ---- */
 function section(D,o){
   if(!D) return null;
-  const t=today(), events=D.events||[], ups=D.updates||[];
+  const t=today(), events=D.events||[];
+  /* New In The Salon (Dec 10 2026): new products ride along as updates in the staff app, newest first */
+  const news=!o.admin&&window.News?News.updates():[];
+  const ups=news.concat(D.updates||[]).sort((a,b)=>(b.sent||0)-(a.sent||0));
   const fresh=ups.filter(u=>!u.old), old=ups.filter(u=>u.old);
   /* Plus / minus (Alexandra, Dec 4 2026: the open calendar felt confusing). The staff app shows just the title, starting
      closed; tap it to open, tap again to close. Invites that need her answer still show, so nobody misses one. */
@@ -141,9 +144,9 @@ function section(D,o){
   }
   // updates
   out.push(h('div',{class:'tc-ups'},h('span',{class:'lbl'},'Updates'),
-    fresh.length?fresh.map(u=>h('div',{class:'ann'},h('p',{},u.details||u.title),h('small',{},(u.by||'Alexandra')+' · '+niceDay(ymd(new Date(u.sent)))))):h('p',{class:'soft',style:'margin:0'},'No new updates.'),
+    fresh.length?fresh.map(u=>h('div',{class:'ann'+(u.news?' news':'')},h('p',{},u.details||u.title),u.news?News.acts(u.news):null,h('small',{},(u.by||'Alexandra')+' · '+niceDay(ymd(new Date(u.sent)))))):h('p',{class:'soft',style:'margin:0'},'No new updates.'),
     old.length?h('button',{class:'tdlink',style:'align-self:flex-start',onclick:()=>{TC.past=!TC.past;render()}},TC.past?'Hide Past Updates':'Past Updates ('+old.length+')'):null,
-    TC.past?old.map(u=>h('div',{class:'ann old'},h('p',{},u.details||u.title),h('small',{},niceDay(ymd(new Date(u.sent)))))):null));
+    TC.past?old.map(u=>h('div',{class:'ann old'},h('p',{},u.details||u.title),u.news?News.acts(u.news):null,h('small',{},niceDay(ymd(new Date(u.sent)))))):null));
   // calendar
   out.push(monthGrid(events));
   const list=TC.sel?events.filter(e=>e.date===TC.sel):events.filter(e=>e.date>=t).slice(0,6);
