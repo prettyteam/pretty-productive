@@ -465,8 +465,16 @@ function rxCard(r,full){
   return `<div class="${s==='New'?'req':'req done'}"><div class="row"><span class="who">${esc(r.guest||'Guest')}</span><span class="when">${esc(full?d:ago(r.at))}</span></div>${rcv('rx',r,pill)}
   <div class="badges"><span class="badge${r.kind==='Skin'?' s':''}">${esc(r.kind)}</span>${tag?`<span class="badge">${tag}</span>`:''}</div>
   <div class="kv"><span>From</span><span>${esc(r.artist)}</span>${(r.totals||[]).length?`<span>Options</span><span>${(r.totals||[]).map(money).join(' or ')}</span>`:''}${r.budget?`<span>Her budget</span><span>${money(r.budget)}</span>`:''}${r.next?`<span>Next visit</span><span>in about ${esc(r.next)}</span>`:''}</div>
-  <div class="act"><button data-rxs="${r.row}" data-id="${esc(r.id)}" data-g="${esc(r.guest)}">Text card</button><button data-rxv="${r.row}">Open</button>${s==='New'?`<button data-rxm="${r.row}" data-id="${esc(r.id)}">Mark sent</button>`:''}</div>
+  ${rxHomeOf(r)}<div class="act"><button data-rxs="${r.row}" data-id="${esc(r.id)}" data-g="${esc(r.guest)}">Text card</button><button data-rxv="${r.row}">Open RX card</button>${s==='New'?`<button data-rxm="${r.row}" data-id="${esc(r.id)}">Mark sent</button>`:''}</div>
   <p class="status rxst" style="margin:0"></p></div>`}
+/* the finished card is the Home Care one (next visit + home care with how-to), so an RX card links straight to it
+   instead of only showing the two choices (Alexandra, Dec 10 2026) */
+function rxHomeOf(r){
+  const find=(L,src)=>{for(let i=L.length-1;i>=0;i--){const d=rgData(L[i]);if(d&&String(d.rid||'')===String(r.id))return{i,src,row:L[i]}}return null};
+  const f=find(data.regimen||[],'')||(rgAll?find(rgAll,'all'):null);
+  if(!f) return '';
+  if(st(f.row)==='Draft') return `<p class="note" style="margin:0">Her Home Care card is waiting for ${esc(f.row.artist)} to finish it.</p>`;
+  return `<div class="act"><button data-rgv="${f.i}" data-src="${f.src}">Open Home Care card</button><button data-rgs="${f.i}" data-src="${f.src}">Text Home Care PDF</button></div><p class="status rgst" style="margin:0"></p>`}
 function rxView(){
   const L=data.rx||[], wait=L.filter(r=>rxSt(r)==='New'), done=L.filter(r=>rxSt(r)!=='New'&&Date.now()-(Number(r.deskAt)||Number(r.at))<2*864e5);
   /* RX cards are the artist's guide now (Alexandra, Nov 12 2026): they're saved here to look up, nothing to text.
@@ -474,12 +482,13 @@ function rxView(){
   let h=`<p class="sub" style="margin:0">Look up a guest’s RX card if you need it. Nothing here needs texting; she gets her Home Care card from the Home Care list.</p>`;
   const q=rxQ.trim().toLowerCase(), hits=rxAll?rxAll.filter(r=>!q||String(r.guest).toLowerCase().includes(q)||String(r.artist).toLowerCase().includes(q)):[];
   h+=`<p class="sub" style="margin:14px 0 0">All saved RX cards</p><input type="search" class="rxq" placeholder="Search by guest or artist" value="${esc(rxQ)}" style="padding:12px;font:inherit;border:1px solid var(--line,#ddd);border-radius:10px;width:100%;box-sizing:border-box">`;
+  if(!rgAll&&!rgBusy)rgLoadAll();
   if(!rxAll){h+=`<p class="empty">${rxBusy?'Loading…':'Couldn’t load the saved cards. Check the Wi-Fi.'}</p>`;if(!rxBusy)rxLoadAll()}
   else h+=hits.length?hits.slice(0,60).map(r=>rxCard(r,1)).join('')+(hits.length>60?`<p class="empty">${hits.length-60} more. Search by name to find one.</p>`:''):`<p class="empty">${q?'No saved card for “'+esc(rxQ)+'”.':'No saved cards yet.'}</p>`;
   return h}
 let rgAll=null, rgQ='', rgBusy=false;
 function rgLoadAll(){if(DEMO){rgAll=(data.regimen||[]).slice().reverse();return}if(rgBusy||!KEY)return;rgBusy=true;
-  fetch(window.TAFFETA_ENDPOINT+'?key='+encodeURIComponent(KEY)+'&rgall=1&t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.ok)rgAll=j.rgall||[]}).catch(()=>{}).then(()=>{rgBusy=false;if(area==='G'&&tab==='H')render()})}
+  fetch(window.TAFFETA_ENDPOINT+'?key='+encodeURIComponent(KEY)+'&rgall=1&t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.ok)rgAll=j.rgall||[]}).catch(()=>{}).then(()=>{rgBusy=false;if(area==='G'&&(tab==='H'||tab==='R'))render()})}
 function rxLoadAll(){if(DEMO){rxAll=data.rx||[];return}if(rxBusy||!KEY)return;rxBusy=true;
   fetch(window.TAFFETA_ENDPOINT+'?key='+encodeURIComponent(KEY)+'&rxall=1&t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.ok)rxAll=j.rxall||[]}).catch(()=>{}).then(()=>{rxBusy=false;if(area==='G'&&tab==='R')render()})}
 async function rxLinkOf(row){const r=await fetch(window.TAFFETA_ENDPOINT+'?key='+encodeURIComponent(KEY)+'&rxcard='+row+'&t='+Date.now(),{cache:'no-store'});const j=await r.json();if(!j.ok||!j.link)throw new Error('no');return j.link}
