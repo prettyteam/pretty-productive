@@ -35,6 +35,7 @@ function css(){if(document.getElementById('mk-film-css'))return;var st=document.
  +'background:var(--ink,#111);color:var(--paper,#fffdf8);cursor:pointer;position:relative;align-self:stretch;text-align:center;border:0}'
  +'.mk-up input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}'
  +'.mk-up:focus-within{outline:2px solid var(--gold,#8b6b4c);outline-offset:2px}.mk-up[aria-disabled=true]{opacity:.5;pointer-events:none}'
+ +'.mk-pick{font:inherit;font-size:15px;font-weight:600;padding:10px 16px;min-height:44px;border:1px solid var(--ink,#111);background:none;color:var(--ink,#111);cursor:pointer;align-self:stretch}'
  +'.mk-upm{margin:0;font-size:14px;line-height:1.4}.mk-upm:empty{display:none}.mk-upm.err{color:#8b2f2f;font-weight:600}.mk-upm.ok{color:#2e6b3a;font-weight:600}'
  +'.post.mk-filmed p.needs{text-decoration:line-through;opacity:.55}.mk-film .mk-what{margin:0;font-size:14px;line-height:1.4}.post.mk-filmed .mk-film .mk-what{display:none}'
  +'.mk-fstrip img[src=""],.mk-fstrip img:not([src]){display:none}.mk-fstrip{display:block!important}.mk-fstrip img{width:100%;max-width:420px;display:block}'
@@ -84,10 +85,12 @@ function addSpot(p){if(p.querySelector('.strip img'))return;var h=p.querySelecto
   var s=document.createElement('div');s.className='strip mk-fstrip';var im=document.createElement('img');im.alt='';im.setAttribute('src','');s.appendChild(im);h.after(s)}
 function addUpload(p){if(p.querySelector('.mk-film'))return;addSpot(p);
   var box=document.createElement('div');box.className='mk-film';
-  box.innerHTML='<p class="mk-fl">Filming Needed</p><p class="mk-what"></p><label class="mk-up"><span class="mk-upt">Upload video or photo</span><input type="file" accept="video/*,image/*"></label><p class="mk-fdone" hidden></p><p class="mk-upm" role="status" aria-live="polite"></p>';
+  box.innerHTML='<p class="mk-fl">Filming Needed</p><p class="mk-what"></p><label class="mk-up"><span class="mk-upt">Upload video or photo</span><input type="file" accept="video/*,image/*"></label>'+(LIVE&&MK.swapOpen?'<button type="button" class="mk-pick">Pick from my albums</button>':'')+'<p class="mk-fdone" hidden></p><p class="mk-upm" role="status" aria-live="polite"></p>';
   var inp=box.querySelector('input'),lab=box.querySelector('.mk-up');
   lab.addEventListener('click',function(){try{if(window.pfPrime)window.pfPrime(1)}catch(e){}});   // iPhone: sound + player switched on during the tap
   inp.addEventListener('change',function(){var f=inp.files&&inp.files[0];inp.value='';if(f)picked(p,box,f)});
+  /* Dec 10 2026: a video already added to an album goes on the post from here (no second upload). */
+  var pk=box.querySelector('.mk-pick');if(pk)pk.addEventListener('click',function(){say(box,'');MK.swapOpen(p,function(){tick(p).then(function(){say(box,'✓ Saved. It is ticked OK for the auto-poster.','ok');paint()})})});
   box.querySelector('.mk-what').textContent=needs(p).textContent.replace(/^\s*Needed before it can post:\s*/i,'');
   var at=top(p);if(at)at.after(box);else p.appendChild(box)}
 

@@ -223,10 +223,12 @@ function addSwap(){
     const isV=isVidId(v);
     try{let s;try{s=await limit(MK.api('save',{text:{[key(post,idx)]:v},ok:{}}),45000)}
         catch(e){if(e&&e.message==='offline')throw e;msg('Still saving… one more try','busy');s=await limit(MK.api('save',{text:{[key(post,idx)]:v},ok:{}}),45000)}
-      MK.applyState(s);msg(isV?'\u2713 Done. Video added and saved.':'\u2713 Done. Photo changed and saved.','ok');setTimeout(()=>d.close(),1500);busy=false;return true}
+      MK.applyState(s);msg(isV?'\u2713 Done. Video added and saved.':'\u2713 Done. Photo changed and saved.','ok');setTimeout(()=>d.close(),1500);busy=false;
+      if(after&&v){const fn=after;after=null;try{fn()}catch(e){}}return true}
     catch(e){msg(sorry(e),'err')}
     busy=false;return false}
-  function open(p){post=p;if(!busy)msg('');$('mk-swh').textContent=canVid(p)?'Change photo or video':'Change photo';if(p.dataset.album&&albums().some(a=>a.id===p.dataset.album))album=p.dataset.album;d.showModal();step1()}
+  let after=null;
+  function open(p){after=null;post=p;if(!busy)msg('');$('mk-swh').textContent=canVid(p)?'Change photo or video':'Change photo';if(p.dataset.album&&albums().some(a=>a.id===p.dataset.album))album=p.dataset.album;d.showModal();step1()}
   $('mk-swb').onclick=step1;$('mk-swx').onclick=()=>{if(busy&&!confirm('It is still saving. Close anyway?'))return;d.close()};$('mk-swr').onclick=()=>use('');
   d.addEventListener('click',e=>{if(e.target===d)d.close()});
 
@@ -250,7 +252,15 @@ function addSwap(){
     if(f.size>1024*1048576){msg('That video is over 1 GB. Trim it on your phone first.');return}
     busy=true;msg('Getting your video ready… please wait','busy');
     try{const c=await vCover(f)||{};const to=album==='branding'||album==='team'?'salon':album;
-      const st=await limit(MK.api('vidStart',{album:to,by:MK.who||'',video:{name:f.name,type:f.type||'video/mp4',size:f.size,thumb:c.thumb||'',w:c.w||0,h:c.h||0}}),45000);
+      /* Dec 10 2026 (Dom could not upload her Reels onto Filming Needed posts): she had already added the same videos to the
+         album, so the doubles check (same size = same video) refused them and the box only said "check your Wi-Fi".
+         Now an album double is not sent again: the copy already in the album goes straight onto the post. */
+      let st;try{st=await limit(MK.api('vidStart',{album:to,by:MK.who||'',video:{name:f.name,type:f.type||'video/mp4',size:f.size,thumb:c.thumb||'',w:c.w||0,h:c.h||0}}),45000)}
+      catch(e){if(!e||e.message!=='dup')throw e;
+        msg('This video is already in the album. Putting that one on this post…','busy');
+        const z=await limit(MK.api('vidSizes',{album:to}),45000).catch(()=>({sizes:{}}));
+        const have=Object.keys(z.sizes||{}).find(k=>Number(z.sizes[k])===f.size);
+        if(!have)throw e;await MK.refresh();busy=false;return await use('d:'+have)}
       await vSend(st.url,f,p=>msg('Uploading your video: '+p+'%. Keep this page open.','busy'));
       msg('Almost done… please wait','busy');
       let r=await limit(MK.api('vidCheck',{token:st.token}),45000);
@@ -258,7 +268,11 @@ function addSwap(){
         const d64=await b64(f.slice(off,Math.min(f.size,off+8*1048576)));r=await limit(MK.api('vidChunk',{token:st.token,offset:off,data:d64}),120000)}
       if(c.thumb)MK._thumbs.set(r.photo.id,'data:image/jpeg;base64,'+c.thumb);
       await MK.refresh();busy=false;return await use('d:'+r.photo.id)}
-    catch(e){busy=false;msg(e&&e.message==='offline'?'No connection. Check your Wi-Fi, then tap Upload again.':e&&e.message==='slow'?'The upload stopped moving. Check your Wi-Fi, keep this page open, then tap Upload again.':'That video did not upload. Check your Wi-Fi and try again.','err');return false}}
+    catch(e){busy=false;const c=e&&e.message||'';
+      msg(c==='offline'?'No connection. Check your Wi-Fi, then tap Upload again.':c==='slow'?'The upload stopped moving. Check your Wi-Fi, keep this page open, then tap Upload again.'
+        :c==='too_big'?'That video is over 1 GB. Trim it on your phone first.':c==='dup'?'This video is already in the album. Close this, tap \u201cPick from my albums\u201d on the post, then tap the video.'
+        :c==='expired'?'The upload took too long. Keep this page open and the screen on, then tap Upload again.'
+        :'That video did not upload'+(c?' (code: '+c+')':'')+'. Tap Upload to try again.','err');return false}}
   $('mk-swf').addEventListener('click',()=>{picking=Date.now()});
   const back=()=>{if(picking&&!busy&&Date.now()-picking>800)setTimeout(()=>{if(picking&&!busy){msg('Your phone is getting it ready. Videos can take a minute…','wait');
     const was=picking;setTimeout(()=>{if(picking===was&&!busy){picking=0;msg('')}},120000)}},600)};
@@ -282,7 +296,10 @@ function addSwap(){
   MK.swapFile=async(p,f)=>{if(busy||!p||!f)return false;post=p;idx=0;
     album=/wedding|bridal/i.test(p.dataset.acct||'')?'bridal':'salon';
     msg('');$('mk-swh').textContent='Uploading to this post';['mk-sw1','mk-sw2','mk-swb','mk-swr'].forEach(id=>$(id).hidden=true);
-    try{d.showModal()}catch(e){}return fromPhone(f)};
+    try{d.showModal()}catch(e){}after=null;return fromPhone(f)};
+  /* Pick from my albums (Dec 10 2026): Filming Needed posts that were only an idea had no Change photo button, so a video
+     already in an album could not be put on them. tools/mkt-film.js adds this button; done() runs once it saved. */
+  MK.swapOpen=(p,done)=>{if(busy||!p)return;open(p);after=done||null};
 
   function addBtn(p){if(!pics(p).length)return;const b=document.createElement('button');b.type='button';b.className='copy mk-chg';b.textContent=canVid(p)?'Change photo or video':'Change photo';b.onclick=()=>open(p);
     if(p.classList.contains('story'))p.append(b);else{const s=p.querySelector('.strip');(p.querySelector('.mk-save')||s).after(b)}}
