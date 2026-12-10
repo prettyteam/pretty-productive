@@ -654,10 +654,11 @@ details.days summary::-webkit-details-marker{display:none}
 <script src="g/extq.js?v=2"></script>
 <script src="g/aftercare.js?v=17"></script>
 <script src="g/extreceipt.js?v=3"></script>
-<script src="g/prices.js?v=15"></script>
+<script src="g/prices.js?v=16"></script>
 <script src="g/ordering.js?v=5"></script>
 <script src="g/bride-links.js?v=1"></script>
-<script src="g/tcal.js?v=3"></script>
+<script src="g/news.js?v=1"></script>
+<script src="g/tcal.js?v=4"></script>
 <script src="g/inventory.js?v=9"></script>
 <script src="g/whattoorder.js?v=60"></script>
 <link rel="stylesheet" href="g/rx.css?v=9">
@@ -1365,6 +1366,7 @@ function homeView(){
   const clockTop=!!st.clock;
   if(clockTop){out.push(clockCard()); if(HUB.fx) out.push(fixCard()); const td=todoCard(); if(td) out.push(td);}
   if(tcal) out.push(tcal);
+  else if(window.News){const nc=News.card(); if(nc) out.push(nc);}   /* New In The Salon, when the calendar can't load (Dec 10 2026) */
   const hm=homeMenu(); if(hm) out.push(hm);
   if(isSkinTeam(S.mine)) out.push(discCard());   /* Discontinued Retail for the skincare team (Nov 16 2026) */
   if(st.clock&&!clockTop) out.push(clockCard());
@@ -2773,6 +2775,7 @@ function pkView(){
     ...(pk.groups||[]).map(g=>h('div',{class:'pkg'},h('span',{class:'lbl'},g.name),...(g.brands||[]).map(card))))];
 }
 function staffRender(){
+  if(window.News) News.mergeRx();   /* new retail products join Home Care so they can be starred (Dec 10 2026) */
   const tabs=staffTabs().map(x=>x[0]);
   if(!tabs.includes(S.tab)) S.tab=tabs[0];
   document.querySelector('.mast').hidden=S.tab!=='today';

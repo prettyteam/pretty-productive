@@ -91,7 +91,7 @@ function pricesView(){
     const star=n=>h('button',{type:'button',class:'rxstar','aria-pressed':String(favs.includes(n)),'aria-label':(favs.includes(n)?'Unstar ':'Star ')+n,
       onclick:e=>{rxFavToggle(n);const on=rxFavs().includes(n),b=e.currentTarget;b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',(on?'Unstar ':'Star ')+n)}},favs.includes(n)?'★':'☆');
     const srow=(n,p)=>{const l=skin.has(n)&&typeof rxLasts==='function'?rxLasts(n):'';
-      return h('div',{class:'rxl'},star(n),h('div',{class:'rxn'},h('span',{},n.replace(/^Biologique Recherche /,'BR ')),l?h('small',{class:'soft'},'Lasts '+l):null),h('b',{class:'num',style:'font-weight:500;white-space:nowrap'},fmt(p)))};
+      return h('div',{class:'rxl'},star(n),h('div',{class:'rxn'},h('span',{},n.replace(/^Biologique Recherche /,'BR '),window.News&&News.isNew(n)?h('span',{class:'chip add',style:'margin-left:6px;font-size:11px'},'New'):null),l?h('small',{class:'soft'},'Lasts '+l):null),h('b',{class:'num',style:'font-weight:500;white-space:nowrap'},fmt(p)))};
     const mine=all.filter(([n])=>favs.includes(n)&&hit(n));
     /* a drop-down per brand so there's less scrolling (Alexandra, Oct 15 2026); searching opens the matches */
     const lines=[['Hair',RX_PRICES.hair],['Skin',RX_PRICES.skin]].map(([g,items])=>{const shown=items.filter(([n])=>(hit(n)||hit(rxBrand(n)))&&!favs.includes(n));if(!shown.length)return null;
