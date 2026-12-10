@@ -736,11 +736,14 @@ function invDesk(){
   if(!window.Inventory)return '';
   /* Alexandra, Dec 1 2026: the On Retail Shelf count list (from What To Order) sits at the top of Inventory too */
   /* Alexandra, Dec 8 2026: backbar styling gets its own list. Two buttons pick Retail Shelf Count or Backbar Styling Inventory. */
-  const pick='<div class="invpick" role="group" aria-label="Choose a count list">'+[['shelf','Retail Shelf Count'],['backstyle','Backbar Styling Inventory']].map(([k,l])=>'<button type="button" data-invlist="'+k+'" aria-pressed="'+(INVLIST===k)+'">'+l+'</button>').join('')+'</div>'
+  /* Alexandra, Dec 10 2026: a third button, Spa Backbar Inventory (BR, Brow Code, Intensive, Cool As A Cucumber, Supplies, Wax) */
+  const pick='<div class="invpick" role="group" aria-label="Choose a count list">'+[['shelf','Retail Shelf Count'],['backstyle','Backbar Styling Inventory'],['spaback','Spa Backbar Inventory']].map(([k,l])=>'<button type="button" data-invlist="'+k+'" aria-pressed="'+(INVLIST===k)+'">'+l+'</button>').join('')+'</div>'
     +'<style>.invpick{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}.invpick button{flex:1 1 160px;font:inherit;font-size:15px;font-weight:600;padding:12px;border:1px solid var(--line,#e2ded5);border-radius:8px;background:var(--card,#fff);color:var(--ink,#121212);cursor:pointer}.invpick button[aria-pressed="true"]{background:var(--ink,#121212);color:var(--card,#fff);border-color:var(--ink,#121212)}</style>';
   const shelf=()=>window.WhatToOrder?pick+WhatToOrder.html({inv:DEMO?invDemo():invD,err:invErr,counts:DESKSTOCK||{},canCount:true,only:INVLIST}):'';   // Dec 1 2026: Shelf Count sits where On Order was
   if(DEMO)return Inventory.html(invDemo(),{desk:true,shelf:shelf()});
   loadDeskStock();
+  /* Alexandra, Dec 10 2026: Spa Backbar Inventory is a fixed list, so it opens even before the retail report loads */
+  if(INVLIST==='spaback'&&!(invD&&!invD.error))return '<div class="ivr"><h1>Inventory</h1>'+shelf()+'</div>';
   if(!invBusy&&Date.now()-invAt>10*60000&&window.TAFFETA_ENDPOINT&&KEY){invBusy=true;
     fetch(window.TAFFETA_ENDPOINT+'?key='+encodeURIComponent(KEY)+'&inv=1&t='+Date.now(),{cache:'no-store'}).then(r=>r.json())
       .then(j=>{invD=j;invErr=false;invAt=Date.now()}).catch(()=>{invErr=true}).then(()=>{invBusy=false;if(area==='I'||area==='O'||area==='T')render()})}

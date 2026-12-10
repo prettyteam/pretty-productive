@@ -56,6 +56,21 @@
   /* New retail just added to Paired Plus (0 on hand, 0 sold yet) still shows so the desk can count it. Alexandra, Dec 2 2026: BR Serum Vivant .3oz + 1oz */
   /* Dec 2 2026 (Adriana's request): EHP Metal Tip Hair Extension Brush + EHP Wet/Dry Detangling Brush */
   const NEW_ON_SHELF=/^biologique recherche serum vivant|^ehp (metal tip|wet.?dry detangling)/i;
+  /* Spa Backbar Inventory (Alexandra, Dec 10 2026: "categorized by BR, Brow Code, Intensive, Cool As A Cucumber, Supplies" + "Wax as a title").
+     What the spa room uses on guests, counted apart from retail. Items come from the info@ order emails (Biologique Recherche pro sizes,
+     Brow Code, Universal, Cool As A Cucumber, Ethos). Counts save as 'sb:Title|Item' on the Stock Counts tab, like every other count.
+     Collagene Originel II (BR gratis) stays off until its Jan 15 2027 launch. [title, [[item, note]]] */
+  const SPA_BACK=[
+    ['BR',[['Masque Biosensible 8.4 oz','Pro size'],['Eau Micellaire Biosensible 16.9 oz','Pro size'],['Fluide VIP O2 4.2 oz','Pro size'],
+      ['Peeling Aux Acides De Fruits 4.2 oz','Pro size']]],
+    ['Brow Code',[['Lamination Restructuring Bond Solution','Step 1'],['Lamination Neutralising Setting Solution','Step 2'],
+      ['Lamination Leave In Restorative Mask','Step 3'],['Brow Lamination Kit',''],['Stain Hybrid Brow Dye',''],['Brow Lightening System','']]],
+    ['Intensive',[['Lash & Brow Tint · Natural',''],['Lash & Brow Tint · Middle Blonde',''],['Lash & Brow Tint · Middle Brown',''],
+      ['Lash & Brow Tint · Brown',''],['Lash & Brow Tint · Deep Black',''],['Cream Developer',''],['Tint Remover',''],['Under Eye Protective Pads','100 count']]],
+    ['Cool As A Cucumber',[['Soothe Operator Silky Gel Cleanser','4 oz'],['Hydralixir Quenching Gel Serum','1.7 oz'],['Barriersmith Lipid Treatment Cream','1.7 oz']]],
+    ['Supplies',[['Silken Esthetic Wipes 2x2','200 count'],['Silken Esthetic Wipes 4x4','200 count'],['Wood Applicators 3.5 Inch','100 count'],['Q-Tips',''],['Bamboo Wands','']]],
+    ['Wax',[['Nufree Jar 16 oz','Double jar pack'],['Nufree Jar 8 oz','Double jar pack'],['Finipil Pro','After-wax, 2.5 oz'],['Wax Strips',''],
+      ['Wax Applicators 6 Inch','100 count'],['Tongue Depressors Large','500 count']]]];
   const SHELF_KEEP=3, BACK_KEEP=3;   /* Alexandra, Nov 28 2026: "3 on retail shelf as desired amt to keep in stock and then we need 3 on backbar" */
   const storeOf=t=>{const m=STORE_OF.find(([re])=>re.test(t));return m?m[1]:ASK};
   const n=x=>Number(x)||0;
@@ -438,6 +453,21 @@
         +'<div class="wto"><h2 class="wfh">Shelf Count</h2><p>Grouped by where we buy it, the same as What To Order. Tap a store, then go down the list and type how many are on the retail shelf. Each count saves by itself a second after you type it. No Save button needed. Fix the count in Paired Plus too, or it goes back with tomorrow’s report.</p>'
         +'<p class="wsct"><b>'+done+' of '+all.length+'</b> counted since the last report.</p>'+body+'</div>';
     }
+    /* Spa Backbar Inventory (Alexandra, Dec 10 2026): one drop-down per title, a count box on every row. Needs no report, so it opens right away. */
+    if(o.only==='spaback'){
+      const rows=SPA_BACK.map(([t,is])=>[t,is.map(([nm,note])=>{const cid='sb:'+t+'|'+nm;return {nm,note,cid,cnt:C[cid]}})]);
+      const all=rows.flatMap(([,rs])=>rs), done=all.filter(r=>r.cnt).length;
+      const sbRow=r=>'<div class="wsc"><span><b>'+esc(r.nm)+'</b>'+(r.note?'<small>'+esc(r.note)+'</small>':'')+'<small class="wscs">'+(r.cnt?'Counted'+(r.cnt.at?' '+esc(r.cnt.at):''):'Not counted yet')+'</small></span>'
+        +(o.canCount?'<input type="number" inputmode="numeric" min="0" max="9999" placeholder="Count" aria-label="Spa backbar count for '+esc(r.nm)+'" data-cid="'+esc(r.cid)+'" data-nm="'+esc(r.nm)+' (Spa Backbar)" value="'+(r.cnt?esc(r.cnt.n):'')+'">':'<span class="wfv">'+(r.cnt?esc(r.cnt.n):'–')+'</span>')+'</div>';
+      const body=rows.map(([t,rs])=>{const k='sback|'+t,c=rs.filter(r=>r.cnt).length;
+        return '<details class="wmore wfam" data-wk="'+esc(k)+'"'+(OPEN.has(k)?' open':'')+'><summary>'+esc(t)+'<span class="q '+(c===rs.length?'g':'wfn')+'">'+c+' of '+rs.length+' counted</span></summary><div>'+rs.map(sbRow).join('')+'</div></details>'}).join('');
+      return css+'<style>.wto .wsc{display:grid;grid-template-columns:1fr 84px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line,#e2ded5);font-size:14px}.wto .wsc>span{min-width:0}'
+        +'.wto .wsc small{display:block;color:var(--soft,#5f5b55);font-size:12px}.wto .wsc small.ok{color:#2f5d46;font-weight:600}.wto .wsc small.err{color:#8a2a22;font-weight:600}'
+        +'.wto .wsc input{width:84px;box-sizing:border-box;font:inherit;font-size:18px;padding:8px;border:1px solid var(--line,#e2ded5);border-radius:6px;text-align:center;background:var(--card,#fff);color:var(--ink,#121212)}'
+        +'.wto .wsc input:focus{border-color:var(--ink,#121212);outline:none}</style>'
+        +'<div class="wto"><h2 class="wfh">Spa Backbar Inventory</h2><p>What the spa room uses on guests: BR, brows, tint, wax and supplies. Count only what is in the spa back room here. Tap a title, then type how many we have. Each count saves by itself a second after you type it.</p>'
+        +'<p class="wsct"><b>'+done+' of '+all.length+'</b> counted.</p>'+body+'</div>';
+    }
     /* Alexandra, Dec 8 2026: "it needs to be in a specific backbar styling inventory list": the styling products kept in the back
        (Backbar > Styling & More) get their own count list, apart from the retail Shelf Count. Same count boxes; saves as 'k:Brand|Item'. */
     if(o.only==='backstyle'){
@@ -584,5 +614,5 @@
     if(go) window.open(go,'_blank','noopener');
     (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(text):Promise.reject()).then(done,()=>{m.textContent='Couldn’t copy on this device. Here is the list:\n'+text;m.style.whiteSpace='pre-line';m.hidden=false});
   });
-  window.WhatToOrder=Object.assign(window.WhatToOrder||{},{html,storeOf,arrives,SINK,SINK_PINK,snap,restore,WASH_RE,backExtra,sinkOf,ytdOf:id=>YTD[id]});
+  window.WhatToOrder=Object.assign(window.WhatToOrder||{},{html,storeOf,arrives,SINK,SINK_PINK,snap,restore,WASH_RE,backExtra,sinkOf,SPA_BACK,ytdOf:id=>YTD[id]});
 })();
