@@ -174,7 +174,7 @@
     ]
   },
   "pk": {
-    "week": "Dec 7",
+    "week": "Dec 10",
     "groups": [
       {
         "name": "Hair Care",
@@ -205,11 +205,11 @@
           },
           {
             "name": "Davines",
-            "title": "Meet The Davines Edit",
-            "blurb": "Davines' new pro hub for artists: education, community and fresh hair ideas.",
-            "url": "https://www.salontoday.com/articles/community-center-with-artists-at-its-heart-davines-reinvents-its-pro-channel",
+            "title": "Hair Reset: Why Deep Cleansing Matters",
+            "blurb": "Oil, product and minerals build up and leave hair dull, flat and itchy. A clarifying shampoo now and then resets hair and scalp so treatments work better.",
+            "url": "https://ca.davines.com/blogs/news/benefits-of-deep-cleansing",
             "cta": "Read",
-            "week": "Nov 28"
+            "week": "Dec 10"
           },
           {
             "name": "Rossano Ferretti",
@@ -321,7 +321,8 @@
       "https://www.igkhair.com/products/never-miss-root-and-scalp-touch-up-spray",
       "https://aluram.com/products/aluram-golden-glow",
       "https://www.becoolasacucumber.com/blogs/news/guide-to-ceramides",
-      "https://www.k18hair.com/blogs/consumer/the-top-k18-mask-faqs"
+      "https://www.k18hair.com/blogs/consumer/the-top-k18-mask-faqs",
+      "https://ca.davines.com/blogs/news/benefits-of-deep-cleansing"
     ],
     "newProducts": [
       {
