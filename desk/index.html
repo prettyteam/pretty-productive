@@ -222,7 +222,7 @@ body.dk-home .head{display:none}
 .hpages{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;max-width:300px;width:100%;margin:0 auto}
 .hpages button{all:unset;cursor:pointer;font-family:var(--serif,"Lora"),Georgia,serif;font-size:17px;color:#555250;padding:8px}
 .hpages .n{margin-left:8px}
-#send[data-page],#after[data-page],#blast[data-page]{border:0;padding:0}
+#send[data-page],#after[data-page],#blast[data-page],#extrx[data-page]{border:0;padding:0}
 .bl{background:#fff;border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px}
 .bl h3{margin:0;font-family:var(--serif,"Lora"),Georgia,serif;font-size:19px;font-weight:500;color:#121212}
 .bl .blmsg{margin:0;font-size:14px;line-height:1.5;background:#faf8f3;padding:12px;border:1px solid var(--line);white-space:pre-wrap}
@@ -366,7 +366,7 @@ body.dk-locked{overflow:hidden}
 <details class="more send" id="after"><summary>Send aftercare +</summary>
   <div class="list" id="afterList"></div>
 </details>
-<details class="more send" id="extrx"><summary>Make a receipt or quote +</summary>
+<details class="more send" id="extrx"><summary>Send a receipt or quote +</summary>
   <div class="list" id="extrxList"></div>
 </details>
 <div class="tabs" role="tablist">
@@ -623,8 +623,8 @@ function guideView(){
 
 const DESK_PEOPLE=['Adriana','Alexandra','Amanda','Angelina H','Angelina C','Ashley','Carolyn','Flower','Isabella','Kat'];   // Rose is listed as Flower   // who works the desk (Alexandra, Oct 17 2026)
 const NAME_PICS=['adriana','alexandra','amanda','ashley','carolyn'];
-const DESK_GROUPS=[['Guest Requests',['G|C']],['Consultations',['G|K']],['Profiles & Home Care',['G|P','G|R','G|H']],['To Do',['T|C']],['Send to a Guest',['S|C']],['What To Order',['O|C']],['Inventory',['I|C']],['Desk Guide',['D|C','K|C','C|C','B|C']]];
-const DESK_LABEL={'H|C':'Home','G|C':'Guest Requests','G|K':'Consultations','G|P':'Profiles','G|R':'RX Cards','G|H':'Home Care','T|C':'To Do','S|C':'Send a Link, Aftercare or Sale Blast','O|C':'What To Order','I|C':'Inventory','D|C':'Desk Guide','K|C':'Call Coach','C|C':'Cleaning','B|C':'Keep Busy'};
+const DESK_GROUPS=[['Guest Requests',['G|C']],['Consultations',['G|K']],['Profiles & Home Care',['G|P','G|R','G|H']],['To Do',['T|C']],['Send to a Guest',['S|C']],['Send a Receipt',['R|C']],['What To Order',['O|C']],['Inventory',['I|C']],['Desk Guide',['D|C','K|C','C|C','B|C']]];
+const DESK_LABEL={'H|C':'Home','G|C':'Guest Requests','G|K':'Consultations','G|P':'Profiles','G|R':'RX Cards','G|H':'Home Care','T|C':'To Do','S|C':'Send a Link, Aftercare, Receipt or Sale Blast','R|C':'Send a Receipt','O|C':'What To Order','I|C':'Inventory','D|C':'Desk Guide','K|C':'Call Coach','C|C':'Cleaning','B|C':'Keep Busy'};
 let HOME_OPEN='';
 function deskGo(k){const [a,t]=k.split('|');area=a;if(a==='G')tab=t;store.set('desk-tab',tab);HOME_OPEN='';render();scrollTo(0,0);if(window.TopNav)TopNav.check()}
 function deskCount(k){const n=id=>Number(($('#'+id)||{}).textContent)||0;return {'G|C':n('nC'),'G|K':n('nK'),'G|P':n('nP'),'G|R':n('nR'),'G|H':n('nH'),'T|C':todoCount(),'S|C':blastOpen()}[k]||0}
@@ -660,15 +660,18 @@ function deskHome(){
 
 let RSIG='';
 function render(){
-  const g=area==='G', home=area==='H', send=area==='S';
+  const g=area==='G', home=area==='H', send=area==='S', rcpt=area==='R';
   document.body.classList.toggle('dk-home',home);
   document.querySelector('.tabs').style.display=g?'':'none';
   $('#dhome').hidden=!home;
   ['.runbar','#alerts'].forEach(q=>{const el=$(q);if(el)el.style.display=home?'':'none'});
   ['#blast','#send','#after'].forEach(q=>{const el=$(q);if(el){el.style.display=send?'':'none';if(send){el.open=true;el.dataset.page='1'}else delete el.dataset.page}});
+  /* Dec 10 2026 fix: the receipt maker was never shown on any page. Now it has its own Send a Receipt square on the
+     home screen and also sits on the Send to a Guest page (Alexandra: "can it be on the front under send a receipt") */
+  {const el=$('#extrx');if(el){el.style.display=send||rcpt?'':'none';if(send||rcpt){el.dataset.page='1';if(rcpt)el.open=true}else delete el.dataset.page}}
   if(send)blastDraw();
-  $('#body').style.display=home||send?'none':'';
-  const body=g?guests():home||send?'':area==='T'?todoView():area==='D'?guideView():area==='K'?'<div id="ccDesk"></div>':area==='C'?cleanView():area==='O'?orderDesk():area==='I'?invDesk():busyView();
+  $('#body').style.display=home||send||rcpt?'none':'';
+  const body=g?guests():home||send||rcpt?'':area==='T'?todoView():area==='D'?guideView():area==='K'?'<div id="ccDesk"></div>':area==='C'?cleanView():area==='O'?orderDesk():area==='I'?invDesk():busyView();
   if(!g)guests();
   todoCount();
   if(home)deskHome();
