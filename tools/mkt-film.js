@@ -51,14 +51,20 @@ function css(){if(document.getElementById('mk-film-css'))return;var st=document.
 
 /* Upload */
 function say(box,t,k){var m=box.querySelector('.mk-upm');m.className='mk-upm'+(k?' '+k:'');m.textContent=t}
-function why(e){var c=e&&(e.code||e.message)||'';
+function why(e){var c=e&&(e.why||e.code||e.message)||'';
   if(c==='offline')return'No connection. Check your Wi-Fi, then tap Upload again.';
   if(c==='not_ready')return'This page is still opening. Wait a few seconds, then tap Upload again.';
   if(c==='too_long'||c==='over')return'That video is too long for this page. Open Pretty Life Marketing (prettyteam.taffetadesign.com/mkt/) and tap Upload there. It takes big videos.';
   if(c==='cant_read')return'That video would not open here. Try it from your iPhone, or upload it on Pretty Life Marketing.';
   if(c==='stalled')return'The video stopped while getting ready. Keep this page open and the screen on, then tap Upload again.';
   if(c==='not_writer'||c==='not_granted')return'This view can only look, not save. Open it from your own claude.ai sign-in.';
-  return'That did not upload'+(c?' (code: '+c+')':'')+'. Check your Wi-Fi and try again.'}
+  /* Dec 11 2026 (Dom: "unsupported_type ... Check your Wi-Fi"): say the real reason, never blame Wi-Fi for a file problem. */
+  if(c==='unsupported_type')return'This page can’t take that kind of video file. Upload it on Pretty Life Marketing (prettyteam.taffetadesign.com/mkt/). It takes every iPhone video.';
+  if(c==='no_shrink'||c==='no_play'||c==='shrink')return'This phone could not get that video ready here. Upload it on Pretty Life Marketing (prettyteam.taffetadesign.com/mkt/). It takes every iPhone video.';
+  if(c==='too_large')return'That file is too big for this page. Upload it on Pretty Life Marketing (prettyteam.taffetadesign.com/mkt/). It takes big videos.';
+  if(c==='quota_or_state')return'This page has no room for more videos right now. Upload it on Pretty Life Marketing (prettyteam.taffetadesign.com/mkt/).';
+  if(c==='rate_limited')return'Too many uploads at once. Wait one minute, then tap Upload again.';
+  return'That did not upload'+(c?' (code: '+c+')':'')+'. Wait a minute and tap Upload again. If it still fails, upload it on Pretty Life Marketing (prettyteam.taffetadesign.com/mkt/).'}
 function tick(p){var id=pid(p),c=p.querySelector('.okb');
   if(LIVE)return MK.api('save',{text:{},ok:{[id]:true}}).then(function(s){MK.applyState(s)}).catch(function(){});
   if(typeof E!=='undefined'&&E){E.ok=E.ok||{};E.ok[id]=true;if(c){c.checked=true;if(typeof markOk==='function')markOk(c)}}
