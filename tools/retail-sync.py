@@ -62,6 +62,9 @@ for r in rows[start + 2:]:
                     oh=num(r[col['On Hand']], int), cost=num(r[col['Cost Each']]), ytd=num(r[col['YTD Units']], int) or 0))
 # ---- SKUs the owner took off our lists (kept in the doc so daily runs keep them off)
 removed = set(str(x) for x in (doc.get('removed') or []))
+# Alexandra Dec 14 2026: never tracked or counted. 49200 = Blowout Box (the clip set guests keep with the
+# Bouncy Blowout Box & Style service; not shelf retail).
+removed |= {'49200'}
 if A.remove:
     removed |= set(x.strip() for x in A.remove.split(',') if x.strip())
 doc['removed'] = sorted(removed)
