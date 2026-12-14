@@ -174,7 +174,7 @@
     ]
   },
   "pk": {
-    "week": "Dec 10",
+    "week": "Dec 14",
     "groups": [
       {
         "name": "Hair Care",
@@ -189,11 +189,11 @@
           },
           {
             "name": "K18",
-            "title": "Top K18 Mask FAQs",
-            "blurb": "Quick answers to what guests ask most: how often to use it, if it works on curls and aging hair, how to mask very damaged hair, and whether to skip conditioner.",
-            "url": "https://www.k18hair.com/blogs/consumer/the-top-k18-mask-faqs",
+            "title": "Why Hair Sheds More in Fall and Winter",
+            "blurb": "Hair peaks in density mid-summer, then rests and sheds as the weather cools. Good to know when guests ask why more hair is in the drain, plus how scalp care helps.",
+            "url": "https://www.k18hair.com/blogs/consumer/why-do-we-shed-more-in-the-fall",
             "cta": "Read",
-            "week": "Dec 7"
+            "week": "Dec 14"
           },
           {
             "name": "Brazilian Blowout",
@@ -322,7 +322,8 @@
       "https://aluram.com/products/aluram-golden-glow",
       "https://www.becoolasacucumber.com/blogs/news/guide-to-ceramides",
       "https://www.k18hair.com/blogs/consumer/the-top-k18-mask-faqs",
-      "https://ca.davines.com/blogs/news/benefits-of-deep-cleansing"
+      "https://ca.davines.com/blogs/news/benefits-of-deep-cleansing",
+      "https://www.k18hair.com/blogs/consumer/why-do-we-shed-more-in-the-fall"
     ],
     "newProducts": [
       {
