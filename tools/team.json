@@ -1136,5 +1136,18 @@
       }
     ]
   },
-  "newItems": []
+  "newItems": [
+    {
+      "id": "taffeta-hi-pretty-pajamas",
+      "name": "Hi Pretty Pajamas",
+      "brand": "Taffeta",
+      "price": 40,
+      "side": "hair",
+      "line": false,
+      "show": "2026-12-14",
+      "blurb": "Soft Hi Pretty pajama set in black or white, a cozy gift for any guest. Right now we have one white in a small.",
+      "url": "https://taffeta-shop.myshopify.com",
+      "found": "Paired Plus #49190 (Dec 11 report); Alexandra says 1 white small in stock Dec 14"
+    }
+  ]
 }
