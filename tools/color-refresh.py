@@ -359,12 +359,18 @@ def refresh(inv, stock_rows, order_rows, now=None, year=2026, usage_rows=None):
     # The weekly report's estimate covers SureTint use through the report's Sunday. With daily scale numbers, count use
     # from the Monday after that Sunday, so the days between the Sunday and the day the report was made aren't missed.
     use_ran = ran
+    # Alexandra Dec 15 2026 ("rose did an updated count yesterday, nothing should need to be counted"): a shelf count
+    # typed after the report's week ended (Monday 12 AM after its Sunday) is newer than the report's numbers, even when
+    # the report itself was made later that Monday or Tuesday. Start from that count and keep it off Count These First.
+    cnt_from = ran
     m = re.search(r'[–-]\s*([A-Z][a-z]{2})[a-z]*\s+(\d{1,2})', str(R.get('week', '')))
-    if days and m:
+    if m:
         try:
             wk_end = datetime.strptime('%d %s %s' % (year, m.group(1), m.group(2)), '%Y %b %d') + timedelta(days=1)
             if wk_end < ran:
-                use_ran = wk_end
+                cnt_from = wk_end
+                if days:
+                    use_ran = wk_end
         except ValueError:
             pass
     # Keep numbers typed in the app (Stock Counts id 'k:Brand|Line|Shade', newest wins): exact keep for that shade.
@@ -388,7 +394,7 @@ def refresh(inv, stock_rows, order_rows, now=None, year=2026, usage_rows=None):
         line, shade, counted, used, oh, pace, wl = (list(r) + [None] * 8)[:7]
         pace = float(pace or 0)
         st = co.start_count(k, counts)
-        if st and st[1] > ran:                       # counted after the report: start from that count
+        if st and st[1] > cnt_from:                       # counted after the report: start from that count
             counted, since, used, base, use_from = st[0], st[1], 0.0, st[0], st[1]
             fresh += 1
         else:                                        # report's estimate (its count minus SureTint use up to the report)
@@ -417,7 +423,7 @@ def refresh(inv, stock_rows, order_rows, now=None, year=2026, usage_rows=None):
                          '%s|%s|%s' % k])   # [10] id the app saves a typed Keep ('k:') or count ('b:') under
         if k not in stale:
             items.append((k, counted, now_oh + way.get(k, 0), pace, fresh_count))
-        if st and st[1] > ran and not co.unused(*k):
+        if st and st[1] > cnt_from and not co.unused(*k):
             counted_names.append(co.item_name(k))
     stores, recount = co.order_lists(items)
     recount += sorted(co.item_name(k) for k in stale)
