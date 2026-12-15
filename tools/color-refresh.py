@@ -312,7 +312,11 @@ def refresh(inv, stock_rows, order_rows, now=None, year=2026, usage_rows=None):
                   and str(r[2]).strip() == 'Blonde Idol' and re.sub(r'\s+', ' ', str(r[3]).strip().lower()) == 'high lift pearl ash'
                   else r for r in usage_rows]
     ran = co.when(str(R.get('ran', '')).replace(', %d' % year, ''), year) or co.when(R.get('ran', ''), year)
-    ran = (ran or now).replace(hour=12, minute=0)
+    # The report only says the day it was made, not the time. Counting from noon hid every count typed that morning
+    # (Dec 14 2026: Rose counted 20 colors at 10:30 AM, tapped Update What To Order, and the refresh still asked for the
+    # same colors). Start the report's day at midnight: a count typed any time that day or later is newer than the
+    # report, so it is used as the starting number and the shade leaves Count These First.
+    ran = (ran or now).replace(hour=0, minute=0, second=0, microsecond=0)
     # A count saved on the old "Pearl Ash" line goes to "Ash Pearl" too.
     stock_rows = [[re.sub(r'(?i)high lift pearl ash', 'High Lift Ash Pearl', str(c)) for c in r] for r in stock_rows or []]
     counts = co.latest_counts(stock_rows, year)
