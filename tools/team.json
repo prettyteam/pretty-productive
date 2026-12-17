@@ -174,7 +174,7 @@
     ]
   },
   "pk": {
-    "week": "Dec 14",
+    "week": "Dec 17",
     "groups": [
       {
         "name": "Hair Care",
@@ -205,11 +205,11 @@
           },
           {
             "name": "Davines",
-            "title": "Hair Reset: Why Deep Cleansing Matters",
-            "blurb": "Oil, product and minerals build up and leave hair dull, flat and itchy. A clarifying shampoo now and then resets hair and scalp so treatments work better.",
-            "url": "https://ca.davines.com/blogs/news/benefits-of-deep-cleansing",
+            "title": "Itchy Scalp: Causes and How to Soothe It",
+            "blurb": "Winter air, indoor heat and hot showers dry the scalp. How to tell dry scalp from dandruff or buildup, so you can point guests to the right fix.",
+            "url": "https://ca.davines.com/blogs/news/itchy-scalp",
             "cta": "Read",
-            "week": "Dec 10"
+            "week": "Dec 17"
           },
           {
             "name": "Rossano Ferretti",
@@ -323,7 +323,8 @@
       "https://www.becoolasacucumber.com/blogs/news/guide-to-ceramides",
       "https://www.k18hair.com/blogs/consumer/the-top-k18-mask-faqs",
       "https://ca.davines.com/blogs/news/benefits-of-deep-cleansing",
-      "https://www.k18hair.com/blogs/consumer/why-do-we-shed-more-in-the-fall"
+      "https://www.k18hair.com/blogs/consumer/why-do-we-shed-more-in-the-fall",
+      "https://ca.davines.com/blogs/news/itchy-scalp"
     ],
     "newProducts": [
       {
