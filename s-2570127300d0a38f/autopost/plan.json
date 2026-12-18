@@ -1695,6 +1695,16 @@
    "caption": "Wait for the back. 🎀\n\nOur Christmas Crewneck has the Taffeta wreath with a real ribbon bow on the back. We made only one of each size. Shop at the link in bio.",
    "tags": "#HiPretty #ChristmasSweater #HolidayOutfit #ShopSmall #WomenOwnedBusiness",
    "note": "Approved by Alexandra 11-28 (retail marketing ideas); original sound"
+  },
+  {
+   "id": "dsalon-x5",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-19T12:00:00-05:00",
+   "ok": true,
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/reels/dsalon-x5-reel.mp4",
+   "caption": "Did your hair RSVP ‘no’ to the party? 🤍\n\nWe can change its mind. A Blow Dry ($50+) gets you out the door smooth and party ready. Book at the link in bio.",
+   "tags": "#PartyHair #Blowout #HolidayHair #HammontonSalon #TaffetaSalonAndSpa",
+   "note": "Dom's Filming Needed upload (Proofs film:dsalon-x5) + free 90s pop music made by tools/reel-music.py for her note; Dec 17 2026 Filmed Reels run"
   }
  ],
  "proofs": {
@@ -1715,7 +1725,11 @@
    "stx-nds-hipretty-1129": "c4ea109e",
    "img:dsalon-4:0": "496bd79e",
    "img:dspa-1:0": "2747f8f1",
-   "img:dvs-spa-2:0": "55abd0d4"
+   "img:dvs-spa-2:0": "55abd0d4",
+   "film:dsalon-x5": "1392ba1b",
+   "img:dsalon-x5:0": "266fbcb",
+   "music:dsalon-x5": "59c23fac",
+   "musicdone:dsalon-x5": "7f143314"
   }
  }
 }
