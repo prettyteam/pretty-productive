@@ -276,3 +276,17 @@ function poNewDraft_(x) {
     return 1;
   } catch (e) { console.warn(e); return 0; }
 }
+
+
+/* -------------------------------------------------------------------------------------------
+ * Team announcement (Alexandra, Dec 1 2026): new service or price news for the whole team.
+ * ?admin=KEY&annpush=1&title=...&msg=... adds the message to the Announcements tab (shows on every app's Home)
+ * and sends one alert to every phone with alerts on. Only Alexandra's OK'd wording goes here.
+ * ------------------------------------------------------------------------------------------- */
+function annPush_(p) {
+  const msg = clean_(p.msg, 400), title = clean_(p.title || 'Taffeta Team', 100);
+  if (!msg) return { ok: false, error: 'msg' };
+  ttab_(TT.ann).appendRow([new Date(), msg, clean_(p.from || 'Alexandra', 60)]);
+  const phones = teamPushSend_(teamPushRows_(), title, msg, 'home');
+  return { ok: true, phones: phones };
+}
