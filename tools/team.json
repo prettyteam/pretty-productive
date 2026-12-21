@@ -174,7 +174,7 @@
     ]
   },
   "pk": {
-    "week": "Dec 17",
+    "week": "Dec 21",
     "groups": [
       {
         "name": "Hair Care",
@@ -189,11 +189,11 @@
           },
           {
             "name": "K18",
-            "title": "Why Hair Sheds More in Fall and Winter",
-            "blurb": "Hair peaks in density mid-summer, then rests and sheds as the weather cools. Good to know when guests ask why more hair is in the drain, plus how scalp care helps.",
-            "url": "https://www.k18hair.com/blogs/consumer/why-do-we-shed-more-in-the-fall",
+            "title": "How AirWash Dry Shampoo Works",
+            "blurb": "Cleans the scalp between washes without stripping, so blowouts and color last longer.",
+            "url": "https://www.k18hair.com/blogs/consumer/the-exciting-science-behind-airwash%E2%84%A2",
             "cta": "Read",
-            "week": "Dec 14"
+            "week": "Dec 21"
           },
           {
             "name": "Brazilian Blowout",
@@ -279,11 +279,11 @@
         "brands": [
           {
             "name": "Taffeta Makeup",
-            "title": "6 Winter Makeup Trends",
-            "blurb": "Celebrity artists share six winter looks guests will ask for this season.",
-            "url": "https://www.whowhatwear.com/beauty/makeup/winter-makeup-trends-2026",
+            "title": "Winter's Berry Lips and Shimmer Lids",
+            "blurb": "One bold feature per face: berry lips or shimmer lids for holiday and New Year's clients.",
+            "url": "https://www.thezoereport.com/beauty/winter-2027-makeup-trends",
             "cta": "Read",
-            "week": "Nov 28"
+            "week": "Dec 21"
           }
         ]
       }
@@ -324,7 +324,9 @@
       "https://www.k18hair.com/blogs/consumer/the-top-k18-mask-faqs",
       "https://ca.davines.com/blogs/news/benefits-of-deep-cleansing",
       "https://www.k18hair.com/blogs/consumer/why-do-we-shed-more-in-the-fall",
-      "https://ca.davines.com/blogs/news/itchy-scalp"
+      "https://ca.davines.com/blogs/news/itchy-scalp",
+      "https://www.k18hair.com/blogs/consumer/the-exciting-science-behind-airwash%E2%84%A2",
+      "https://www.thezoereport.com/beauty/winter-2027-makeup-trends"
     ],
     "newProducts": [
       {
