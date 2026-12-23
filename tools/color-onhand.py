@@ -237,6 +237,7 @@ def on_hand(keys, counts, used_since, pace, received_since=None):
 # Colorance 3NA and 4R, which aren't real Colorance colors (Nov 27 2026). Colorance 4NN IS carried (Nov 27 2026).
 # Topchic 8G and 8GB ARE carried: 3 of each on the wall by their caps (Alexandra Nov 27 2026: count by the cap, not the shelf label). Colorance 9N IS carried (Nov 27 2026).
 WEEKS = 6
+REORDER_WEEKS = 3   # order a shade only when under its Keep floor or under 3 weeks of use (then fill to WEEKS)
 PAR = [  # (line test, floor, {shade: floor})
     (lambda l, s: l == 'Shades EQ' and s != 'EQ Processing Solution' and not s.startswith('Bonder'), 1, {'09NB': 6, '09M': 6, '010VV': 6, '07M': 6,
         '08GN': 2,   # Rose, Nov 27 2026: keep 2 of 08GN Ivy even though the scale shows little use
@@ -347,6 +348,12 @@ def order_qty(key, oh, pace, counted=None, fresh=True):
         if zero and pace <= 0 and not set_par(key):
             return 0
         target = par if exact_keep(key) else max(par, WEEKS * pace)
+        # Reorder point (Dec 23 2026, Rose: "it keeps saying to order the same colors over and over"). The list used to
+        # top every busy shade back up to 6 weeks of use, so a shade with 4-5 weeks on the shelf (even right after a box
+        # came in) was ordered again every week. Now a shade is only ordered once it falls under its Keep floor or under
+        # REORDER_WEEKS of use; then it is filled back up to the full target as before. Exact keeps are unchanged.
+        if not exact_keep(key) and oh + 0.25 > max(par, REORDER_WEEKS * pace):
+            return 0
         # less than a quarter can short doesn't buy another can (Nov 10 2026)
         return max(0, math.ceil(round(target - oh - 0.25, 2)))
     wl = oh / pace if pace > 0 else None
