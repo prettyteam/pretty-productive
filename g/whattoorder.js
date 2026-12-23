@@ -123,7 +123,10 @@
     String(t||'').split(/(?<=\.)\s+(?=[A-Z])/).forEach(sen=>{sen=sen.trim().replace(/\.$/,'');if(!sen)return;
       let intro='',body=sen;const c=sen.indexOf(':');if(c>0){intro=sen.slice(0,c);body=sen.slice(c+1)}
       const parts=body.split(/[;,]/).map(x=>x.trim()).filter(Boolean);
-      const listy=parts.length>1||/[×x]\s*\d+\s*$/.test(body.trim());
+      /* Dec 23 2026: a plain sentence with a comma ("These look low, but their last count is old...") is a note, not a
+         list; it was showing up as shades to count ("These look low"). A list has an intro before ':' or "×N" amounts. */
+      const qtyRe=/[×x]\s*\d+\s*$/;
+      const listy=(parts.length>1&&(intro||parts.some(p=>qtyRe.test(p))))||qtyRe.test(body.trim())||(!!intro&&/count them|recount/i.test(intro));
       if(!listy){notes.push(sen);return}
       if(intro)notes.push(intro);
       let brand='';body.split(';').forEach(seg=>{brand='';seg.split(',').map(x=>x.trim()).filter(Boolean).forEach(it=>{
