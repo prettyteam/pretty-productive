@@ -112,49 +112,49 @@
     "angelina-h"
   ],
   "social": {
-    "week": "Week of Dec 14",
+    "week": "Week of Dec 21",
     "hair": [
       [
-        "Scalp feeling tight and dry this winter?",
-        "Film a slow scalp massage with a gentle scrub at the shampoo bowl, then the lightweight scalp serum you'd send her home with and why lukewarm water helps."
+        "Ends snapping off in the dry heat?",
+        "Film a gentle stretch test on a few strands, then show the bond-building treatment and leave-in you'd send her home with and why."
       ],
       [
-        "Silver strands sticking straight up?",
-        "Show a before and after of a smoothing gloss on wiry grays, finished with a drop of light oil pressed through the part."
+        "Curls frizzing in the winter air?",
+        "Demo curl cream raked through soaking-wet hair in sections, a scrunch with a cotton T-shirt and a low, slow diffuse."
       ],
       [
-        "Tape-ins tangling at the nape?",
-        "Film your bedtime routine for extensions: a loose low braid, brushing up from the ends with a loop brush and a silk pillowcase."
+        "Hat hair flattening your holiday plans?",
+        "Show a 60-second fix: dry shampoo at the roots, a flipped part and a quick lift with a round brush and blow-dryer."
       ],
       [
-        "Updo slipping before the toast?",
-        "Demo your hold trick on a mannequin or a teammate: texture spray, a hidden braid as the anchor and crisscrossed pins, then a gentle shake test."
+        "Growing out layers and feeling stuck?",
+        "Film a before and after of a grow-out trim that blends the layers, plus one line on how often to come back while it grows."
       ],
       [
-        "Worried your appointment will run long?",
-        "Film a guest filling out our online consultation form, then show how her hair history helped you book the right amount of time so nobody felt rushed."
+        "Wondering what happens when you walk in?",
+        "Film a guest scanning our QR sign, browsing the digital menu and asking the concierge for a warm drink while you start her consultation."
       ]
     ],
     "esti": [
       [
-        "Skin feeling tight right after cleansing?",
-        "Film swapping a foaming cleanser for a cream one, then pressing toner, serum and moisturizer onto still-damp skin."
+        "Lipstick catching on dry, peeling lips?",
+        "Demo your lip prep: balm, a blot, liner filled in all over and lipstick pressed on with a fingertip, then a check after a sip of coffee."
       ],
       [
-        "Lashes sparse at the outer corners?",
-        "Demo placing a few individual lashes at the outer corners only, with a before and after of how it opens up the eye."
+        "Worried a wax will hurt?",
+        "Film your comfort steps on a brow or lip wax: clean prep, skin held taut, one quick pull and a cool, soothing finish."
       ],
       [
-        "Brows pink for hours after a wax?",
-        "Show your calming finish: a cool compress, a soothing gel and why you skip makeup on that spot for the rest of the day."
+        "Rough, flaky patches on your cheeks?",
+        "Show a dermaplaning demo on a willing teammate, then the hydrating serum and SPF you'd finish with and why."
       ],
       [
-        "Concealer creasing by lunch?",
-        "Demo a thin layer of eye cream, a single dot of concealer pressed in with a fingertip and a light sweep of powder, then a midday check."
+        "Hands looking dry in every photo?",
+        "Demo a quick hand routine: cuticle oil massaged in, a rich hand cream and cotton gloves overnight, with a before and after."
       ],
       [
-        "Hate filling out forms at the front desk?",
-        "Film a guest finishing our online consultation form from home before her facial or wax, then scanning the QR sign on arrival and heading straight back to your room."
+        "Not sure which facial fits your skin?",
+        "Film a guest filling out our online consultation form before her visit, then share how her answers about her routine helped you pick her facial."
       ]
     ]
   },
@@ -174,7 +174,7 @@
     ]
   },
   "pk": {
-    "week": "Dec 17",
+    "week": "Dec 24",
     "groups": [
       {
         "name": "Hair Care",
@@ -189,11 +189,11 @@
           },
           {
             "name": "K18",
-            "title": "Why Hair Sheds More in Fall and Winter",
-            "blurb": "Hair peaks in density mid-summer, then rests and sheds as the weather cools. Good to know when guests ask why more hair is in the drain, plus how scalp care helps.",
-            "url": "https://www.k18hair.com/blogs/consumer/why-do-we-shed-more-in-the-fall",
+            "title": "How AirWash Dry Shampoo Works",
+            "blurb": "Cleans the scalp between washes without stripping, so blowouts and color last longer.",
+            "url": "https://www.k18hair.com/blogs/consumer/the-exciting-science-behind-airwash%E2%84%A2",
             "cta": "Read",
-            "week": "Dec 14"
+            "week": "Dec 21"
           },
           {
             "name": "Brazilian Blowout",
@@ -213,11 +213,11 @@
           },
           {
             "name": "Rossano Ferretti",
-            "title": "The Method, Explained",
-            "blurb": "How the invisible cut removes bulk without visible short layers.",
-            "url": "https://hauteliving.com/hautebeauty/marco-norma-rossano-ferretti-explains-the-method/",
+            "title": "Type 3 Hair: How to Care for It",
+            "blurb": "How to spot curly Type 3 hair and keep curls soft, defined and frizz-free.",
+            "url": "https://www.rossanoferretti.com/type-3-hair/",
             "cta": "Read",
-            "week": "Nov 16"
+            "week": "Dec 24"
           },
           {
             "name": "IGK",
@@ -279,11 +279,11 @@
         "brands": [
           {
             "name": "Taffeta Makeup",
-            "title": "6 Winter Makeup Trends",
-            "blurb": "Celebrity artists share six winter looks guests will ask for this season.",
-            "url": "https://www.whowhatwear.com/beauty/makeup/winter-makeup-trends-2026",
+            "title": "Winter's Berry Lips and Shimmer Lids",
+            "blurb": "One bold feature per face: berry lips or shimmer lids for holiday and New Year's clients.",
+            "url": "https://www.thezoereport.com/beauty/winter-2027-makeup-trends",
             "cta": "Read",
-            "week": "Nov 28"
+            "week": "Dec 21"
           }
         ]
       }
@@ -324,7 +324,10 @@
       "https://www.k18hair.com/blogs/consumer/the-top-k18-mask-faqs",
       "https://ca.davines.com/blogs/news/benefits-of-deep-cleansing",
       "https://www.k18hair.com/blogs/consumer/why-do-we-shed-more-in-the-fall",
-      "https://ca.davines.com/blogs/news/itchy-scalp"
+      "https://ca.davines.com/blogs/news/itchy-scalp",
+      "https://www.k18hair.com/blogs/consumer/the-exciting-science-behind-airwash%E2%84%A2",
+      "https://www.thezoereport.com/beauty/winter-2027-makeup-trends",
+      "https://www.rossanoferretti.com/type-3-hair/"
     ],
     "newProducts": [
       {
@@ -518,468 +521,468 @@
     ]
   },
   "promo": {
-    "week": "Week of Dec 14",
+    "week": "Week of Dec 21",
     "people": {
       "alexandra": [
         [
-          "Last-Minute Gift That Feels Personal?",
-          "Film yourself tying a ribbon on a Taffeta gift card at the front desk and say it is a gift they will actually use."
+          "Still Need a Gift by Christmas Eve?",
+          "Film a Taffeta gift card being wrapped at the front desk and say guests can still pick one up before Christmas."
         ],
         [
-          "Holiday Shine in One Short Visit?",
-          "Show a glaze going on and the glossy finish, hair only, and say a glaze fits into the busiest December week."
+          "A Glaze Between Christmas and New Year's?",
+          "Show a glaze rinse-out and shiny finish, hair only, and say the quiet week after Christmas is perfect for a refresh."
         ],
         [
-          "Why We Trust Biologique Recherche for Our Guests",
-          "Share in your own words why Taffeta chose to be the only Biologique Recherche partner in South Jersey, with no promises about results."
+          "What Our Biologique Recherche Partnership Means for January",
+          "Share in your own words that Taffeta is the only South Jersey Biologique Recherche partner and why you are excited to start the year with it, with no promises about results."
         ],
         [
-          "What We Do With Empty Color Tubes",
-          "Show one real recycling habit at the color bar and say small choices add up over a year."
+          "How the Salon Says Thank You This Year",
+          "Talk to the camera for 30 seconds thanking guests for the year, warm and simple."
         ],
         [
-          "Plan Your January Reset Before the Holidays End",
-          "Show the online consultation form and say guests can tell us their New Year goals now and we plan their first January visit."
+          "Start the New Year With a Plan",
+          "Show the online consultation form and say guests can share their January hair goals now so we plan their first visit of 2027."
         ]
       ],
       "amanda": [
         [
-          "Balayage Faded Before Christmas Eve?",
-          "Show a quick balayage gloss refresh, hair only, and say it brings back the brightness for the holidays."
+          "Balayage Ready for New Year's Eve?",
+          "Show a balayage tone refresh, hair only, and say the week after Christmas still has spots."
         ],
         [
-          "Holiday Hair Color Mistake?",
-          "Share a color correction you did this month, hair only, and say book a consult before the New Year."
+          "Ready to Fix Last Year's Color?",
+          "Share a color correction from this month, hair only, and say January is a great time to start fresh."
         ],
         [
-          "Blowout That Survives Christmas Morning?",
-          "Film your finishing steps and share one tip for keeping a blowout overnight."
+          "Blowout for Christmas Day?",
+          "Film your finishing steps and say book Christmas Eve for the big day."
         ],
         [
-          "Thin Ponytail for Holiday Parties?",
+          "Ponytail Fuller for the Countdown?",
           "Show extensions giving a fuller ponytail, back of the head only."
         ],
         [
-          "Holiday Cookies by Request?",
-          "Scan the station QR on camera, open the concierge, and say guests can ask for a treat or a drink without getting up."
+          "Order a Drink During Your New Year's Blowout",
+          "Scan the station QR on camera, open the concierge, and say guests can ask for something to sip while they sit."
         ]
       ],
       "angelina-c": [
         [
-          "Want Fuller Hair by Christmas?",
-          "Show a tape-in before and after for fullness, hair only, and say last December spots are filling."
+          "Tape-Ins for New Year's Eve?",
+          "Show a tape-in before and after for length, hair only, and say the week after Christmas has a few spots left."
         ],
         [
-          "Tape-Ins and Holiday Hot Tools?",
-          "Talk to the camera about safe heat styling with tape-ins during party season."
+          "Washing Tape-Ins After a Big Night Out?",
+          "Talk to the camera about how to wash and dry tape-ins after a late party."
         ],
         [
-          "Red Lip for the Holiday Party?",
-          "Film how you line and fill a red lip on a model who said yes to being filmed."
+          "New Year's Eve Makeup With Sparkle?",
+          "Film a sparkly eye look on a model who said yes to being filmed."
         ],
         [
-          "How Many Tape-Ins Do You Really Need?",
-          "Show a few wefts on your hand and explain how you decide the count for each guest."
+          "Tape-In Upkeep in the New Year?",
+          "Talk about when to book your move-up so tape-ins stay fresh into January."
         ],
         [
-          "Start Your Tape-In Plan From Your Phone",
-          "Show the online consultation form and say: send a photo of your hair today and we can plan your install before New Year's."
+          "Make Tape-Ins Your New Year Change",
+          "Show the online consultation form and say: send a photo and your goal, and we plan your install for January."
         ]
       ],
       "angelina-h": [
         [
-          "Lashes Ready for Christmas Photos?",
-          "Before and after of a Korean lash lift, eyes only, and say lifted lashes show up in every picture."
+          "Lashes Lifted for the Countdown?",
+          "Before and after of a Korean lash lift, eyes only, and say it means one less step on New Year's Eve."
         ],
         [
-          "Brows Messy After Busy Weeks?",
-          "Show a brow clean-up on a guest who agreed to be filmed and say a quick tidy makes a big difference."
+          "Brows Neat for Christmas Morning?",
+          "Show a quick brow tidy on a guest who agreed to be filmed."
         ],
         [
-          "Can I Wear Makeup After a Lash Lift?",
-          "Talk to the camera about simple aftercare for the first day, with no medical claims."
+          "Want Easier Mornings in January?",
+          "Talk about how a lash lift can cut down morning steps, with no medical claims."
         ],
         [
-          "Lash Lift for New Year's Eve?",
-          "Show a lifted lash close-up and remind followers to book before the holiday week."
+          "Lash Lift Gift Card for After Christmas?",
+          "Show a gift card at your station and say it makes a nice belated gift."
         ],
         [
-          "Book Your Next Brow Visit From the QR Menu",
-          "Scan the QR in your room, scroll to brows, and say guests can see times before they leave."
+          "Check January Brow Times on the QR Menu",
+          "Scan the QR in your room and scroll to brows, and say guests can see options before they book in January."
         ]
       ],
       "ashley-b": [
         [
-          "Hair Frizzing in Holiday Snow?",
-          "Show a Brazilian Blowout before and after, hair only, and say it makes winter weather easier."
+          "Frizz-Free for New Year's Photos?",
+          "Show a Brazilian Blowout before and after, hair only, and say smooth hair makes the countdown photos easier."
         ],
         [
-          "Balayage Without a Big Commitment?",
-          "Show a soft, low-maintenance balayage, hair only."
+          "New Year, Softer Balayage?",
+          "Show a soft balayage, hair only, and say January is a good time for a gentle change."
         ],
         [
-          "Fade Fresh for Christmas Dinner?",
-          "Film a fade from start to finish in 15 seconds, back of the head only."
+          "Guys, Fresh Fade for New Year's Eve?",
+          "Film a fade line-up from behind and say the week after Christmas still has spots."
         ],
         [
-          "Holiday Makeup With a Little Shimmer?",
-          "Show a simple shimmer eye on yourself in under a minute."
+          "Bold Lip for the Countdown?",
+          "Show a bold lip on yourself in under a minute."
         ],
         [
-          "Pick an Add-On While You Sit",
-          "Film scanning the mirror QR and scrolling the add-ons, and say guests can add a treatment without asking."
+          "Plan Your January Service From the Mirror QR",
+          "Film scanning the mirror QR and browsing services, and say guests can pick their next visit while they sit."
         ]
       ],
       "carolyn": [
         [
-          "Brows Overplucked From Years Ago?",
-          "Show your brow mapping on a model who agreed to be filmed and explain how you plan regrowth shape."
+          "Starting the Year With Brows You Love?",
+          "Show brow mapping on a model who agreed to be filmed and say January is a great time to start a brow plan."
         ],
         [
-          "Skin Looking Worn Out by Mid-December?",
+          "Skin Tired After the Holidays?",
           "Show the room set for a Biologique Recherche facial and say Taffeta is the only South Jersey partner, with no promises about results."
         ],
         [
-          "Pale Brows in Party Photos?",
+          "Brow Tint for New Year's Eve?",
           "Before and after of a brow tint, brows only."
         ],
         [
-          "New Year's Bride Makeup Trial?",
-          "Share a bridal makeup look only with the bride's OK and remind New Year brides to book trials."
+          "Bride's First Trial of the New Year?",
+          "Share a bridal makeup look only with the bride's OK and say spring and summer brides should book trials now."
         ],
         [
-          "Tell Me About Your Skin Before January",
-          "Show the online consultation form and say: share your skin goals now so your January facial is planned."
+          "Plan Your First Facial of 2027",
+          "Show the online consultation form and say: tell me your skin goals now and your January facial is ready."
         ]
       ],
       "dominique": [
         [
-          "Smooth Hair for Holiday Travel?",
-          "Show a Brazilian Blowout before and after, hair only, and say it makes packing easier."
+          "Smooth Hair for the New Year?",
+          "Show a Brazilian Blowout before and after, hair only, and say start January with easier mornings."
         ],
         [
-          "Bright Foils for the Last Party of the Year?",
+          "Bright Foils for the Countdown?",
           "Film your foil placement and finish, hair only."
         ],
         [
-          "Engaged This December?",
-          "Talk to the camera about the first step to reserve the Taffeta Weddings team for a date."
+          "Got the Ring on Christmas?",
+          "Talk to the camera about the first steps to reserve the Taffeta Weddings team after a holiday engagement."
         ],
         [
-          "Guys, Last Cut Before Christmas?",
-          "Show the finish of a men's cut from behind and say Christmas week fills fast."
+          "Guys, Fresh Cut for New Year's?",
+          "Show a men's cut from behind and say the week after Christmas has spots."
         ],
         [
-          "Your Wedding Date Starts the Plan",
-          "Show the online consultation form and say newly engaged brides can send their date and ideas right away."
+          "Christmas Engagement? Send Us Your Date",
+          "Show the online consultation form and say newly engaged brides can send their date so we start planning right away."
         ]
       ],
       "emily-b": [
         [
-          "Holiday Nails That Last Until New Year's?",
-          "Show a finished signature manicure, hands only, and share one tip for making it last."
+          "Nails for New Year's Eve?",
+          "Show a fresh signature manicure in a sparkly shade, hands only."
         ],
         [
-          "Gold or Silver for the Holidays?",
+          "Hands Dry After Holiday Dishes?",
+          "Show the hand care steps in your signature manicure, hands only."
+        ],
+        [
+          "Burgundy or Champagne for New Year's?",
           "Show two finished looks and ask followers to vote in your story."
         ],
         [
-          "Rough Hands From Winter Weather?",
-          "Show your hand care steps in a signature manicure, hands only."
+          "A Manicure to Start the New Year?",
+          "Film a calm moment of a signature manicure, hands only, and say January is for treating yourself."
         ],
         [
-          "Stocking Stuffer for the Nail Lover?",
-          "Show a gift card with a polish bottle and say it fits right in a stocking."
-        ],
-        [
-          "Book Your New Year's Nails From the QR Menu",
-          "Scan the QR at your table, scroll the nail menu, and say guests can plan their New Year's set."
+          "See January Nail Openings on the QR Menu",
+          "Scan the QR at your table and scroll the nail menu, and say guests can plan their first set of the year."
         ]
       ],
       "genevieve": [
         [
-          "Toes Ready for Holiday Slippers?",
-          "Show a finished pedicure, feet only, and say it is a cozy treat before the holidays."
+          "Sparkle Nails for the Countdown?",
+          "Film a simple glitter accent nail, hands only."
         ],
         [
-          "Simple Snowflake Nail Design?",
-          "Film a simple snowflake accent nail from start to finish, hands only."
+          "Feet Need a Reset After Holiday Heels?",
+          "Show a finished pedicure, feet only, and say it is a cozy way to start the year."
         ],
         [
-          "What I Love About Doing Nails",
-          "Talk to the camera about why you became a nail tech, warm and short."
+          "My First Month at Taffeta",
+          "Talk to the camera about your first month at the salon and what you love so far."
         ],
         [
-          "Pedicure as a Holiday Gift?",
-          "Show the pedicure setup and say a pedicure makes a thoughtful gift."
+          "Gift Card Pedicure for After Christmas?",
+          "Show the pedicure setup and say a gift card makes a nice late gift."
         ],
         [
-          "Send Me Your Nail Inspiration First",
-          "Show the online consultation form and say guests can upload a nail design photo before they book."
+          "Send Your New Year's Nail Idea First",
+          "Show the online consultation form and say guests can upload a nail inspiration photo before they book."
         ]
       ],
       "isabella": [
         [
-          "Need Brightness Before Christmas Eve?",
+          "Face-Framing Brightness for the Countdown?",
           "Show a few fresh foils around the face, hair only."
         ],
         [
-          "Shine for the Family Photo?",
-          "Before and after of a glaze, hair only."
+          "Shine for New Year's Eve Photos?",
+          "Before and after of a glaze, hair only, in flash."
         ],
         [
-          "Haircut for an Easy Holiday Week?",
-          "Show a cut that air-dries well, back of the head only."
+          "Haircut to Start the Year?",
+          "Show a fresh cut from behind and say January is a great time for a new shape."
         ],
         [
-          "How We Shoot Hair in Holiday Lights",
-          "Behind the scenes of shooting hair near the salon's holiday lights, no guest faces."
+          "Our Favorite Hair Moments of the Year",
+          "Show a quick recap of hair-only photos from the year, no guest faces."
         ],
         [
-          "Order a Peppermint Tea From Your Chair",
-          "Film yourself scanning the station QR and ordering tea from the concierge."
+          "Ask for a Blanket on a Cold Day",
+          "Film scanning the station QR and asking the concierge for a blanket."
         ]
       ],
       "jen-m": [
         [
-          "Roots Before Christmas Day?",
-          "Show a single process root touch-up, hair only, and say last spots before Christmas go fast."
+          "Roots Before the New Year?",
+          "Show a single process root touch-up, hair only, and say the week after Christmas still has spots."
         ],
         [
-          "Glossy Hair for Holiday Dinners?",
-          "Share a glaze result under warm light, hair only."
+          "Shine for the Countdown?",
+          "Share a glaze result under party lights, hair only."
         ],
         [
-          "Trim Before the New Year?",
-          "Show a fresh trim and say start the year with healthy ends."
+          "Fresh Cut for a Fresh Year?",
+          "Show a fresh cut and say January is a great time to reset."
         ],
         [
-          "How Long a Single Process Visit Takes",
-          "Talk to the camera about what a single process appointment looks like start to finish."
+          "How Often to Book Color in the New Year",
+          "Talk to the camera about a simple color schedule for 2027."
         ],
         [
-          "Ask for a Magazine While You Process",
-          "Show the concierge on the QR menu and say guests can ask for a magazine or a blanket."
+          "Ask for Coffee While Your Color Sets",
+          "Show the concierge on the QR menu and say guests can ask for coffee from their chair."
         ]
       ],
       "jennifer-c": [
         [
-          "Ready for a Darker Winter Shade?",
-          "Show a deep winter color, hair only, in natural light."
+          "New Year, New Color?",
+          "Show a color change, hair only, in natural light."
         ],
         [
-          "Extensions for the New Year's Party?",
-          "Before and after of extensions for length, back of the head only."
+          "Extensions for the Countdown?",
+          "Before and after of extensions for volume, back of the head only."
         ],
         [
-          "Bridal Hair for a Winter Barn Wedding?",
-          "Share a winter bridal style from behind with the bride's OK."
+          "Booking Bridal Hair for 2027?",
+          "Share a bridal style from behind with the bride's OK and say 2027 brides should book early."
         ],
         [
-          "Cut Before the Holidays Fill Up?",
-          "Show a fresh cut and say Christmas week books quickly."
+          "Trim After the Holidays?",
+          "Show a fresh trim and say January is for healthy ends."
         ],
         [
-          "Share Your New Year Color Goal",
-          "Point followers to the online consultation form and say: tell me the color you want for the new year and I will plan it."
+          "Tell Me Your 2027 Hair Goal",
+          "Point followers to the online consultation form and say: share your goal and I will plan your first visit of the year."
         ]
       ],
       "joanna": [
         [
-          "Full Foil Before New Year's?",
-          "Show a full foil result, hair only."
+          "Minimum Foil for New Year's Eve?",
+          "Show a minimum foil refresh, hair only."
         ],
         [
-          "Blowout for the Last Party of the Year?",
-          "Film a bouncy blowout finish and say book New Year's Eve early."
+          "Blowout for the Countdown?",
+          "Film a bouncy blowout finish and say New Year's Eve spots go fast."
         ],
         [
-          "Guys, Clean Cut for Christmas Photos?",
+          "Guys, Cut Before New Year's?",
           "Show a men's cut from the side."
         ],
         [
-          "Extensions for Volume That Looks Real?",
-          "Show extensions blended for fullness, hair only."
+          "Extensions for a New Year Change?",
+          "Show extensions blended for length, hair only."
         ],
         [
-          "Scan, Sip and Relax",
-          "Film the QR card at your station, scan it, and order a drink from the concierge in one take."
+          "The QR Card Works All Visit Long",
+          "Film the QR card at your station, scan it, and show the menu and concierge in one take."
         ]
       ],
       "kat": [
         [
-          "Hair and Makeup for New Year's Eve?",
-          "Show a finished look only with the guest's OK and say you do both in one visit."
+          "Glam for New Year's Eve?",
+          "Show a finished hair and makeup look only with the guest's OK and say you do both in one visit."
         ],
         [
-          "Makeup That Holds Up Through Hugs and Kisses?",
-          "Share one tip for long-wear makeup at family gatherings."
+          "Makeup That Lasts Until Midnight?",
+          "Share one tip for keeping makeup fresh through a long night."
         ],
         [
-          "Holiday Braid in a Minute?",
-          "Film a quick holiday braid from behind."
+          "Sleek Ponytail for the Countdown?",
+          "Film a sleek ponytail from behind in under 30 seconds."
         ],
         [
-          "A Look Inside My Winter Bridal Bag",
-          "Show what you pack for winter weddings, no guest faces."
+          "Booking 2027 Bridal Hair and Makeup",
+          "Show your bridal kit and say 2027 brides should reserve now, no guest faces."
         ],
         [
-          "Planning Glam for a New Year's Group?",
-          "Point followers to the online consultation form and say: send your date and group size and we plan everything."
+          "Group Glam for New Year's Eve?",
+          "Point followers to the online consultation form and say: send your group size and time and we plan the rest."
         ]
       ],
       "kelly": [
         [
-          "Skin Dull Before Christmas?",
-          "Show the calm treatment room and talk about a pre-holiday facial, with no promises."
+          "Skin Needs a Reset After the Holidays?",
+          "Show the calm treatment room and talk about a January facial, with no promises."
         ],
         [
-          "Facial Before New Year's Eve Plans?",
-          "Explain why booking a week ahead is a good plan."
+          "First Facial of the New Year?",
+          "Explain what a first facial with you looks like."
         ],
         [
-          "Your Quiet Hour Before the Holiday Rush",
-          "Film the room with soft music and describe what guests can expect."
+          "Make Self-Care Part of Your New Year",
+          "Film the room setup with soft music and say January is a good time to slow down."
         ],
         [
-          "Facial Gift for Someone Who Never Takes a Break?",
-          "Show a gift card in the treatment room and say it makes a thoughtful gift."
+          "Facial Gift Card for After the Holidays?",
+          "Show a gift card in the treatment room and say it makes a thoughtful late gift."
         ],
         [
-          "Choose Your January Facial From the Menu",
-          "Scan the QR in the treatment room and scroll the facial section, and say guests can plan their first visit of the year."
+          "Pick Your January Facial From the QR Menu",
+          "Scan the QR in the treatment room and scroll the facial section, and say guests can choose before booking."
         ]
       ],
       "lexi": [
         [
-          "Guys, Holiday Cut Before Family Photos?",
-          "Show a men's cut from the side and say Christmas week fills fast."
+          "Guys, Fresh Cut for the Countdown?",
+          "Show a men's cut from the side and say the week after Christmas has spots."
         ],
         [
-          "Color Refresh for Christmas?",
-          "Before and after of a color refresh, hair only."
+          "Color Change for the New Year?",
+          "Before and after of a color change, hair only."
         ],
         [
-          "Extensions for Party Season?",
+          "Want Hidden Length for the Party?",
           "Show extensions blended into a cut, hair only."
         ],
         [
-          "New Year Bride Hair?",
-          "Share a bridal style from behind with the bride's OK."
+          "2027 Bride Hair Booking?",
+          "Share a bridal style from behind with the bride's OK and say 2027 brides should book early."
         ],
         [
-          "Plan Your First Cut of the Year",
-          "Point followers to the online consultation form and say: tell me your goals now and your January visit is planned."
+          "Your First Cut of 2027, Planned",
+          "Point followers to the online consultation form and say: share your goals and your January visit is planned."
         ]
       ],
       "mia": [
         [
-          "Blowout for Christmas Eve Dinner?",
-          "Film a smooth blowout in fast motion and say book Christmas Eve early."
+          "Blowout for New Year's Eve?",
+          "Film a smooth blowout in fast motion and say book New Year's Eve early."
         ],
         [
-          "Shine Before the Holiday Party?",
+          "Hair Flat for the Ball Drop?",
           "Show a glaze before and after, hair only."
         ],
         [
-          "Gray Coverage Before Family Arrives?",
+          "Gray Showing Before January?",
           "Show a single process touch-up, hair only."
         ],
         [
-          "Haircut That Works With Earmuffs?",
-          "Show a cut that still looks neat after earmuffs come off."
+          "Cut That Starts the Year Right?",
+          "Show a fresh cut and one detail that makes it easy to style."
         ],
         [
-          "Warm Drink Delivered to Your Chair",
-          "Film scanning the QR and ordering from the concierge, and say we bring it to you."
+          "Ask for Sparkling Water From Your Chair",
+          "Film scanning the QR and asking the concierge for a drink."
         ]
       ],
       "neva-l": [
         [
-          "Brightness Around Your Face for the New Year?",
+          "Face-Frame Foils for New Year's Eve?",
           "Show face-frame foils, hair only."
         ],
         [
-          "Half Foil Before Christmas?",
-          "Show a half foil result, hair only."
+          "Half Foil to Start the Year?",
+          "Show a half foil result, hair only, and say January is a good time for brightness."
         ],
         [
-          "Brassy Tones Under Holiday Lights?",
+          "Tone Off After the Holidays?",
           "Show a glaze refresh, hair only."
         ],
         [
-          "Bridal Extensions for a New Year Wedding?",
-          "Show bridal extensions from behind with the bride's OK."
+          "2027 Bridal Extensions?",
+          "Show bridal extensions in an updo from behind with the bride's OK."
         ],
         [
-          "Your Foil Plan From a Photo",
-          "Point followers to the online consultation form and say: send a photo and I plan your foils ahead."
+          "Your January Foils, Planned Ahead",
+          "Point followers to the online consultation form and say: send photos and I plan your first foils of the year."
         ]
       ],
       "sara": [
         [
-          "Not Sure Which Shade Suits Winter?",
-          "Talk to the camera about how a color consultation helps choose a winter shade."
+          "Want a Color Change for 2027?",
+          "Talk to the camera about how a color consultation helps plan a change in the new year."
         ],
         [
-          "Faded Ends Before the Holidays?",
+          "Ends Faded After the Holidays?",
           "Show a re-application before and after, hair only."
         ],
         [
-          "Gloss Before Christmas Dinner?",
-          "Share a glaze result and say Christmas week books fast."
+          "Glaze for New Year's Eve?",
+          "Share a glaze result and say the week after Christmas still has spots."
         ],
         [
-          "Blowout for a Long Holiday Weekend?",
+          "Blowout That Lasts Through the Long Weekend?",
           "Share one tip for keeping a blowout for days."
         ],
         [
-          "Your New Year Color Plan Starts Here",
-          "Show the online consultation form and say: tell me your goals and we plan before your visit."
+          "Start Your 2027 Color Plan Online",
+          "Show the online consultation form and say: share your goals and we plan your first visit of the year."
         ]
       ],
       "adriana": [
         [
-          "Gray Showing in Holiday Photos?",
+          "Gray Coverage for New Year's Eve?",
           "Show soft gray coverage, hair only."
         ],
         [
-          "Fresh Fade Before Christmas?",
+          "Fade Fresh for the Countdown?",
           "Film the finish of a short fade from behind."
         ],
         [
-          "A Cut That Takes Five Minutes to Style?",
-          "Show a fresh cut and one detail that makes it quick."
+          "New Year Cut That's Easy to Style?",
+          "Show a fresh women's cut and one detail that makes it quick."
         ],
         [
-          "Writing Holiday Thank-You Cards",
-          "Film your hands writing a holiday card to a new guest, no names showing."
+          "A Thank-You Card to End the Year",
+          "Film your hands writing a thank-you card to a new guest, no names showing."
         ],
         [
-          "One Scan for Everything You Need",
-          "Show the QR code and concierge and say guests can ask for anything during their visit."
+          "Ask for Anything With the QR Card",
+          "Show the QR code and concierge and say guests can ask for what they need without leaving their chair."
         ]
       ],
       "rose": [
         [
-          "Frizz Before Christmas Parties?",
+          "Smooth Hair for the Countdown?",
           "Show a smoothing result, hair only."
         ],
         [
-          "Bright Highlights for the New Year?",
+          "Highlights to Start the Year Bright?",
           "Show highlights before and after, hair only."
         ],
         [
-          "Gray Coverage That Looks Like You?",
+          "Gray Blending for a Fresh Start?",
           "Show soft gray coverage and explain blending in one sentence."
         ],
         [
-          "How We Prep the Salon for Christmas Week",
-          "Show the front desk and backbar getting ready for the busiest week, no guest faces."
+          "How We Restock for January",
+          "Show the backbar and shelves getting restocked for the new year, no guest faces."
         ],
         [
-          "Gift Card Ideas From the QR Menu",
-          "Film scanning the QR card at the desk and scrolling services, and say guests can pick a gift service to give."
+          "Pick a Gift Card Service From the QR Menu",
+          "Film scanning the QR card at the desk and scrolling services, and say guests can choose a gift service on the spot."
         ]
       ]
     }
