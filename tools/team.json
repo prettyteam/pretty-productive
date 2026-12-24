@@ -174,7 +174,7 @@
     ]
   },
   "pk": {
-    "week": "Dec 21",
+    "week": "Dec 24",
     "groups": [
       {
         "name": "Hair Care",
@@ -213,11 +213,11 @@
           },
           {
             "name": "Rossano Ferretti",
-            "title": "The Method, Explained",
-            "blurb": "How the invisible cut removes bulk without visible short layers.",
-            "url": "https://hauteliving.com/hautebeauty/marco-norma-rossano-ferretti-explains-the-method/",
+            "title": "Type 3 Hair: How to Care for It",
+            "blurb": "How to spot curly Type 3 hair and keep curls soft, defined and frizz-free.",
+            "url": "https://www.rossanoferretti.com/type-3-hair/",
             "cta": "Read",
-            "week": "Nov 16"
+            "week": "Dec 24"
           },
           {
             "name": "IGK",
@@ -326,7 +326,8 @@
       "https://www.k18hair.com/blogs/consumer/why-do-we-shed-more-in-the-fall",
       "https://ca.davines.com/blogs/news/itchy-scalp",
       "https://www.k18hair.com/blogs/consumer/the-exciting-science-behind-airwash%E2%84%A2",
-      "https://www.thezoereport.com/beauty/winter-2027-makeup-trends"
+      "https://www.thezoereport.com/beauty/winter-2027-makeup-trends",
+      "https://www.rossanoferretti.com/type-3-hair/"
     ],
     "newProducts": [
       {
