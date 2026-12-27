@@ -105,6 +105,7 @@ def counted_extras(keys, counts, products, usage4, weeks=4, scale_products=()):
             if nm:
                 u4[co.norm(man + line + nm)] = u4.get(co.norm(man + line + nm), 0) + float(units or 0)
     out, seen, nocount = [], set(), []
+    listed = {tuple(k[:3]) for k in keys}
     for man, line, prod in products:
         ids = [co.norm(man + line + prod)] + ([co.norm(man + line + shade_code(prod))] if shade_code(prod) else [])
         if any(i in have for i in ids) or co.unused(man, line, prod) or re.match(r'(water|conditioner)$', prod, re.I):
@@ -121,8 +122,8 @@ def counted_extras(keys, counts, products, usage4, weeks=4, scale_products=()):
             if nm not in nocount and (man, line, prod) in scale_products:
                 nocount.append(nm)
             continue
-        if k in seen or co.is_alias(k):
-            continue
+        if k in seen or co.is_alias(k) or k in listed:   # listed: a tube used of a shade whose can is already a row
+            continue                                     # (Colorance Tubes 9GB, Dec 27 2026) must not add its count twice
         seen.add(k)
         used = round(next((u4[i] for i in ids if i in u4), 0.0), 2)   # report window starts the day of Rose's counts
         pace = round(used / weeks, 2)
