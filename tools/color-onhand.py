@@ -155,6 +155,10 @@ def match_item(it, names):
     the name), so 'Goldwell Topchic 6NN Dark Blonde Extra' is 6NN, not 6N (found Nov 12 2026)."""
     if it in names:
         return names[it]
+    # CosmoProf's order emails call the Blondor tub 'Wella Blondor Multi Blonde Powder Lightener 28.2oz'; the shelf count
+    # calls it 'Blondor Multi Lightening Powder'. Unmatched, 8 tubs on the way still showed as 5 to order (Dec 28 2026).
+    if 'blondormultiblondepowderlightener' in it and 'blondormultilighteningpowder' in names:
+        return names['blondormultilighteningpowder']
     hits = [(len(n), v) for n, v in names.items() if len(n) > 6 and (n in it or it in n)]
     return max(hits, key=lambda x: x[0])[1] if hits else None
 
