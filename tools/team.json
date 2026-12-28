@@ -174,7 +174,7 @@
     ]
   },
   "pk": {
-    "week": "Dec 24",
+    "week": "Dec 28",
     "groups": [
       {
         "name": "Hair Care",
@@ -189,11 +189,11 @@
           },
           {
             "name": "K18",
-            "title": "How AirWash Dry Shampoo Works",
-            "blurb": "Cleans the scalp between washes without stripping, so blowouts and color last longer.",
-            "url": "https://www.k18hair.com/blogs/consumer/the-exciting-science-behind-airwash%E2%84%A2",
+            "title": "The Anti-Resolution Hair Routine",
+            "blurb": "No 12-step routine needed in 2027: a short, simple plan guests will actually keep.",
+            "url": "https://www.k18hair.com/blogs/consumer/the-anti-resolution-hair-routine",
             "cta": "Read",
-            "week": "Dec 21"
+            "week": "Dec 28"
           },
           {
             "name": "Brazilian Blowout",
@@ -327,7 +327,8 @@
       "https://ca.davines.com/blogs/news/itchy-scalp",
       "https://www.k18hair.com/blogs/consumer/the-exciting-science-behind-airwash%E2%84%A2",
       "https://www.thezoereport.com/beauty/winter-2027-makeup-trends",
-      "https://www.rossanoferretti.com/type-3-hair/"
+      "https://www.rossanoferretti.com/type-3-hair/",
+      "https://www.k18hair.com/blogs/consumer/the-anti-resolution-hair-routine"
     ],
     "newProducts": [
       {
