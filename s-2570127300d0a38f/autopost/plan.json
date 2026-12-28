@@ -1815,6 +1815,36 @@
    "caption": "Did your hair RSVP ‘no’ to the party? 🤍\n\nWe can change its mind. A Blow Dry ($50+) gets you out the door smooth and party ready. Book at the link in bio.",
    "tags": "#PartyHair #Blowout #HolidayHair #HammontonSalon #TaffetaSalonAndSpa",
    "note": "Dom's Filming Needed upload (Proofs film:dsalon-x5) + free 90s pop music made by tools/reel-music.py for her note; Dec 17 2026 Filmed Reels run"
+  },
+  {
+   "id": "dsalon-y5",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-31T12:00:00-05:00",
+   "ok": true,
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/reels/dsalon-y5-reel.mp4",
+   "caption": "Freshly washed hair keeps slipping out of your updo? Myth or fact: day-two hair holds better. Fact, for most of us. A little grip helps the pins stay put.\n\nWash the day before your event and let us do the rest. A Formal Style is $105. Book at the link in bio.",
+   "tags": "#Updo #PartyHair #NewYearsEve #HammontonSalon #TaffetaSalonAndSpa",
+   "note": "Dom's Filming Needed upload (live /mkt/ vd377c89b37dd4d) + free 90s pop music made by tools/reel-music.py for the note; Dec 27 2026 Filmed Reels run"
+  },
+  {
+   "id": "dsalon-z3",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-29T12:00:00-05:00",
+   "ok": true,
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/reels/dsalon-z3-reel.mp4",
+   "caption": "Holiday curling, flat-ironing and blowouts back to back? Your ends feel it. A strength treatment helps rebuild what all that heat wore down.\n\nAsk about a repair treatment at your next visit, or book a trim to start the year fresh. Book at the link in bio.",
+   "tags": "#HairReset #DamagedHair #HairRepair #HammontonSalon #TaffetaSalonAndSpa",
+   "note": "Dom's Filming Needed upload (live /mkt/ v5568d360d7ff41) + free 90s pop music made by tools/reel-music.py for the note; Dec 27 2026 Filmed Reels run; caption says \"repair treatment\" because the video shows Hot Like Me, not K18"
+  },
+  {
+   "id": "dsalon-z4",
+   "account": "taffetasalonandspa",
+   "at": "2026-12-30T12:00:00-05:00",
+   "ok": true,
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/reels/dsalon-z4-reel.mp4",
+   "caption": "Sleek and shiny at 8, puffy by midnight? Warm, crowded rooms and dancing undo a smooth style fast.\n\nThe fix is in the prep: the right smoothing product and a blowout that seals the hair. Ask us before your night out. Book at the link in bio.",
+   "tags": "#SleekHair #NewYearsEveHair #SleekBun #HammontonSalon #TaffetaSalonAndSpa",
+   "note": "Dom's Filming Needed upload (live /mkt/ v34890a09707847) + free 90s pop music made by tools/reel-music.py for the note; Dec 27 2026 Filmed Reels run"
   }
  ],
  "proofs": {
@@ -1839,7 +1869,16 @@
    "film:dsalon-x5": "1392ba1b",
    "img:dsalon-x5:0": "266fbcb",
    "music:dsalon-x5": "59c23fac",
-   "musicdone:dsalon-x5": "7f143314"
+   "musicdone:dsalon-x5": "7f143314",
+   "img:dsalon-y5:0": "945d9e7e",
+   "music:dsalon-y5": "dcbb1acf",
+   "musicdone:dsalon-y5": "d67d00a4",
+   "img:dsalon-z3:0": "8ff5c7a",
+   "music:dsalon-z3": "5a031ef4",
+   "musicdone:dsalon-z3": "d67d00a4",
+   "img:dsalon-z4:0": "849ef6c",
+   "music:dsalon-z4": "8e9f8dfd",
+   "musicdone:dsalon-z4": "d67d00a4"
   }
  }
 }
