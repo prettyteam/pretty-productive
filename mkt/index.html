@@ -484,10 +484,21 @@ async function open(code,remember){
   try{localStorage.setItem('mkt-code',remember?code:'')}catch(e){}
   const ph=await fetch('../tools/mkt-photos.js?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.text():'').catch(()=>'');
   const fm=await fetch('../tools/mkt-film.js?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.text():'').catch(()=>'');
+  const df=await fetch('../tools/mkt-defaults.js?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.text():'').catch(()=>'');
   inject(P.html,ph);MK.scan(document);addSave();addSwap();try{addFdx()}catch(e){console.warn(e)}
   /* Filming Needed upload button + Music box (Dec 8 2026): loads from tools/mkt-film.js, like the Photos tab code */
-  if(fm){const s=document.createElement('script');s.textContent=fm;document.body.append(s)}try{addBios()}catch(e){console.warn(e)}try{tidySocial()}catch(e){console.warn(e)}addIg().catch(e=>console.warn(e));
-  const s=await MK.api('state').catch(()=>null);
+  if(fm){const s=document.createElement('script');s.textContent=fm;document.body.append(s)}
+  /* Email and Texts Approve boxes start ticked; old notes move to Archive (Alexandra, Dec 30 2026): tools/mkt-defaults.js */
+  if(df){const s=document.createElement('script');s.textContent=df;document.body.append(s)}try{addBios()}catch(e){console.warn(e)}try{tidySocial()}catch(e){console.warn(e)}addIg().catch(e=>console.warn(e));
+  /* Saved videos, photos, words and OKs (Dec 30 2026, Dom: "they were saving then ... not there anymore"). If this list did not
+     load (the server is busy, or a weak signal), the page used to look like nothing was ever saved, with no word about it.
+     Now it tries again by itself and says so until the list is in. */
+  let s=await MK.api('state').catch(()=>null);
+  if(!s){const bar=document.createElement('div');bar.id='mk-late';bar.setAttribute('role','status');
+    bar.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;margin:0 auto;max-width:460px;padding:14px 16px;background:#111;color:#fffdf8;font-size:15px;line-height:1.45;text-align:center';
+    bar.textContent='Still loading your saved videos and changes. Nothing is lost. Please wait before you upload again.';document.body.append(bar);
+    for(let i=0;!s;i++){await new Promise(r=>setTimeout(r,Math.min(3000+i*2000,15000)));s=(MK._state&&MK._state.edits)?MK._state:await MK.api('state').catch(()=>null)}
+    bar.remove()}
   if(s&&!s.rev&&P.seed){const t=await MK.api('seed',{edits:P.seed}).catch(()=>null);MK.applyState(t||s)}else if(s)MK.applyState(s);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')MK.refresh()});
 }
