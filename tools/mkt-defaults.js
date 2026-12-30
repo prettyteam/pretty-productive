@@ -46,8 +46,11 @@ async function promptBox(){if(!LIVE||typeof dec!=='function'||!MK._key||document
  var r=await fetch('c/prompt.bin?t='+Date.now(),{cache:'no-store'}).catch(function(){return null});if(!r||!r.ok)return;
  var P;try{P=JSON.parse(new TextDecoder().decode(await dec(await r.arrayBuffer())))}catch(e){return}
  if(!P||!P.text)return;
+ /* X clears it for everyone (Alexandra, Dec 30 2026: "make a rule to clear it from pretty life after i x it out"); next month's file shows again */
+ var dk='pdone:'+(P.file||P.month||'prompt');if(txt()[dk]==='1')return;
  if(!document.getElementById('mk-pbox-css')){var st=document.createElement('style');st.id='mk-pbox-css';st.textContent=
-  '.mk-pbox{background:#fffdf8;border:1px solid #111;padding:16px 18px;margin:0 0 22px;color:#111}'
+  '.mk-pbox{position:relative;background:#fffdf8;border:1px solid #111;padding:16px 18px;margin:0 0 22px;color:#111}'
+  +'.mk-pbox .mk-px{position:absolute;top:8px;right:8px;width:40px;min-height:40px;padding:0;font-size:22px;line-height:1;border:1px solid #111;border-radius:999px;display:flex;align-items:center;justify-content:center}'
   +'.mk-pbox h3{font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:22px;margin:0 0 4px}'
   +'.mk-pbox p{margin:0 0 12px;font-size:15px;line-height:1.45}'
   +'.mk-pbox button{display:block;width:100%;min-height:52px;font-size:18px;background:#fffdf8;color:#111;border:1px solid #111;cursor:pointer}'
@@ -63,7 +66,10 @@ async function promptBox(){if(!LIVE||typeof dec!=='function'||!MK._key||document
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(P.text).then(done,function(){fallback()});else fallback();
    function fallback(){var t=document.createElement('textarea');t.value=P.text;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}});
   var d=document.createElement('details');var sm=document.createElement('summary');sm.textContent='See the prompt';var pre=document.createElement('pre');pre.textContent=P.text;d.append(sm,pre);
-  b.append(h,p,bt,d);pan.insertBefore(b,pan.firstChild)})}
+  var x=document.createElement('button');x.type='button';x.className='mk-px';x.setAttribute('aria-label','Done, remove this box');x.textContent='\u00d7';
+  x.addEventListener('click',function(){q('.mk-pbox').forEach(function(e){e.remove()});
+   MK.api('save',{text:{[dk]:'1'},ok:{}}).then(function(){if(MK._state&&MK._state.edits)MK._state.edits.text[dk]='1'}).catch(function(){})});
+  b.append(x,h,p,bt,d);pan.insertBefore(b,pan.firstChild)})}
 
 function run(){try{hook();defaults()}catch(e){console.warn('mk-defaults',e)}}
 function later(){try{tidy()}catch(e){console.warn('mk-defaults tidy',e)}}
