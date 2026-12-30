@@ -56,6 +56,11 @@
   /* New retail just added to Paired Plus (0 on hand, 0 sold yet) still shows so the desk can count it. Alexandra, Dec 2 2026: BR Serum Vivant .3oz + 1oz */
   /* Dec 2 2026 (Adriana's request): EHP Metal Tip Hair Extension Brush + EHP Wet/Dry Detangling Brush */
   const NEW_ON_SHELF=/^biologique recherche serum vivant|^ehp (metal tip|wet.?dry detangling)/i;
+  /* Rose's 2 lists, Dec 28 2026 (Alexandra, Dec 29): no longer carried on the retail shelf, so they come off the retail count list for everyone */
+  const OFF_SHELF=new Set(['Oil Control Treatment Mist','Oribe Mositure Control Masque','Moisture Control Masque','Oribe Power Drops Damage Boost','Oribe Swept Up Volume Powder Spray',
+    'Oribe- Free Styler Working Hairspray','Root Touch Up Spray LB','Root Touch Up Spray- Dark Brow','Rough Luxury Soft','Styling Butter Curl Enhancing Creme',
+    'Beautiful Color Travel Set','Bright Blonde Radiance And Rep','Gold Lust Masque','Holiday Hair Alchemy Set','Holiday Hair Alchemy Travel','Holiday Shine And Style Travel',
+    'Holiday Signature Style Set','Holiday Signature Travel Set','Oil Control Dry Shampoo Powder','Oil Control Shampoo'].map(x=>'oribe|'+x.toLowerCase()));
   /* Spa Backbar Inventory (Alexandra, Dec 10 2026: "categorized by BR, Brow Code, Intensive, Cool As A Cucumber, Supplies" + "Wax as a title").
      What the spa room uses on guests, counted apart from retail. Items come from the info@ order emails (Biologique Recherche pro sizes,
      Brow Code, Universal, Cool As A Cucumber, Ethos). Counts save as 'sb:Title|Item' on the Stock Counts tab, like every other count.
@@ -380,6 +385,7 @@
       const had=shelfIn.find(x=>x[0]===r[0]&&x[1]===nm);if(had){had[2]=(+had[2]||0)+(+r[2]||0);had[3]=(+had[3]||0)+(+r[3]||0)}else shelfIn.push([r[0],nm,r[2],r[3],r[4]])});
     const shelfG={};shelfIn.forEach(([br,it,oh,ytd,pace])=>{
       if(/dry textur/i.test(it)&&/davines/i.test(br))return;
+      if(OFF_SHELF.has((br+'|'+it).toLowerCase().trim()))return;
       if(WASH_RE.test(it))return;   /* Alexandra, Nov 28 2026: big backbar-size shampoos and conditioners live in Wash Station Backbar only */
       const id=br+'|'+it, sn=shelfNow(id,br+' '+it,ytd), c=sn&&sn.c, k=C['rk:'+id], no=NO_REORDER.test(br+' '+it);
       YTD['r:'+id]=+ytd||0;

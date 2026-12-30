@@ -708,22 +708,22 @@
    "id": "dvs-salon-n4",
    "account": "taffetasalonandspa",
    "at": "2026-12-30T12:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-n4-lb.jpg",
-   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-n4-lb.mp4"
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-n4-nye.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-n4-nye.mp4"
   },
   {
    "id": "dvs-spa-3",
    "account": "spa.taffeta",
    "at": "2026-12-31T12:00:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-spa-3.jpg",
-   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-spa-3.mp4"
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-spa-3-nye.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-spa-3-nye.mp4"
   },
   {
    "id": "dvs-salon-6",
    "account": "taffetasalonandspa",
    "at": "2026-12-31T17:30:00-05:00",
-   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-6.jpg",
-   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-6.mp4"
+   "url": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-6-nye.jpg",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/dvs-salon-6-nye.mp4"
   },
   {
    "id": "dvs-salon-nweek-1213",
@@ -1821,10 +1821,10 @@
    "account": "taffetasalonandspa",
    "at": "2026-12-31T12:00:00-05:00",
    "ok": true,
-   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/reels/dsalon-y5-reel.mp4",
+   "video": "https://prettyteam.taffetadesign.com/s-2570127300d0a38f/reels/dsalon-y5-reel-2.mp4",
    "caption": "Freshly washed hair keeps slipping out of your updo? Myth or fact: day-two hair holds better. Fact, for most of us. A little grip helps the pins stay put.\n\nWash the day before your event and let us do the rest. A Formal Style is $105. Book at the link in bio.",
    "tags": "#Updo #PartyHair #NewYearsEve #HammontonSalon #TaffetaSalonAndSpa",
-   "note": "Dom's Filming Needed upload (live /mkt/ vd377c89b37dd4d) + free 90s pop music made by tools/reel-music.py for the note; Dec 27 2026 Filmed Reels run"
+   "note": "Newer Filming Needed upload Dec 29 2026 (Proofs film:dsalon-y5, updo clip that fits the caption; replaces the Dec 27 live /mkt/ clip, reels/dsalon-y5-reel.mp4) + free 90s pop music made by tools/reel-music.py for the note"
   },
   {
    "id": "dsalon-z3",
@@ -1870,9 +1870,10 @@
    "img:dsalon-x5:0": "266fbcb",
    "music:dsalon-x5": "59c23fac",
    "musicdone:dsalon-x5": "7f143314",
-   "img:dsalon-y5:0": "945d9e7e",
+   "img:dsalon-y5:0": "c937a30",
    "music:dsalon-y5": "dcbb1acf",
    "musicdone:dsalon-y5": "d67d00a4",
+   "film:dsalon-y5": "1e98b156",
    "img:dsalon-z3:0": "8ff5c7a",
    "music:dsalon-z3": "5a031ef4",
    "musicdone:dsalon-z3": "d67d00a4",
