@@ -66,7 +66,7 @@ function why(e){var c=e&&(e.why||e.code||e.message)||'';
   if(c==='rate_limited')return'Too many uploads at once. Wait one minute, then tap Upload again.';
   return'That did not upload'+(c?' (code: '+c+')':'')+'. Wait a minute and tap Upload again. If it still fails, upload it on Pretty Life Marketing (prettyteam.taffetadesign.com/mkt/).'}
 function tick(p){var id=pid(p),c=p.querySelector('.okb');
-  if(LIVE)return MK.api('save',{text:{},ok:{[id]:true}}).then(function(s){MK.applyState(s)}).catch(function(){});
+  if(LIVE)return MK.api('save',{text:{},ok:{[id]:true}}).then(function(s){MK.applyState(s)}).catch(function(){return MK.api('save',{text:{},ok:{[id]:true}}).then(MK.applyState).catch(function(){})});
   if(typeof E!=='undefined'&&E){E.ok=E.ok||{};E.ok[id]=true;if(c){c.checked=true;if(typeof markOk==='function')markOk(c)}}
   return Promise.resolve()}
 function proofsUpload(p,f,box){var id=pid(p),vid=/^video\//.test(f.type||'')||/\.(mov|mp4|m4v|webm)$/i.test(f.name||'');
@@ -74,12 +74,16 @@ function proofsUpload(p,f,box){var id=pid(p),vid=/^video\//.test(f.type||'')||/\
   window.pfMsgHook=function(t){say(box,t)};
   say(box,vid?'Getting your video ready… keep this page open.':'Adding your photo…');
   var album=/wedding|bridal/i.test(p.dataset.acct||'')?'bridal':'salon';
-  return window.pfUpload(f,album).then(function(r){window.pfMsgHook=null;
+  try{sessionStorage.setItem('mk-up',id)}catch(e){}   // if the page reloads in the middle, it can say so
+  var done=function(){try{sessionStorage.removeItem('mk-up')}catch(e){}};
+  return window.pfUpload(f,album,id).then(function(r){window.pfMsgHook=null;done();
     E.img=E.img||{};E.text=E.text||{};
     if(r.video){if(r.poster)E.img[id+':0']='/_blob/'+r.poster;E.text['film:'+id]='/_blob/'+r.asset}
     else{E.img[id+':0']='/_blob/'+r.asset;E.text['film:'+id]='photo'}
     E.ok=E.ok||{};E.ok[id]=true;var c=p.querySelector('.okb');if(c){c.checked=true;if(typeof markOk==='function')markOk(c)}
-    if(typeof apply==='function')apply();setDirty(true);saveB.click();return r.video},function(e){window.pfMsgHook=null;throw e})}
+    if(typeof apply==='function')apply();setDirty(true);say(box,'Saving…');
+    /* The upload is already kept with this post's id on its album item, so a failed page save can't lose it (Dec 30 2026). */
+    return window.pfSave().catch(function(){}).then(function(){return r.video})},function(e){window.pfMsgHook=null;done();throw e})}
 function picked(p,box,f){var lab=box.querySelector('.mk-up');lab.setAttribute('aria-disabled','true');
   var job=LIVE?MK.swapFile(p,f).then(function(ok){if(!ok)throw{code:'see_box'};return tick(p)}):proofsUpload(p,f,box);
   job.then(function(){say(box,'✓ Saved. It is ticked OK for the auto-poster.','ok');paint()},
@@ -91,7 +95,7 @@ function addSpot(p){if(p.querySelector('.strip img'))return;var h=p.querySelecto
   var s=document.createElement('div');s.className='strip mk-fstrip';var im=document.createElement('img');im.alt='';im.setAttribute('src','');s.appendChild(im);h.after(s)}
 function addUpload(p){if(p.querySelector('.mk-film'))return;addSpot(p);
   var box=document.createElement('div');box.className='mk-film';
-  box.innerHTML='<p class="mk-fl">Filming Needed</p><p class="mk-what"></p><label class="mk-up"><span class="mk-upt">Upload video or photo</span><input type="file" accept="video/*,image/*"></label>'+(LIVE&&MK.swapOpen?'<button type="button" class="mk-pick">Pick from my albums</button>':'')+'<p class="mk-fdone" hidden></p><p class="mk-upm" role="status" aria-live="polite"></p>';
+  box.innerHTML='<p class="mk-fl">Filming Needed</p><p class="mk-what"></p><label class="mk-up"><span class="mk-upt">Upload video or photo</span><input type="file" accept="video/*,image/*"></label>'+(LIVE&&MK.swapOpen?'<button type="button" class="mk-pick">Pick from my albums</button>':'')+'<p class="mk-fdone" hidden></p><p class="mk-mtip mk-other" style="margin:0;font-size:13px;line-height:1.45;color:var(--soft,#5c5c5c)"></p><p class="mk-upm" role="status" aria-live="polite"></p>';
   var inp=box.querySelector('input'),lab=box.querySelector('.mk-up');
   lab.addEventListener('click',function(){try{if(window.pfPrime)window.pfPrime(1)}catch(e){}});   // iPhone: sound + player switched on during the tap
   inp.addEventListener('change',function(){var f=inp.files&&inp.files[0];inp.value='';if(f)picked(p,box,f)});
@@ -111,8 +115,8 @@ function addMusic(p){if(p.querySelector('.mk-mus'))return;var id=pid(p);
   inp.addEventListener('input',function(){inp.dataset.dirty='1';stl.textContent='Not saved yet'});
   b.addEventListener('click',function(){var v=inp.value.trim(),k='music:'+id;b.disabled=true;stl.textContent='Saving…';
     var job;if(LIVE)job=MK.api('save',{text:{[k]:v},ok:{}}).then(function(s){MK.applyState(s)});
-    else{E.text=E.text||{};if(v)E.text[k]=v;else delete E.text[k];setDirty(true);saveB.click();job=Promise.resolve()}
-    job.then(function(){delete inp.dataset.dirty;stl.textContent=v?'✓ Saved':'✓ Cleared'},function(e){stl.textContent=e&&e.message==='offline'?'No connection. Try again in a moment.':'Could not save. Try again.'})
+    else{E.text=E.text||{};if(v)E.text[k]=v;else delete E.text[k];setDirty(true);job=window.pfSave()}
+    job.then(function(){delete inp.dataset.dirty;stl.textContent=v?'✓ Saved':'✓ Cleared'},function(e){stl.textContent=e&&e.message==='offline'?'No connection. Try again in a moment.':e&&e.code==='conflict'?'Someone else saved first. When the page opens again, tap Save at the top.':'Could not save. Try again.'})
      .then(function(){b.disabled=false})});
   var at=p.querySelector('.mk-film')||top(p);if(at)at.after(box);else p.appendChild(box)}
 
@@ -122,6 +126,8 @@ function paint(){var t=txt();
       box.querySelector('.mk-fl').textContent=f?'Filmed':'Filming Needed';
       box.querySelector('.mk-upt').textContent=f?'Upload a different one':'Upload video or photo';
       var d=box.querySelector('.mk-fdone');d.hidden=!f;var fv=t['film:'+id]||'';d.textContent=f?(/^\/_blob\//.test(fv)?'\u2713 Your video is on this post (the picture is its cover).':'\u2713 Your upload is on this post.'):''}
+    if(box){box.querySelector('.mk-other').textContent=f?'':LIVE?'Added it on the claude.ai Marketing Proofs page? It is safe there, but it does not show here right away.':'Added it on Pretty Life Marketing? It is safe there, but it does not show here right away.';
+      var w=p.querySelector('.who.app');if(w){if(!w.dataset.o)w.dataset.o=w.textContent;w.textContent=f?'Filmed. The auto-poster will post this one. Please do not post it by hand too.':w.dataset.o}}
     var m=p.querySelector('.mk-mus');if(m){var inp=m.querySelector('input');if(!inp.dataset.dirty&&document.activeElement!==inp)inp.value=t['music:'+id]||'';
       var a=t['musicdone:'+id];m.querySelector('.mk-madd').textContent=a?'♪ Added to the video: '+a:''}})}
 
