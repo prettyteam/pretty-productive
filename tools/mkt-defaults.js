@@ -10,7 +10,7 @@
 if(window.__mkDefaults)return;window.__mkDefaults=1;
 var LIVE=!!(window.MK&&window.MK.api);
 function q(s,r){return[].slice.call((r||document).querySelectorAll(s))}
-function boxes(){return q('#p-email .okb[data-p],#p-texts .okb[data-p]')}
+function boxes(){return q('#p-social .okb[data-p],#p-email .okb[data-p],#p-texts .okb[data-p]')}   /* Instagram too (Dec 30 2026: "already schedule it and everything for me"); Zapier posts unless nook:<id> is '1' */
 function txt(){return LIVE?((MK._state&&MK._state.edits&&MK._state.edits.text)||{}):((typeof E!=='undefined'&&E&&E.text)||{})}
 function isDirty(){try{return typeof dirty!=='undefined'&&dirty}catch(e){return false}}
 function defaults(){if(typeof E==='undefined'||!E)return;E.ok=E.ok||{};var t=txt();
@@ -39,9 +39,35 @@ function tidy(){var arch=document.getElementById('m-arch');if(!arch)return;var c
  old.forEach(function(el){el.id=el.id+'-old';inn.appendChild(el)});   /* new id: the top rows no longer pull it back */
  q('#mk-top details.mk-tf').forEach(function(d){var i=d.querySelector('.mk-in');d.hidden=!(i&&i.children.length)})}
 
+/* "Paste this in Chrome" box (Alexandra, Dec 30 2026: "you can put the prompt for me to paste in my pretty life", "once a mth").
+   The month's Flodesk/Textedly prompt is encrypted in mkt/c/prompt.bin (tools/mkt-prompt-build.py) and shown at the top
+   of the Email and Texts tabs with a big Copy button. No file yet = no box. */
+async function promptBox(){if(!LIVE||typeof dec!=='function'||!MK._key||document.querySelector('.mk-pbox'))return;
+ var r=await fetch('c/prompt.bin?t='+Date.now(),{cache:'no-store'}).catch(function(){return null});if(!r||!r.ok)return;
+ var P;try{P=JSON.parse(new TextDecoder().decode(await dec(await r.arrayBuffer())))}catch(e){return}
+ if(!P||!P.text)return;
+ if(!document.getElementById('mk-pbox-css')){var st=document.createElement('style');st.id='mk-pbox-css';st.textContent=
+  '.mk-pbox{background:#fffdf8;border:1px solid #111;padding:16px 18px;margin:0 0 22px;color:#111}'
+  +'.mk-pbox h3{font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:22px;margin:0 0 4px}'
+  +'.mk-pbox p{margin:0 0 12px;font-size:15px;line-height:1.45}'
+  +'.mk-pbox button{display:block;width:100%;min-height:52px;font-size:18px;background:#fffdf8;color:#111;border:1px solid #111;cursor:pointer}'
+  +'.mk-pbox button:focus-visible{outline:2px solid #111;outline-offset:2px}'
+  +'.mk-pbox details{margin-top:10px;font-size:14px}.mk-pbox pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,monospace;margin:8px 0 0;max-height:260px;overflow:auto}';
+  document.head.appendChild(st)}
+ ['p-email','p-texts'].forEach(function(id){var pan=document.getElementById(id);if(!pan)return;
+  var b=document.createElement('section');b.className='mk-pbox';
+  var h=document.createElement('h3');h.textContent='Paste this in Chrome';
+  var p=document.createElement('p');p.textContent=(P.month?'For '+P.month+'. ':'')+'Tap Copy. Open Chrome, open the Claude tab, paste, and press Enter. It schedules the whole month.';
+  var bt=document.createElement('button');bt.type='button';bt.textContent='Copy';
+  bt.addEventListener('click',function(){var done=function(){bt.textContent='Copied';setTimeout(function(){bt.textContent='Copy'},2500)};
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(P.text).then(done,function(){fallback()});else fallback();
+   function fallback(){var t=document.createElement('textarea');t.value=P.text;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}});
+  var d=document.createElement('details');var sm=document.createElement('summary');sm.textContent='See the prompt';var pre=document.createElement('pre');pre.textContent=P.text;d.append(sm,pre);
+  b.append(h,p,bt,d);pan.insertBefore(b,pan.firstChild)})}
+
 function run(){try{hook();defaults()}catch(e){console.warn('mk-defaults',e)}}
 function later(){try{tidy()}catch(e){console.warn('mk-defaults tidy',e)}}
 if(LIVE)MK.onState(function(){if(!isDirty())run()});
 else if(typeof apply==='function'){var _a=apply;apply=function(){_a.apply(this,arguments);run()}}
-run();setTimeout(run,1500);setTimeout(later,3200);setTimeout(later,7000);
+run();setTimeout(run,1500);promptBox().catch(function(e){console.warn('mk-prompt',e)});setTimeout(later,3200);setTimeout(later,7000);
 })();
