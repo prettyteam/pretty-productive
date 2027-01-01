@@ -485,10 +485,13 @@ async function open(code,remember){
   const ph=await fetch('../tools/mkt-photos.js?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.text():'').catch(()=>'');
   const fm=await fetch('../tools/mkt-film.js?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.text():'').catch(()=>'');
   const df=await fetch('../tools/mkt-defaults.js?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.text():'').catch(()=>'');
+  const ar=await fetch('../tools/mkt-archive.js?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.text():'').catch(()=>'');
   inject(P.html,ph);MK.scan(document);addSave();addSwap();try{addFdx()}catch(e){console.warn(e)}
   /* Filming Needed upload button + Music box (Dec 8 2026): loads from tools/mkt-film.js, like the Photos tab code */
   if(fm){const s=document.createElement('script');s.textContent=fm;document.body.append(s)}
   /* Email and Texts Approve boxes start ticked; old notes move to Archive (Alexandra, Dec 30 2026): tools/mkt-defaults.js */
+  /* Past months move into Archive on Email, Texts, Blasts & Signs and the Posting plan (Alexandra, Jan 1 2027): tools/mkt-archive.js */
+  if(ar){const s=document.createElement('script');s.textContent=ar;document.body.append(s)}
   if(df){const s=document.createElement('script');s.textContent=df;document.body.append(s)}try{addBios()}catch(e){console.warn(e)}try{tidySocial()}catch(e){console.warn(e)}addIg().catch(e=>console.warn(e));
   /* Saved videos, photos, words and OKs (Dec 30 2026, Dom: "they were saving then ... not there anymore"). If this list did not
      load (the server is busy, or a weak signal), the page used to look like nothing was ever saved, with no word about it.
