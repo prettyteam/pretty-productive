@@ -64,7 +64,7 @@ def on_order(rows, keys, year, now):
         m = re.search(r'arrive[sd]?\s+(\w{3}\w*\s+\d{1,2})', st, re.I)
         if m:
             try:
-                if datetime.strptime('%d %s %s' % (year, m.group(1)[:3], m.group(1).split()[-1]), '%Y %b %d') <= now:
+                if co.near_year(datetime.strptime('2000 %s %s' % (m.group(1)[:3], m.group(1).split()[-1]), '%Y %b %d'), now, future=True) <= now:
                     continue   # past its arrival date: counted as received instead
             except ValueError:
                 pass
@@ -367,7 +367,7 @@ def refresh(inv, stock_rows, order_rows, now=None, year=2026, usage_rows=None):
     m = re.search(r'[–-]\s*([A-Z][a-z]{2})[a-z]*\s+(\d{1,2})', str(R.get('week', '')))
     if m:
         try:
-            wk_end = datetime.strptime('%d %s %s' % (year, m.group(1), m.group(2)), '%Y %b %d') + timedelta(days=1)
+            wk_end = co.near_year(datetime.strptime('2000 %s %s' % (m.group(1), m.group(2)), '%Y %b %d'), now) + timedelta(days=1)
             if wk_end < ran:
                 cnt_from = wk_end
                 if days:

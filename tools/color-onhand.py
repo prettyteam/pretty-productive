@@ -22,17 +22,33 @@ R.order and R.prices are not touched here.
     R['onHand'] = co.on_hand(keys, counts, used_since, pace, got)
 """
 import math, re
-from datetime import datetime
+from datetime import datetime, timedelta
 
 norm = lambda t: re.sub(r'[^a-z0-9]', '', str(t or '').lower())
 
 
-def when(s, year):
+def near_year(d, now=None, future=False):
+    """Put the right year on a date typed without one ("Sat Jan 2, 9:10 AM", "arrives Jan 5"). Jan 2 2027: every such date
+    was read as 2026, so new January counts looked a year old. A count is the latest such date that isn't in the future (one
+    day of slack). With future=True (arrival dates) it is the one closest to today, before or after."""
+    now = now or datetime.now()
+    c = []
+    for y in (now.year - 1, now.year, now.year + 1):
+        try:
+            c.append(d.replace(year=y))
+        except ValueError:                            # Feb 29
+            pass
+    if future:
+        return min(c, key=lambda x: abs(x - now))
+    return max([x for x in c if x <= now + timedelta(days=1)] or c[:1])
+
+
+def when(s, year=None):
     s = str(s or '').strip()
     for f in ('%a %b %d, %I:%M %p', '%a %b %d %Y, %I:%M %p', '%Y-%m-%dT%H:%M:%S', '%Y-%m-%d %H:%M:%S', '%Y-%m-%d', '%m/%d/%Y %H:%M:%S', '%m/%d/%Y', '%b %d, %Y', '%B %d, %Y', '%b %d'):
         try:
             d = datetime.strptime(s[:19] if 'T' in s else s, f)
-            return d.replace(year=year) if '%Y' not in f else d
+            return near_year(d) if '%Y' not in f else d
         except ValueError:
             pass
     return None
@@ -184,7 +200,7 @@ def received_from_orders(rows, keys, year=2026):
         if m:
             for f in ('%b %d', '%B %d'):
                 try:
-                    arr = datetime.strptime(m.group(1), f).replace(year=year)
+                    arr = near_year(datetime.strptime(m.group(1), f), future=True)
                     break
                 except ValueError:
                     pass
